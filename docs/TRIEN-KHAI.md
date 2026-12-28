@@ -143,7 +143,7 @@ Giữ nguyên header `Origin` (Caddy và nginx mặc định giữ). Không cho 
 
 Máy chủ mới chưa có mục nào. Đưa game đầu tiên lên trước khi kiểm bước 2:
 
-1. Trên máy lập trình hoặc máy chủ, chạy `pnpm game:build`, được file `games/dua-thuyen/dist/dua-thuyen.html`.
+1. Trên máy lập trình hoặc máy chủ, chạy `pnpm game:build dua-thuyen`, được file `games/dua-thuyen/dist/dua-thuyen.html`.
 2. Vào `/nhom/muc/moi`, chọn nhóm Game, tải file đó lên, điền các ô bắt buộc rồi đăng.
 3. Đặt tên là "Đua thuyền hằng đẳng thức" thì trang có địa chỉ `/cho/dua-thuyen-hang-dang-thuc`, và khối "Thử một câu nhé!" ở trang chủ hiện link "Chơi tiếp cả bài". Tên khác vẫn dùng được, chỉ là khối đó không có link.
 

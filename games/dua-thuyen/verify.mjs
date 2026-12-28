@@ -3,13 +3,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(new URL("../../package.json", import.meta.url));
-let playwright;
-try {
-  playwright = require("@playwright/test");
-} catch {
-  playwright = require("playwright");
-}
-const { chromium } = playwright;
+const { chromium } = require("@playwright/test");
 const shots = process.argv[2];
 const CSP =
   "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:";

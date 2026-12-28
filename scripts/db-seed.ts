@@ -92,8 +92,7 @@ const EXPERIMENTS = {
   ],
 } as Record<string, SeedItem["experiments"]>;
 
-const build = spawnSync(process.execPath, ["build.mjs"], {
-  cwd: "games/dua-thuyen",
+const build = spawnSync(process.execPath, ["packages/game-kit/build.mjs", "dua-thuyen"], {
   stdio: "inherit",
 });
 if (build.status !== 0) throw new Error("Không đóng gói được game Đua thuyền.");

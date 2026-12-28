@@ -1,6 +1,5 @@
 /* Chép từ apps/web/src/art/mau/canh3d.js, chỉ phần cảnh đua thuyền cần dùng. */
 import * as T from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 const C = {
@@ -17,7 +16,6 @@ const C = {
   tg: "#FFFFFF",
   ke: "#FFF1D0",
 };
-const it = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const mat = (c, o = {}) =>
   new T.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0, ...o });
 const M = (g, c, x = 0, y = 0, z = 0, o) => {
@@ -345,105 +343,24 @@ const LUOI = {
   },
 };
 
-/** Dựng cảnh vào `el`. Trả null khi máy không có WebGL. */
-export function mo(el) {
-  // Thử trước để máy không có WebGL2 khỏi bị three.js ghi lỗi ra console.
-  if (!document.createElement("canvas").getContext("webgl2")) return null;
-  let r;
-  try {
-    r = new T.WebGLRenderer({ antialias: true });
-  } catch {
-    return null;
-  }
-  const s = new T.Scene(),
-    cam = new T.PerspectiveCamera(34, 1, 0.1, 80);
-  r.outputColorSpace = T.SRGBColorSpace;
-  r.toneMapping = T.NoToneMapping;
-  r.shadowMap.enabled = true;
-  r.shadowMap.type = T.PCFShadowMap;
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  const pm = new T.PMREMGenerator(r);
-  s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  s.environmentIntensity = 0.42;
-  s.add(new T.HemisphereLight("#ffffff", "#FFE3BD", 0.75));
-  const nang = new T.DirectionalLight("#FFF6E4", 1.75);
-  nang.position.set(-4.5, 9, 7);
-  nang.castShadow = true;
-  nang.shadow.mapSize.set(2048, 2048);
-  Object.assign(nang.shadow.camera, { left: -9, right: 9, top: 9, bottom: -7, near: 1, far: 30 });
-  nang.shadow.bias = -0.0006;
-  nang.shadow.normalBias = 0.03;
-  nang.shadow.radius = 5;
-  s.add(nang);
-  let goc = [
-    [0, 3, 10],
-    [0, 1, 0],
-  ];
+/** Dựng cảnh đua thuyền. Máy quay, ánh sáng và vòng vẽ do game-kit lo. */
+export function buildBoatScene(scene, reducedMotion) {
+  let view = null;
   const k = {
     anh: false,
-    tinh: it,
-    nen: (c) => (s.background = new T.Color(c)),
-    cam: (p, n, f) => {
-      goc = [p, n];
-      cam.fov = f;
+    tinh: reducedMotion,
+    nen: (c) => (scene.background = new T.Color(c)),
+    cam: (position, target, fov) => {
+      view = { position, target, fov };
     },
     chay() {},
     dat() {},
-    bam: null,
   };
-  LUOI.thuyen(s, k);
-  const cv = r.domElement;
-  cv.setAttribute("aria-hidden", "true");
-  cv.style.cssText = "display:block;width:100%;height:100%";
-  el.prepend(cv);
-  const co = () => {
-    const w = el.clientWidth || 1,
-      h = el.clientHeight || 1;
-    r.setSize(w, h, false);
-    cam.aspect = w / h;
-    const f = Math.max(1, 1.45 / cam.aspect),
-      [p, n] = goc;
-    cam.position.set(n[0] + (p[0] - n[0]) * f, n[1] + (p[1] - n[1]) * f, n[2] + (p[2] - n[2]) * f);
-    cam.lookAt(...n);
-    cam.updateProjectionMatrix();
+  LUOI.thuyen(scene, k);
+  return {
+    view,
+    /** legs = {own, rival}: số chặng mỗi thuyền đã đi. */
+    setLegs: ({ own, rival }) => k.dat({ d: own, c: rival }),
+    update: (t) => k.chay(t),
   };
-  co();
-  const ro = new ResizeObserver(() => {
-    co();
-    r.render(s, cam);
-  });
-  ro.observe(el);
-  let id = 0,
-    thay = true,
-    dung = false;
-  const io = new IntersectionObserver((a) => (thay = a[0].isIntersecting));
-  io.observe(el);
-  const t0 = performance.now();
-  const vong = () => {
-    if (dung) return;
-    if (thay) {
-      k.chay(k.tinh ? 1.2 : (performance.now() - t0) / 1000);
-      r.render(s, cam);
-    }
-    id = requestAnimationFrame(vong);
-  };
-  vong();
-  k.tamDung = () => {
-    dung = true;
-    cancelAnimationFrame(id);
-  };
-  k.chayTiep = () => {
-    if (!dung) return;
-    dung = false;
-    vong();
-  };
-  k.huy = () => {
-    k.tamDung();
-    ro.disconnect();
-    io.disconnect();
-    r.dispose();
-    cv.remove();
-  };
-  k.canvas = cv;
-  return k;
 }

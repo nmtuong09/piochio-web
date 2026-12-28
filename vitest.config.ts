@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-const tests = "{apps,packages}/*/src/**";
+const tests = "{apps,packages,games}/*/src/**";
 
 export default defineConfig({
   test: {

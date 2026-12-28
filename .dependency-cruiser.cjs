@@ -10,6 +10,8 @@ module.exports = {
       {},
       {
         couldNotResolve: true,
+        // Module ảo do packages/game-kit/build.mjs tạo lúc đóng gói.
+        pathNot: "^virtual:",
       },
     ),
     rule(
@@ -71,6 +73,18 @@ module.exports = {
       "features/a không import features/b",
       { path: "^apps/web/src/features/([^/]+)/" },
       { path: "^apps/web/src/features/", pathNot: "^apps/web/src/features/$1/" },
+    ),
+    rule(
+      "game-kit-is-leaf",
+      "khung game không biết gì về trang web và từng game",
+      { path: "^packages/game-kit/" },
+      { path: "^(apps|services|games)/|^packages/(?!game-kit/)" },
+    ),
+    rule(
+      "games-use-kit-only",
+      "game chỉ dùng khung game, không import web, máy chủ hay game khác",
+      { path: "^games/([^/]+)/" },
+      { path: "^(apps|services)/|^packages/(?!game-kit/)|^games/(?!$1/)" },
     ),
     rule(
       "ui-knows-no-business",

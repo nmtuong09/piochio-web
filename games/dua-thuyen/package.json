@@ -3,12 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@piochio/game-kit": "workspace:*",
     "three": "~0.188.0"
   },
   "devDependencies": {
-    "vite": "^8.4.6"
+    "@types/three": "~0.188.0"
   }
 }
