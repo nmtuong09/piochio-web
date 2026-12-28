@@ -1,0 +1,32 @@
+{
+  "name": "piochio-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.11 <25"
+  },
+  "packageManager": "pnpm@12.6.0",
+  "scripts": {
+    "env:setup": "node scripts/env-setup.ts",
+    "db:up": "docker compose up -d --wait db",
+    "db:setup": "node --env-file=.env scripts/db-setup.ts",
+    "dev": "pnpm --filter @piochio/web dev",
+    "build": "pnpm --filter @piochio/web build",
+    "start": "pnpm --filter @piochio/web start",
+    "worker": "pnpm --filter @piochio/worker start",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r typecheck",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "deps": "depcruise apps packages scripts --config .dependency-cruiser.cjs",
+    "colors": "node scripts/check-colors.ts",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm deps && pnpm colors && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "^24.19.5",
+    "dependency-cruiser": "18.9.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

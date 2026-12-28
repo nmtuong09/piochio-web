@@ -1,0 +1,15 @@
+{
+  "name": "@piochio/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=../../.env src/index.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@piochio/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
+  }
+}
