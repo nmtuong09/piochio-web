@@ -76,6 +76,13 @@ const EXPERIMENTS = {
       question: "Đứng lệch một bên thì gối nào đỡ nặng hơn?",
       adjustable: "Vị trí đứng, khối lượng",
     },
+    {
+      slug: "tha-roi",
+      name: "Thả rơi và nảy",
+      subject: "ly",
+      question: "Lần nảy sau có cao bằng lần trước không?",
+      adjustable: "Độ cao thả, độ nảy",
+    },
   ],
   "phong-thi-nghiem-dia-hinh": [
     {
@@ -103,6 +110,7 @@ const GAMES: Record<string, string> = {
   "cat-banh-phan-so": "cat-banh",
   "cau-ca-ghep-van": "cau-ca",
   "the-tu-trai-cay": "the-tu",
+  "phong-thi-nghiem-luc": "phong-thi-nghiem",
 };
 const games = new Map(
   Object.entries(GAMES).map(([slug, name]) => {

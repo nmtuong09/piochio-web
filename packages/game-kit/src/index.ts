@@ -4,6 +4,7 @@ export * from "./art/shapes.ts";
 export * as shapes from "./art/shapes.ts";
 export * from "./cast.ts";
 export * from "./dom.ts";
+export * from "./lab.ts";
 export * from "./models.ts";
 export * from "./quiz.ts";
 export * from "./quiz-game.ts";

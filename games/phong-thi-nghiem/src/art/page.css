@@ -1,0 +1,114 @@
+/* Bảng điều khiển thí nghiệm: nhiều mục hơn bảng câu hỏi nên gọn lại. */
+.ba {
+  background: #afe3ff;
+}
+.bang.lab {
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 18px 20px;
+}
+.lab .cauhoi {
+  font-size: clamp(21px, 2vw, 26px);
+}
+.chon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chon button,
+.dudoan button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid var(--muc);
+  border-radius: 14px;
+  background: var(--color-white);
+  font: 700 16px var(--f-display);
+}
+.chon button[aria-current="true"],
+.dudoan button[aria-pressed="true"] {
+  background: var(--muc);
+  color: var(--color-white);
+}
+.dudoan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dudoan button {
+  flex: 1 1 130px;
+}
+.yeuto {
+  display: grid;
+  gap: 4px;
+}
+.yeuto label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 78px;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-weight: 600;
+}
+.yeuto input {
+  width: 100%;
+  min-width: 0;
+}
+.yeuto output {
+  text-align: right;
+  font: 700 17px var(--f-display);
+}
+.hanhdong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hanhdong label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.hanhdong input {
+  width: 22px;
+  height: 22px;
+}
+.chay[aria-disabled="true"] {
+  opacity: 0.5;
+}
+.ketqua .phanhoi b {
+  font-size: 24px;
+}
+.ketqua dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  margin: 8px 0 0;
+}
+.ketqua dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 800;
+}
+.giathiet {
+  font-size: 14px;
+}
+/* Điện thoại: cảnh đứng yên phía trên, bảng điều khiển cuộn bên dưới để luôn thấy mũi tên. */
+@media (max-width: 899px) {
+  .san {
+    display: block;
+  }
+  .ba {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 40vh;
+    min-height: 230px;
+  }
+}
+/* Không có WebGL và không có ảnh cho thí nghiệm này: bỏ hẳn khung cảnh. */
+.ba:has(img[hidden]) {
+  display: none;
+}

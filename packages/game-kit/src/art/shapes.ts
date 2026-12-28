@@ -3,6 +3,7 @@ import {
   type BufferGeometry,
   CanvasTexture,
   Color,
+  ConeGeometry,
   CylinderGeometry,
   DoubleSide,
   ExtrudeGeometry,
@@ -225,4 +226,58 @@ export function face(scale = 1): Group {
   );
   result.scale.setScalar(scale);
   return result;
+}
+
+/** Mũi tên lực có chữ. `set` đặt gốc, hướng (độ dài = độ lớn đã nhân tỉ lệ) và chữ đi kèm. */
+export function arrow(color: string) {
+  const shaft = mesh(new CylinderGeometry(0.07, 0.07, 1, 12), color);
+  const head = mesh(new ConeGeometry(0.18, 0.34, 16), color);
+  shaft.castShadow = head.castShadow = false;
+  const stem = group(shaft, head);
+  const object = group(stem);
+  let tag: Mesh | null = null;
+  let written = "";
+  const up = new Vector3(0, 1, 0);
+  const free = () => {
+    if (!tag) return;
+    tag.geometry.dispose();
+    const old = tag.material as MeshBasicMaterial;
+    old.map?.dispose();
+    old.dispose();
+    tag.removeFromParent();
+    tag = null;
+  };
+  return {
+    object,
+    set(
+      from: [number, number, number],
+      vector: [number, number, number],
+      text: string,
+      /** Chỗ đặt chữ so với ngọn mũi tên. */
+      shift: [number, number, number] = [0, 0.3, 0],
+    ) {
+      const direction = new Vector3(...vector);
+      const length = direction.length();
+      object.visible = length > 0.001;
+      if (!object.visible) return;
+      object.position.set(...from);
+      const tip = Math.min(0.34, length);
+      stem.quaternion.setFromUnitVectors(up, direction.clone().normalize());
+      shaft.scale.y = Math.max(0.001, length - tip);
+      shaft.position.y = (length - tip) / 2;
+      head.scale.y = tip / 0.34;
+      head.position.y = length - tip / 2;
+      if (text !== written) {
+        free();
+        written = text;
+      }
+      if (!tag) {
+        tag = label(text, { background: COLORS.white, height: 0.42 });
+        object.add(tag);
+      }
+      tag.position.copy(direction).add(new Vector3(...shift));
+      // Chữ luôn nổi trước vật.
+      tag.position.z += 0.6;
+    },
+  };
 }
