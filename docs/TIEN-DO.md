@@ -246,21 +246,28 @@ Máy đang có database cũ thì chạy `pnpm db:migrate` (thêm một cột ở
 
 Chưa kiểm: nút Lùi của trình duyệt khi đang có bản chưa tải (chỉ nhắc khi bấm link, đóng hoặc tải lại trang); link phim hết hạn sau đúng 10 phút (mới thử bằng cách cho link trả lỗi).
 
-## GA.1 đến GA.4. Game và asset 3D (28/12/2026): chờ xem hai game
+## GA. Game, thí nghiệm và asset 3D (28/12/2026)
 
-| Việc                                                        | Trạng thái | Cách đã kiểm                                              |
-| ----------------------------------------------------------- | ---------- | --------------------------------------------------------- |
-| GA.1 Khung game chung, `pnpm game:build <tên>`              | Xong       | `quiz.test.ts`, `verify.mjs` của hai game                 |
-| GA.2 Dây chuyền Blender, `assets:build`, `assets:check`, sổ | Xong       | `scripts/assets/rules.test.ts`, chụp ba góc quả táo       |
-| GA.3 AS-01 đến AS-04: nhân vật, Bạn Vở, cảnh vật, âm thanh  | Xong       | `pnpm assets:check`, ảnh trong `docs/asset/`              |
-| GA.4 GM-01 Đua thuyền, GM-02 Bạn bè hình khối               | Chờ xem    | `rules.test.ts`, `verify.mjs`, ảnh chụp 1280×720, 360×640 |
+Hai game đầu đã được người giao việc duyệt ở điểm dừng, rồi làm tiếp phần còn lại.
 
-Hai game đã chạy trong khung khóa đúng CSP, chơi hết bằng bàn phím, chơi được khi tắt WebGL, không gọi mạng; cảnh dưới 100 lượt vẽ và 100.000 tam giác; mở đóng 10 lần bộ nhớ không tăng (đo bằng Chromium trên máy lập trình).
+| Việc                                                        | Trạng thái | Cách đã kiểm                                                            |
+| ----------------------------------------------------------- | ---------- | ----------------------------------------------------------------------- |
+| GA.1 Khung game chung, `pnpm game:build <tên>`              | Xong       | `quiz.test.ts`, `verify.mjs`                                            |
+| GA.2 Dây chuyền Blender, `assets:build`, `assets:check`, sổ | Xong       | `scripts/assets/rules.test.ts`, ảnh ba góc                              |
+| GA.3 AS-01 đến AS-04                                        | Xong       | `pnpm assets:check`, ảnh trong `docs/asset/`                            |
+| GA.4 GM-01 Đua thuyền, GM-02 Bạn bè hình khối               | Đã duyệt   | `rules.test.ts`, `verify.mjs`                                           |
+| GA.5 GM-03 Vòng quay, GM-04 Cắt bánh phân số                | Xong       | `rules.test.ts`, `verify.mjs`, ảnh chụp                                 |
+| GA.6 GM-05 Câu cá ghép vần, GM-06 Thẻ từ trái cây           | Xong       | `rules.test.ts`, `verify.mjs`, ảnh chụp                                 |
+| GA.7, GA.8 Khung thí nghiệm, TN-01 đến TN-03                | Xong       | số đo khớp mục 6 của thiết kế (`rules.test.ts`), `verify.mjs`           |
+| GA.9 Phim mẫu 10 giây (HyperFrames)                         | Xong       | xem ba khung hình; `node assets/film/build.mjs`                         |
+| GA.10 GM-07 hai game livestream (nếu kịp)                   | Chưa làm   | mục livestream ở Phase 1 chỉ nhận link; chưa có thiết kế nhận bình luận |
 
-Chưa kiểm: tốc độ trên điện thoại thật; tiếng phát ra loa (mới kiểm không lỗi); giọng đọc tiếng Việt của Bạn bè hình khối (máy này không có giọng Việt, chưa có file thu âm); giáo viên bộ môn chưa soát nội dung.
+`verify.mjs` của từng game chạy trong khung khóa đúng CSP, chơi hết bằng bàn phím, chơi được khi tắt WebGL, không gọi mạng; cảnh dưới 100 lượt vẽ và 100.000 tam giác; mở đóng 10 lần bộ nhớ không tăng (đo bằng Chromium trên máy lập trình).
 
-Muốn xem: `pnpm db:seed`, `pnpm dev`, mở `/cho/dua-thuyen-hang-dang-thuc` và `/cho/ban-be-hinh-khoi`.
+Chưa kiểm: tốc độ trên điện thoại thật; tiếng phát ra loa; giọng đọc tiếng Việt của Bạn bè hình khối (chưa có file thu); giáo viên bộ môn chưa soát nội dung sáu game và ba thí nghiệm. Câu cá ghép vần và Thẻ từ trái cây đang để Nháp trong dữ liệu mẫu.
+
+Muốn xem: `pnpm db:seed`, `pnpm dev`, mở `/cho/<slug>/mo`: `dua-thuyen-hang-dang-thuc`, `ban-be-hinh-khoi`, `vong-quay-goi-so`, `cat-banh-phan-so`, `phong-thi-nghiem-luc`. Hai game Nháp mở bằng tài khoản thành viên nhóm, hoặc mở thẳng file `games/<tên>/dist/<tên>.html` sau `pnpm game:build <tên>`.
 
 ## Kế tiếp
 
-Sau khi hai game được duyệt: GA.5 trở đi, rồi G11 nghiệm thu toàn trang (G11 cần GA xong).
+G11 nghiệm thu toàn trang.

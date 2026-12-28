@@ -23,6 +23,7 @@ for (const subset of ["latin", "vietnamese"]) {
 copyFileSync(join(repo, "games/cat-banh/card.webp"), join(work, "vi-du.webp"));
 
 const env = {
+  // biome-ignore lint/style/noProcessEnv: công cụ dựng phim cần PATH của máy
   ...process.env,
   DO_NOT_TRACK: "1",
   HYPERFRAMES_NO_TELEMETRY: "1",

@@ -126,6 +126,12 @@
 - 28/12 GA: Bạn bè hình khối đọc tên khối bằng file trong `games/ban-be-hinh-khoi/audio/` nếu có, không thì bằng giọng tiếng Việt của máy người chơi; tên khối luôn hiện bằng chữ. Không dùng dịch vụ đọc trên mạng.
 - 28/12 GA: Bạn bè hình khối có 6 lượt rồi hiện màn khen và nút "Chơi lại" (bản chơi thử trên trang lặp mãi).
 - 28/12 GA: Dữ liệu mẫu cho mục "Bạn bè hình khối" chuyển từ bản chơi thử trong trang sang file game, như Đua thuyền.
+- 28/12 GA: Cắt bánh phân số, Câu cá ghép vần, Thẻ từ trái cây thêm câu hỏi ngoài bộ chơi thử (6, 6 và 7 câu), chờ giáo viên soát.
+- 28/12 GA: Vòng quay: sĩ số 2 đến 60, mặc định 40; "Không gọi lại số đã gọi" mặc định bật. Đổi sĩ số thì gọi lại từ đầu. Không lưu gì sau khi đóng.
+- 28/12 GA: Câu cá ghép vần và Thẻ từ trái cây thêm vào dữ liệu mẫu ở trạng thái Nháp. Vòng quay, Cắt bánh, Phòng thí nghiệm lực trong dữ liệu mẫu chạy bằng file game; dữ liệu mẫu thêm thí nghiệm "Thả rơi và nảy".
+- 28/12 GA: Ba thí nghiệm lực nằm chung một file; trang cha mở thẳng từng cái bằng tin `piochio:open`. Thả rơi cho chọn độ nảy tới 1 để thấy trường hợp cao bằng lần trước.
+- 28/12 GA: Phim mẫu dựng bằng HyperFrames 0.10.80 (Apache-2.0) gọi qua `npx` lúc dựng, không thành thư viện của dự án; tắt đo lường bằng biến môi trường. Phim giữ 10 giây để khớp phân cảnh giả lập.
+- 28/12 GA: Chưa làm GA.10 (hai game livestream, "nếu kịp"): Phase 1 chỉ nhận game livestream dạng link nên không đính kèm được file, và thiết kế chưa nói game nhận bình luận của khán giả bằng cách nào.
 
 ## Để ý ở giai đoạn sau
 
