@@ -1,0 +1,54 @@
+const ROWS: [string, string, string][] = [
+  ["Mã trình duyệt ngẫu nhiên", "Đếm lượt dùng, giới hạn số lần gửi nhu cầu", "12 tháng"],
+  [
+    "Nhu cầu và email, nếu thầy cô ghi",
+    "Chọn việc làm tiếp, trả lời thầy cô",
+    "12 tháng, hoặc tới khi có yêu cầu xóa",
+  ],
+  ["Tên, email từ Google", "Nhận ra tài khoản, tính lượt AI", "Tới khi xóa tài khoản"],
+  [
+    "Lời xác nhận từ 18 tuổi, là giáo viên",
+    "Chỉ giáo viên mới gọi được AI",
+    "Tới khi xóa tài khoản",
+  ],
+  [
+    "Nội dung nhập vào mẫu soạn bài",
+    "Gửi cho hãng AI để soạn. Máy chủ Piochio không lưu",
+    "Bản nháp nằm trên máy thầy cô, xóa khi đăng xuất",
+  ],
+  [
+    "Nội dung và phim làm bằng công cụ phim",
+    "Gửi cho hãng AI để dựng, giữ phim cho thầy cô tải",
+    "30 ngày sau khi phim xong",
+  ],
+  [
+    "Bình luận, đánh giá, báo cáo",
+    "Hiện trên trang, xử lý vi phạm",
+    "Xóa tài khoản thì chuyển thành ẩn danh",
+  ],
+];
+
+export function DataTable() {
+  return (
+    <table className="bangdl dl-cuon">
+      <thead>
+        <tr>
+          <th>Dữ liệu</th>
+          <th>Để làm gì</th>
+          <th>Giữ bao lâu</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ROWS.map(([data, purpose, keep]) => (
+          <tr key={data}>
+            <td data-n="" className="dam">
+              {data}
+            </td>
+            <td data-n="Để làm gì">{purpose}</td>
+            <td data-n="Giữ bao lâu">{keep}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

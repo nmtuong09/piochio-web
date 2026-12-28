@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { readPublicEnv } from "@/env";
+import { Breadcrumb, Wrap } from "@/ui/layout";
+
+export const metadata: Metadata = { title: "Giới thiệu Piochio" };
+
+export default function AboutPage() {
+  const { CONTACT_EMAIL } = readPublicEnv();
+  return (
+    <Wrap>
+      <article className="doc than">
+        <Breadcrumb trail={[{ label: "Trang chủ", href: "/" }, { label: "Giới thiệu Piochio" }]} />
+        <h1>Giới thiệu Piochio</h1>
+        <p>
+          Piochio là nơi một nhóm nhỏ chia sẻ trò chơi, thí nghiệm, học liệu và công cụ AI cho giáo
+          viên. Thầy cô tìm theo cấp học và môn, bấm là dùng.
+        </p>
+        <h2>Nhóm chọn nội dung thế nào</h2>
+        <p>
+          Mỗi mục có một thành viên khác xem lại trước khi đăng. Mục có nội dung AI đều được ghi rõ.
+        </p>
+        <h2>Liên hệ</h2>
+        <p>Góp ý, báo lỗi hoặc báo nội dung vi phạm: {CONTACT_EMAIL}.</p>
+      </article>
+    </Wrap>
+  );
+}
