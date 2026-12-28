@@ -6,6 +6,7 @@ import type { BlogPost } from "@/server/blog";
 import { Breadcrumb, Wrap } from "@/ui/layout";
 import { ShareButton } from "@/ui/share-button";
 import { PostBody } from "./post-body";
+import { ReadTracker } from "./read-tracker";
 
 /** `children` là phần dưới bài (bình luận), do trang ghép vào. */
 export function PostArticle({
@@ -20,6 +21,7 @@ export function PostArticle({
   return (
     <Wrap>
       <article className="doc">
+        {post.status === "published" && <ReadTracker postId={post.id} />}
         <Breadcrumb
           trail={[
             { label: "Blog", href: "/blog" },
@@ -39,9 +41,14 @@ export function PostArticle({
         <div className="bia2">
           <Art name={post.art} />
         </div>
-        <PostBody body={post.body} items={items} />
+        <PostBody body={post.body} items={items} postId={post.id} />
         <div className="hang">
-          <ShareButton path={`/blog/${post.slug}`} label="Chia sẻ bài này" size="normal" />
+          <ShareButton
+            path={`/blog/${post.slug}`}
+            content={{ post_id: post.id }}
+            label="Chia sẻ bài này"
+            size="normal"
+          />
         </div>
         {children}
       </article>

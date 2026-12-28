@@ -93,7 +93,7 @@ export function ItemHead({ item }: { item: Item }) {
             <Facts item={item} />
             <div className="hang">
               <ItemAction item={item} />
-              <ShareButton path={`/cho/${item.slug}`} />
+              <ShareButton path={`/cho/${item.slug}`} content={{ item_id: item.id }} />
             </div>
             <p className="phu nho" style={{ marginTop: 14 }}>
               {useNote(item)}

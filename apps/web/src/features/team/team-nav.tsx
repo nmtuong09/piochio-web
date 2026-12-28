@@ -10,7 +10,10 @@ export function TeamNav({ unseenNeeds }: { unseenNeeds: number }) {
   const { reports } = useTeam();
   // Chỉ API ghi được cookie phiên, nên hỏi một lần để phiên được gia hạn khi còn dùng.
   useEffect(() => {
-    fetch("/api/auth/get-session").catch(() => {});
+    // Phải đọc hết câu trả lời, không thì yêu cầu treo mãi ở trình duyệt.
+    fetch("/api/auth/get-session")
+      .then((response) => response.text())
+      .catch(() => {});
   }, []);
   const links = [
     { href: "/nhom", label: "Nhu cầu", count: unseenNeeds },

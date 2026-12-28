@@ -5,6 +5,11 @@ const ROWS: [string, string, string][] = [
     "Chọn việc làm tiếp, trả lời thầy cô",
     "12 tháng, hoặc tới khi có yêu cầu xóa",
   ],
+  [
+    "Lượt dùng và lượt AI",
+    "Đếm lượt, sắp xếp chợ, đo tỷ lệ quay lại",
+    "Xóa tài khoản thì xóa số lượt AI; lượt dùng chỉ còn tổng số của từng mục",
+  ],
   ["Tên, email từ Google", "Nhận ra tài khoản, tính lượt AI", "Tới khi xóa tài khoản"],
   [
     "Lời xác nhận từ 18 tuổi, là giáo viên",
@@ -20,6 +25,16 @@ const ROWS: [string, string, string][] = [
     "Nội dung và phim làm bằng công cụ phim",
     "Gửi cho hãng AI để dựng, giữ phim cho thầy cô tải",
     "30 ngày sau khi phim xong",
+  ],
+  [
+    "Thành viên nhóm: ai đăng, ai xem lại, ai xác nhận quyền dùng nội dung, lúc nào",
+    "Biết ai chịu trách nhiệm nội dung",
+    "Chừng nào nội dung còn trên trang, kể cả khi người đó đã rời nhóm",
+  ],
+  [
+    "Hành vi trên trang, loại thiết bị (chỉ khi nhóm bật công cụ đo)",
+    "Đo kết quả",
+    "Theo cài đặt của công cụ đo",
   ],
   [
     "Bình luận, đánh giá, báo cáo",

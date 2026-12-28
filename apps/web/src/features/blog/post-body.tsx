@@ -2,7 +2,7 @@ import { gradeTheme, type PostDoc, type PostNode } from "@piochio/contracts";
 import type { ReactNode } from "react";
 import { Art } from "@/art/art";
 import type { Item } from "@/data/types";
-import { LinkButton } from "@/ui/button";
+import { OpenItemButton } from "./open-item-button";
 import { VideoBlock } from "./video-block";
 
 /** Dựng nội dung từ JSON đã lọc, không dùng `dangerouslySetInnerHTML`. */
@@ -67,7 +67,7 @@ function Node({ node }: { node: PostNode }) {
 }
 
 /** Khối mở ứng dụng của các mục gắn với bài. */
-function OpenItems({ items }: { items: Item[] }) {
+function OpenItems({ items, postId }: { items: Item[]; postId: string }) {
   return items.map((item) => (
     <div key={item.slug} className={`dungngay ${gradeTheme(item.grades)}`}>
       <div className="bia">
@@ -77,22 +77,28 @@ function OpenItems({ items }: { items: Item[] }) {
         <h3 aria-level={2}>{item.title}</h3>
         <p className="phu">{item.summary}</p>
       </div>
-      <LinkButton href={`/cho/${item.slug}`}>
-        {item.type === "app" ? "Chơi ngay" : "Xem học liệu"}
-      </LinkButton>
+      <OpenItemButton postId={postId} item={{ id: item.id, slug: item.slug, type: item.type }} />
     </div>
   ));
 }
 
-export function PostBody({ body, items }: { body: PostDoc; items: Item[] }) {
+export function PostBody({
+  body,
+  items,
+  postId,
+}: {
+  body: PostDoc;
+  items: Item[];
+  postId: string;
+}) {
   const [first, ...rest] = body.content;
   return (
     <div className="noidung">
       {first && <Node node={first} />}
-      <OpenItems items={items} />
+      <OpenItems items={items} postId={postId} />
       {nodes(rest)}
       {/* Bài dài thì lặp lại khối mở ở cuối. */}
-      {body.content.length > 3 && <OpenItems items={items} />}
+      {body.content.length > 3 && <OpenItems items={items} postId={postId} />}
     </div>
   );
 }

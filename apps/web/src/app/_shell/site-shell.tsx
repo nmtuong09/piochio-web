@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { getViewer } from "@/app/viewer";
 import { readPublicEnv } from "@/env";
+import { Analytics } from "@/lib/analytics";
 import { getToolItems } from "@/server/catalog";
 import { Footer } from "@/ui/footer";
 import { Header } from "@/ui/header";
@@ -19,7 +20,7 @@ async function toolPaths() {
 
 /** Đầu trang, nội dung, chân trang của khu công khai. */
 export async function SiteShell({ children }: { children: ReactNode }) {
-  const { CONTACT_EMAIL } = readPublicEnv();
+  const { CONTACT_EMAIL, ANALYTICS_ID } = readPublicEnv();
   const viewer = await getViewer();
   const aiPaths = await toolPaths();
   return (
@@ -34,6 +35,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <main id="noi-dung">{children}</main>
       <Footer contactEmail={CONTACT_EMAIL} showTeamLink={viewer.kind !== "member"} />
       <Toaster />
+      {ANALYTICS_ID && <Analytics id={ANALYTICS_ID} />}
     </>
   );
 }

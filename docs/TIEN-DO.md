@@ -77,7 +77,7 @@ Chưa làm: gửi email thật qua SMTP (email ghi vào `.data/outbox`, `worker`
 
 Vẫn là dữ liệu giả: blog, nhu cầu, báo cáo, tài khoản, bình luận, đánh giá, AI, đăng nhập của giáo viên.
 
-## G4. Blog và nhu cầu (28/12/2026): xong, chờ duyệt
+## G4. Blog và nhu cầu (28/12/2026): đã duyệt
 
 | Việc                                                                  | Trạng thái | Cách đã kiểm                                                                                                                   |
 | --------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -98,6 +98,25 @@ Rà lại G3, G4 theo yêu cầu, đã sửa 14 điểm:
 - Ảnh tải lại mỗi lần xem; giới hạn nhu cầu bỏ sót thành viên và báo sai khi chạm trần chung; danh sách nhu cầu lệch số chưa xem; trang xem lại gọi bài là "mục"; người bị gỡ khỏi nhóm thấy tên mẫu; phiên không được gia hạn.
 - Thêm kiểm thử cho các lỗi chính (riêng `sitemap.xml` mới kiểm bằng tay); `pnpm verify:g4` có thêm 5 bước.
 
+## G5. Hoàn thiện phần không cần tài khoản (28/12/2026): xong, chờ duyệt
+
+| Việc                                                       | Trạng thái               | Cách đã kiểm                                                                |
+| ---------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------- |
+| G5.1 Nháp ba trang giới thiệu, điều khoản, dữ liệu cá nhân | Xong, chờ duyệt nội dung | Đối chiếu sheet "Dữ liệu người dùng"                                        |
+| G5.2 Năm sự kiện đo                                        | Xong                     | `pnpm verify:g5`: cả năm sự kiện in ra khi bấm, không có email              |
+| G5.3 Rà an toàn, tốc độ, bàn phím                          | Xong                     | axe không có lỗi nặng ở 21 trang; không kéo ngang ở 360px và khi phóng 200% |
+| G5.4 Mục liên quan, khu game livestream                    | Đã có từ G2              | `/cho/[slug]`, `/game-livestream`                                           |
+
+Lighthouse giả lập điện thoại, bản build: trang chủ 0,9 giây, danh sách 2,0, chi tiết 1,8, bài blog 1,9 (ngưỡng 3 giây). CLS 0.
+
+JavaScript lần tải đầu (đã nén): trang chủ 172 KB, `/cho` 166, chi tiết 171, `/blog` 164. Riêng khung Next và React đã khoảng 164 KB; trang chủ và chi tiết còn vượt ngưỡng đề xuất 170 KB.
+
+Sửa thêm khi kiểm: yêu cầu gia hạn phiên (thêm lúc rà G3, G4) treo ở trình duyệt trên mọi trang khu nhóm; trang Báo cáo của nhóm thiếu khai báo `instant`.
+
+Chưa kiểm: trình đọc màn hình thật (mới kiểm bằng axe); công cụ đo thật (chưa có mã); điện thoại Android thật với mạng 4G (NFR-01); Safari.
+
+Cần người giao việc: duyệt chữ ba trang; email liên hệ thật; xác nhận được lưu mã trình duyệt ngẫu nhiên.
+
 ## Kế tiếp
 
-G5: nội dung ba trang giới thiệu, điều khoản, dữ liệu cá nhân; đo sự kiện; rà an toàn, tốc độ, bàn phím. GA (game và asset 3D) làm song song được.
+G6: nghiệm thu giữa chừng. GA (game và asset 3D) làm song song được.

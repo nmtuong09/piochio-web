@@ -18,9 +18,17 @@ const secret = z
   .refine((value) => !value.includes("__"), "còn là chuỗi mẫu, chạy pnpm env:setup");
 
 const contactEmail = z.email().default("lienhe@example.com");
+/** Mã đo của Google Analytics. Ghi vào đoạn script nên chỉ nhận đúng dạng. */
+const analyticsId = z
+  .string()
+  .regex(/^G-[A-Z0-9]+$/, "có dạng G-XXXXXXXXXX")
+  .optional();
 
 /** Biến được ghi vào trang lúc build. */
-export const publicEnvSchema = z.object({ CONTACT_EMAIL: contactEmail });
+export const publicEnvSchema = z.object({
+  CONTACT_EMAIL: contactEmail,
+  ANALYTICS_ID: analyticsId,
+});
 
 const shared = {
   DATABASE_URL: databaseUrl,
@@ -52,7 +60,7 @@ export const webEnvSchema = z
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
     DEV_LOGIN: flag("false"),
-    ANALYTICS_ID: z.string().optional(),
+    ANALYTICS_ID: analyticsId,
   })
   // NFR-06: file HTML của người khác phải chạy ở tên máy khác, vì cookie không phân biệt cổng.
   .refine((env) => new URL(env.APPS_ORIGIN).hostname !== new URL(env.APP_ORIGIN).hostname, {

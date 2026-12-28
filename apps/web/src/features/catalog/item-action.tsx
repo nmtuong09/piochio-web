@@ -19,7 +19,7 @@ const openLabel = (item: Item) => {
 
 /** Trả về `false` khi không tải được. */
 async function download(item: Item) {
-  recordUse(item);
+  recordUse(item, "item_download");
   try {
     const response = await fetch(`/api/items/${item.id}/download`);
     if (!response.ok) throw new Error(String(response.status));

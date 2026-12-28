@@ -78,6 +78,11 @@
 - 28/12 Rà G3, G4: Nhu cầu do thành viên gửi được đếm bằng mã suy từ email với khóa bí mật; bảng `needs` không lộ ai gửi.
 - 28/12 Rà G3, G4: Trang nhu cầu hiện 200 nhu cầu mới nhất cộng mọi nhu cầu chưa xem.
 - 28/12 Rà G3, G4: Kiểm thử đường về của Google bằng GitHub giả, cùng đoạn xử lý trong thư viện, vì Google cần chữ ký thật.
+- 28/12 G5: Công cụ đo là Google Analytics, chỉ nạp ở khu công khai khi có `ANALYTICS_ID` dạng `G-...`. Trang xem lại không nạp. Khi bật, tắt "enhanced measurement" trong tài khoản đo để không gửi thêm địa chỉ có từ khóa tìm kiếm.
+- 28/12 G5: `item_try` tính cả khi bấm thẻ thí nghiệm và ảnh mục; `share` gửi khi bấm Chép link, Facebook hoặc Zalo, chưa phải lúc mở hộp.
+- 28/12 G5: Bảng dữ liệu cá nhân thêm ba dòng theo sheet "Dữ liệu người dùng" mà bản mẫu chưa có; cột "Gửi ra ngoài nhóm" viết thành đoạn dưới bảng để giữ ba cột đã duyệt.
+- 28/12 G5: Gợi ý mục liên quan giữ 3 mục như bản mẫu (function list ghi tối đa 4).
+- 28/12 G5: Đo tốc độ bằng Lighthouse 13 (`pnpm dlx`, không thêm vào dự án), giả lập điện thoại, trên bản build chạy ở máy.
 
 ## Để ý ở giai đoạn sau
 

@@ -15,11 +15,26 @@ export default function PrivacyPage() {
       <article className="doc than">
         <Breadcrumb trail={[{ label: "Trang chủ", href: "/" }, { label: "Dữ liệu cá nhân" }]} />
         <h1>Dữ liệu cá nhân</h1>
+        <p className="bao v">Bản nháp, chờ duyệt. Cập nhật ngày 28/12/2026.</p>
         <p>Trang này nói rõ Piochio lưu gì, để làm gì, và thầy cô xóa bằng cách nào.</p>
         <p className="bao t">
           Piochio không thu thập thông tin học sinh. Học sinh chơi mà không cần tạo tài khoản.
         </p>
         <DataTable />
+        <h2>Gửi ra ngoài nhóm</h2>
+        <p>Nhóm không bán dữ liệu. Chỉ những thứ sau được gửi cho bên khác:</p>
+        <ul>
+          <li>Nội dung thầy cô nhập khi soạn bài hoặc làm phim bằng AI: gửi cho hãng AI.</li>
+          <li>
+            Hành vi trên trang và loại thiết bị: gửi cho công cụ đo, không kèm tên và email. Công cụ
+            đo đang tắt.
+          </li>
+        </ul>
+        <h2>Lưu trên máy của thầy cô</h2>
+        <p>
+          Trang đặt cookie để giữ đăng nhập và một mã trình duyệt ngẫu nhiên. Bản nháp soạn giáo án,
+          soạn đề và danh sách mục đã chơi nằm trong trình duyệt, không gửi lên máy chủ.
+        </p>
         <h2>Muốn xóa dữ liệu</h2>
         <p>
           Có tài khoản thì vào trang Tài khoản, bấm Xóa tài khoản. Không có tài khoản thì viết tới{" "}

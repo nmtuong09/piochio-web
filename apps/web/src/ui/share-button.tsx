@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/art/icon";
+import { type TrackEvent, track } from "@/lib/track";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
 import { showToast } from "./toast";
@@ -11,10 +12,13 @@ export function ShareButton({
   path,
   label = "Chia sẻ",
   size = "large",
+  content,
 }: {
   path: string;
   label?: string;
   size?: "normal" | "large";
+  /** Mã bài hoặc mục, gửi kèm sự kiện chia sẻ. */
+  content?: { post_id: string } | { item_id: string };
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const copy = () => {
@@ -22,6 +26,9 @@ export function ShareButton({
       () => showToast("Đã chép link."),
       () => showToast("Chưa chép được, thầy cô chọn link rồi chép tay."),
     );
+  };
+  const shared = (channel: TrackEvent["share"]["channel"]) => {
+    if (content) track("share", { ...content, channel });
   };
   const open = (target: string) => window.open(target, "_blank", "noopener,noreferrer");
   return (
@@ -37,12 +44,20 @@ export function ShareButton({
           <input type="text" readOnly value={url ?? ""} />
         </label>
         <div className="hang">
-          <Button onClick={copy}>Chép link</Button>
+          <Button
+            onClick={() => {
+              shared("link");
+              copy();
+            }}
+          >
+            Chép link
+          </Button>
           <Button
             variant="outline"
-            onClick={() =>
-              open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url ?? "")}`)
-            }
+            onClick={() => {
+              shared("facebook");
+              open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url ?? "")}`);
+            }}
           >
             Facebook
           </Button>
@@ -50,6 +65,7 @@ export function ShareButton({
           <Button
             variant="outline"
             onClick={() => {
+              shared("zalo");
               copy();
               open("https://chat.zalo.me/");
             }}
