@@ -1,0 +1,266 @@
+/* Chép đúng kiểu của bản chơi thử trên trang (apps/web/src/styles/mau), sau khi đã gộp thứ tự
+   ghi đè. Màu và phông lấy từ tokens.css, build.mjs chèn lên đầu. */
+:root {
+  --font-baloo: "Baloo 2";
+  --font-be-vietnam: "Be Vietnam Pro";
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--giay);
+  color: var(--muc);
+  font: 400 16px / 1.6 var(--f-sans);
+  -webkit-text-size-adjust: 100%;
+}
+h1,
+h2,
+p {
+  margin: 0;
+  padding: 0;
+}
+h2 {
+  font: 800 38px / 1.22 var(--f-display);
+  text-wrap: balance;
+}
+svg {
+  display: block;
+  max-width: 100%;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--chinh);
+  outline-offset: 2px;
+}
+.an {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.san {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-white);
+}
+.ba {
+  position: relative;
+  min-height: 300px;
+  overflow: hidden;
+}
+.ba canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: manipulation;
+}
+.ba img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bang {
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 18px;
+  min-width: 0;
+  overflow: auto;
+}
+.diem {
+  display: flex;
+  justify-content: space-between;
+  font: 700 20px var(--f-display);
+}
+.cauhoi {
+  font: 700 clamp(24px, 2.5vw, 34px) / 1.3 var(--f-display);
+  text-align: center;
+}
+.dapan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.dapan button {
+  min-width: 0;
+  min-height: 76px;
+  padding: 8px;
+  border: 0;
+  border-radius: 18px;
+  font: 700 24px var(--f-display);
+  color: var(--muc);
+  transition: transform 0.12s;
+}
+.dapan button:nth-child(1) {
+  background: var(--color-p-ffd0d7);
+}
+.dapan button:nth-child(2) {
+  background: var(--color-p-cfe9ff);
+}
+.dapan button:nth-child(3) {
+  background: var(--color-p-ffe59b);
+}
+.dapan button:nth-child(4) {
+  background: var(--color-p-c6f3e1);
+}
+.dapan button:hover {
+  transform: translateY(-2px);
+}
+.dapan button.dung {
+  background: var(--bang);
+  color: var(--color-white);
+}
+.dapan button.sai {
+  background: var(--color-white);
+  color: var(--do);
+  box-shadow: inset 0 0 0 3px var(--do);
+}
+.dapan button[disabled]:not(.dung):not(.sai) {
+  opacity: 0.5;
+}
+
+.traloi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 104px;
+}
+.phanhoi {
+  flex: 1;
+  min-height: 28px;
+  font-weight: 600;
+  font-size: 18px;
+  text-align: left;
+}
+.phanhoi b {
+  display: block;
+  font: 800 30px / 1.1 var(--f-display);
+}
+
+.nut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 10px 34px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chinh);
+  color: var(--color-white);
+  font: 700 21px / 1.3 var(--f-display);
+  text-align: center;
+  box-shadow: 0 4px 0 var(--chinhdam);
+  transition:
+    background 0.15s,
+    transform 0.1s;
+}
+.nut:hover {
+  background: var(--chinhdam);
+}
+.nut:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--chinhdam);
+}
+
+.xong {
+  text-align: center;
+}
+.xong svg {
+  max-width: 190px;
+  margin: 0 auto 8px;
+}
+.xong p {
+  margin: 8px 0 20px;
+}
+.nhay {
+  animation: nhay 0.5s 3;
+}
+@keyframes nhay {
+  50% {
+    transform: translateY(-14px) rotate(4deg);
+  }
+}
+
+.le {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.phao {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.phao i {
+  position: absolute;
+  top: -20px;
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+  animation: roi 1.8s ease-in forwards;
+}
+@keyframes roi {
+  to {
+    transform: translateY(900px) rotate(720deg);
+  }
+}
+
+@media (max-width: 899px) {
+  .san {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(270px, 1fr) auto;
+    overflow: hidden auto;
+  }
+  .ba {
+    min-height: 270px;
+  }
+  .bang {
+    padding: 18px 14px;
+    gap: 12px;
+    overflow: visible;
+  }
+  .traloi {
+    min-height: 84px;
+  }
+}
+@media (max-width: 720px) {
+  .dapan button {
+    min-height: 66px;
+  }
+  .nut {
+    font-size: 19px;
+    padding: 10px 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
