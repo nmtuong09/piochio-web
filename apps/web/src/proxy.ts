@@ -7,6 +7,14 @@ import { server } from "@/server/context";
 import { actorFromHeaders } from "@/server/session";
 import { isOff, offTools } from "@/server/tool-switches";
 
+/** Đường dẫn API chỉ thuộc một công cụ. `/api/ai/generate` dùng chung nên use case tự xét. */
+const TOOL_APIS = {
+  "lesson-plan": "lesson",
+  exam: "exam",
+  "video-jobs": "video",
+  "video-files": "video",
+} as const;
+
 /**
  * Trả mã 404 cho mục không có, còn nháp hoặc đã ẩn, và cho trang Công cụ AI khi đã tắt hết
  * (FR-CC-01). Next gửi mã 200 trước khi trang kịp đọc
@@ -14,6 +22,15 @@ import { isOff, offTools } from "@/server/tool-switches";
  * Đây chỉ là mã trả về; quyền xem vẫn do từng trang tự kiểm.
  */
 export async function proxy(request: NextRequest) {
+  const [, area, rawSlug = "", open] = request.nextUrl.pathname.split("/");
+  // Công cụ tắt thì API trả 404 cho mọi người gọi, trước cả bước kiểm đăng nhập và dữ liệu.
+  if (area === "api") {
+    const tool = TOOL_APIS[rawSlug as keyof typeof TOOL_APIS];
+    return tool && offTools().includes(tool)
+      ? Response.json({ code: "NOT_FOUND" }, { status: 404 })
+      : NextResponse.next();
+  }
+
   const headers = new Headers(request.headers);
   headers.delete(HIDDEN_SLUG_HEADER);
   const pass = () => NextResponse.next({ request: { headers } });
@@ -23,7 +40,6 @@ export async function proxy(request: NextRequest) {
   // Chuyển trang trong ứng dụng không cần mã trả về, bỏ qua để khỏi đọc database hai lần.
   if (request.headers.get("sec-fetch-dest") === "empty") return pass();
 
-  const [, area, rawSlug = "", open] = request.nextUrl.pathname.split("/");
   let slug: string;
   try {
     slug = decodeURIComponent(rawSlug);
@@ -60,4 +76,15 @@ export async function proxy(request: NextRequest) {
   }
 }
 
-export const config = { matcher: ["/cong-cu", "/cho/:slug", "/cho/:slug/mo", "/blog/:slug"] };
+export const config = {
+  matcher: [
+    "/cong-cu",
+    "/cho/:slug",
+    "/cho/:slug/mo",
+    "/blog/:slug",
+    "/api/lesson-plan/:path*",
+    "/api/exam/:path*",
+    "/api/video-jobs/:path*",
+    "/api/video-files/:path*",
+  ],
+};

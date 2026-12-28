@@ -268,6 +268,41 @@ Chưa kiểm: tốc độ trên điện thoại thật; tiếng phát ra loa; gi
 
 Muốn xem: `pnpm db:seed`, `pnpm dev`, mở `/cho/<slug>/mo`: `dua-thuyen-hang-dang-thuc`, `ban-be-hinh-khoi`, `vong-quay-goi-so`, `cat-banh-phan-so`, `phong-thi-nghiem-luc`. Hai game Nháp mở bằng tài khoản thành viên nhóm, hoặc mở thẳng file `games/<tên>/dist/<tên>.html` sau `pnpm game:build <tên>`.
 
+## G11. Nghiệm thu toàn trang (28/12/2026): chờ người giao việc nghiệm thu
+
+| Việc                              | Trạng thái                                           |
+| --------------------------------- | ---------------------------------------------------- |
+| G11.1 Chạy toàn bộ kiểm thử       | Xong                                                 |
+| G11.2 Việc phải xong trước khi mở | Xong: [TRUOC-KHI-MO-TRANG.md](TRUOC-KHI-MO-TRANG.md) |
+
+Kết quả trên máy lập trình:
+
+- `pnpm check`: 206/206.
+- `verify.mjs` của 7 game: đạt. `verify:g2` đến `verify:g10`: đạt. `pnpm flows`: 14/14 (bảy luồng ở 360px và 1280px).
+- `pnpm verify:g11` trên bản build production: đạt ở sáu trạng thái công tắc (bật cả bốn, tắt cả bốn, tắt từng cái).
+
+Đã sửa khi nghiệm thu:
+
+- Tắt soạn bài, soạn đề mà hai API xuất Word vẫn chạy; link xem phim đã ký vẫn mở được khi tắt làm phim. Giờ trả 404.
+- FR-MSB-01, FR-MSB-02, FR-DE-01, FR-DE-03 chưa có kiểm thử mang mã trong tên: đã viết thêm.
+
+### Theo yêu cầu
+
+Mỗi FR trong function list có ít nhất một kiểm thử hoặc một bước trong `verify:*` mang mã của nó, và đạt. "Đạt" là đạt trên máy với đăng nhập giả, email ghi ra file, AI giả lập.
+
+| Nhóm                   | Phần còn chưa kiểm được                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| FR-TC, FR-CHO          | Mở file tải về bằng Word, PowerPoint thật; game link ngoài với trang thật             |
+| FR-CC                  | Xưởng game mới thử với ứng dụng thử, chưa với trang tạo game của người phụ trách      |
+| FR-TK                  | Đăng nhập Google thật; đối chiếu chi phí với hóa đơn hãng AI (FR-TK-04)               |
+| FR-ND, FR-BL, FR-DG    | Email thật; người không biết code tự đăng; dán link vào Facebook, Zalo                |
+| FR-QT                  | Gửi số đo tới công cụ đo thật                                                         |
+| FR-MSB, FR-DE          | Nội dung do hãng AI thật soạn, giáo viên chấm; mở file bằng Word thật                 |
+| FR-PH                  | Bộ máy làm phim thật; phim hiện là file mẫu 10 giây                                   |
+| NFR-02, NFR-04, 06, 07 | Đạt trên máy                                                                          |
+| NFR-01, NFR-03         | **Chưa kiểm**: cần điện thoại thật, mạng 4G, Safari, trình duyệt trong Facebook, Zalo |
+| NFR-05                 | Chưa đối chiếu với văn bản luật                                                       |
+
 ## Kế tiếp
 
-G11 nghiệm thu toàn trang.
+Chờ nghiệm thu. Nối hãng AI thật và đưa bộ máy làm phim lên máy chủ là hai việc giao riêng.

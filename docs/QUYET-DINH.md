@@ -132,6 +132,8 @@
 - 28/12 GA: Ba thí nghiệm lực nằm chung một file; trang cha mở thẳng từng cái bằng tin `piochio:open`. Thả rơi cho chọn độ nảy tới 1 để thấy trường hợp cao bằng lần trước.
 - 28/12 GA: Phim mẫu dựng bằng HyperFrames 0.10.80 (Apache-2.0) gọi qua `npx` lúc dựng, không thành thư viện của dự án; tắt đo lường bằng biến môi trường. Phim giữ 10 giây để khớp phân cảnh giả lập.
 - 28/12 GA: Chưa làm GA.10 (hai game livestream, "nếu kịp"): Phase 1 chỉ nhận game livestream dạng link nên không đính kèm được file, và thiết kế chưa nói game nhận bình luận của khán giả bằng cách nào.
+- 28/12 G11: Công cụ tắt thì `proxy.ts` trả 404 cho API riêng của công cụ đó trước cả bước kiểm đăng nhập và dữ liệu. `/api/ai/generate` dùng chung nên use case tự xét; khách chưa đăng nhập gọi vào vẫn nhận 401.
+- 28/12 G11: Tắt soạn bài và soạn đề thì ô đếm lượt AI ở trang Tài khoản vẫn hiện: lượt thuộc về tài khoản, không phải một mục của công cụ.
 
 ## Để ý ở giai đoạn sau
 

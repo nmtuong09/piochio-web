@@ -42,6 +42,7 @@
     "verify:g8": "node --env-file=.env scripts/thu-g8.ts",
     "verify:g9": "node --env-file=.env scripts/thu-g9.ts",
     "verify:g10": "node --env-file=.env scripts/thu-g10.ts",
+    "verify:g11": "node --env-file=.env scripts/thu-g11.ts",
     "member:add": "node --env-file=.env scripts/member-add.ts",
     "duty:set": "node --env-file=.env scripts/duty-set.ts"
   },

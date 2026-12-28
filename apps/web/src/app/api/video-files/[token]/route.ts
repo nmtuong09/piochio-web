@@ -10,6 +10,7 @@ export const GET = defineRoute({
   params: z.object({ token: z.string().max(300) }),
   handler: async ({ params, request }) => {
     const { db, env, files, clock } = server();
+    if (!env.VIDEO_MAKER) return err({ code: "NOT_FOUND" as const });
     const fileId = readPreviewToken(env.PREVIEW_SECRET, params.token, clock.now());
     const file = fileId ? await findStoredFile(db, fileId) : undefined;
     const bytes = file ? await files.get(file.key) : null;

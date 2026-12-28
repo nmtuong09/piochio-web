@@ -39,3 +39,29 @@ describe("ô nhập của công cụ AI", () => {
     expect(videoSchema.safeParse({ ...film, ten: "a".repeat(81) }).success).toBe(false);
   });
 });
+
+describe("ô bắt buộc của mẫu soạn bài và soạn đề", () => {
+  const fields = (result: { error?: { issues: { path: PropertyKey[] }[] } }) =>
+    result.error?.issues.map((issue) => String(issue.path[0])).sort() ?? [];
+  const blank = { mon: "", lop: "", nd: "" };
+
+  test("FR-MSB-01: bỏ trống thì chỉ rõ từng trường còn thiếu", () => {
+    const result = lessonSchema.safeParse({ ...blank, sach: "", tiet: "", ten: "  " });
+    expect(fields(result)).toEqual(["lop", "mon", "sach", "ten", "tiet"]);
+  });
+
+  test("FR-DE-01: 0 câu cả hai phần thì không gửi được, số câu vượt mức bị chặn", () => {
+    const exam = { mon: "toan", lop: "8", loai: "15 phút", pv: "x", muc: "vua", nd: "" };
+    const parse = (tn: string, tl: string) => examSchema.safeParse({ ...exam, tn, tl });
+    expect(parse("0", "0").error?.issues[0]?.message).toBe("Đề cần ít nhất một câu.");
+    for (const [tn, tl] of [
+      ["1", "0"],
+      ["0", "1"],
+      ["40", "10"],
+    ] as const) {
+      expect(parse(tn, tl).success, `${tn}+${tl}`).toBe(true);
+    }
+    expect(fields(parse("41", "11"))).toEqual(["tl", "tn"]);
+    expect(fields(examSchema.safeParse({ ...exam, pv: "", tn: "6", tl: "2" }))).toEqual(["pv"]);
+  });
+});
