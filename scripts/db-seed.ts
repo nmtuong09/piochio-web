@@ -31,7 +31,7 @@ type Mock = Record<string, never> & {
 };
 
 // 12 mục Đã đăng theo kế hoạch, đủ các nhóm và bốn cấp, thêm 2 mục mà /dev/man-hinh trỏ tới;
-// 1 Nháp và 1 Đã ẩn.
+// vài mục Nháp và 1 Đã ẩn.
 const PUBLISHED = [
   "dua-thuyen-hang-dang-thuc",
   "ban-be-hinh-khoi",
@@ -50,6 +50,9 @@ const PUBLISHED = [
 ];
 const OTHER: Record<string, "draft" | "hidden"> = {
   "do-vui-hoa-qua": "draft",
+  // Để Nháp cho tới khi giáo viên bộ môn soát nội dung.
+  "cau-ca-ghep-van": "draft",
+  "the-tu-trai-cay": "draft",
   "xep-hinh-cu": "hidden",
 };
 const FILES: Record<string, "docx" | "pdf"> = {
@@ -96,6 +99,10 @@ const EXPERIMENTS = {
 const GAMES: Record<string, string> = {
   "dua-thuyen-hang-dang-thuc": "dua-thuyen",
   "ban-be-hinh-khoi": "ban-be-hinh-khoi",
+  "vong-quay-goi-so": "vong-quay",
+  "cat-banh-phan-so": "cat-banh",
+  "cau-ca-ghep-van": "cau-ca",
+  "the-tu-trai-cay": "the-tu",
 };
 const games = new Map(
   Object.entries(GAMES).map(([slug, name]) => {

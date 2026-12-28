@@ -18,6 +18,8 @@ export interface GameContext {
   pickable(objects: Object3D[]): void;
   dispatch(action: GameAction): void;
   celebrate(on: boolean): void;
+  /** Cảnh 3D đang chạy và được phép chuyển động; sai thì hiện kết quả ngay, không đợi hình. */
+  readonly animated: boolean;
 }
 
 export interface GameModule<S> {
@@ -25,6 +27,8 @@ export interface GameModule<S> {
   update(state: S, dt: number, t: number): void;
   onAction(state: S, action: GameAction): void;
   dispose(state: S): void;
+  /** Trang cha mở thẳng một phần của game, ví dụ một thí nghiệm (tin piochio:open). */
+  open?(state: S, slug: string): void;
 }
 
 export interface GameOptions {
@@ -73,6 +77,9 @@ export async function runGame<S>(game: GameModule<S>, { poster }: GameOptions): 
     panel: node("bang"),
     reducedMotion,
     sound,
+    get animated() {
+      return stage !== null && !reducedMotion;
+    },
     setView(next) {
       view = next;
       stage?.setView(next);
@@ -130,6 +137,9 @@ export async function runGame<S>(game: GameModule<S>, { poster }: GameOptions): 
   addEventListener("message", (event) => {
     if (event.source !== window.parent) return;
     if (event.data?.type === "piochio:pause") stage?.pause();
+    if (event.data?.type === "piochio:open" && typeof event.data.slug === "string") {
+      game.open?.(ready, event.data.slug);
+    }
   });
   for (const type of ["pointerdown", "keydown", "wheel", "focus"]) {
     addEventListener(type, resume, { capture: true, passive: true });

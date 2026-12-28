@@ -206,3 +206,37 @@ export async function verify(name, play) {
   check(growth < 10, `mở đóng 10 lần: bộ nhớ ${used[2].toFixed(1)}MB → ${used[9].toFixed(1)}MB`);
   process.exit(failed ? 1 : 0);
 }
+
+/** Game hỏi đáp: chơi hết bằng bàn phím, đúng cả; rồi chơi lại và sai câu đầu. */
+export async function playQuiz(name, questions) {
+  const total = questions.length;
+  await verify(name, async ({ page, frame, check, snap, focused, noSideScroll }) => {
+    const play = async (picks) => {
+      for (const [i, pick] of picks.entries()) {
+        for (let n = 0; n < pick; n++) await page.keyboard.press("Tab");
+        await page.keyboard.press(i % 2 ? "Space" : "Enter");
+        check((await focused()) === "Tiếp", `câu ${i + 1}: con trỏ sang Tiếp`);
+        if (i === 0) {
+          await snap("2-tra-loi");
+          await noSideScroll(" sau khi trả lời");
+        }
+        await page.keyboard.press("Enter");
+      }
+    };
+    const right = questions.map((question) => question[2]);
+    const title = () => frame.locator("h2").textContent();
+    await page.keyboard.press("Tab");
+    check((await focused()) === questions[0][1][0], "Tab đầu tiên vào đáp án đầu");
+    await play(right);
+    check((await title()) === `Đúng ${total} trên ${total} câu`, "đúng cả");
+    check((await focused()) === "Chơi lại", "con trỏ ở Chơi lại");
+    await snap("3-xong");
+    await page.keyboard.press("Enter");
+    check(
+      (await frame.locator(".diem").textContent()) === `Câu 1 trên ${total}Đúng 0`,
+      "chơi lại từ đầu",
+    );
+    await play([right[0] === 0 ? 1 : 0, ...right.slice(1)]);
+    check((await title()) === `Đúng ${total - 1} trên ${total} câu`, "sai một câu");
+  });
+}

@@ -1,0 +1,11 @@
+{
+  "questions": [
+    ["Tiếng nào có vần \"ong\"?", ["bóng", "bán", "bền", "bụi"], 0, "b + ong + dấu sắc = bóng."],
+    ["Tiếng nào có vần \"ay\"?", ["mưa", "máy", "mơ", "mũi"], 1, "m + ay + dấu sắc = máy."],
+    ["Tiếng nào có vần \"an\"?", ["bát", "bay", "bàn", "bóng"], 2, "b + an + dấu huyền = bàn."],
+    ["Tiếng nào có vần \"at\"?", ["mắt", "mất", "mác", "mát"], 3, "m + at + dấu sắc = mát."],
+    ["Tiếng nào có vần \"ôi\"?", ["tối", "tơi", "tủi", "tai"], 0, "t + ôi + dấu sắc = tối."],
+    ["Tiếng nào có vần \"em\"?", ["kèn", "kem", "kim", "keo"], 1, "k + em = kem."]
+  ],
+  "rimes": ["ong", "ay", "an", "at", "ôi", "em"]
+}

@@ -1,0 +1,46 @@
+/* Nền khung cảnh và phần chữ riêng của vòng quay. */
+.ba {
+  background: #bfe8ff;
+}
+.sogoi {
+  font: 800 92px / 1 var(--f-display);
+  text-align: center;
+}
+.quay {
+  align-self: center;
+}
+.caidat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 18px;
+  font-weight: 600;
+}
+.caidat label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.caidat input[type="number"] {
+  width: 76px;
+  min-height: 44px;
+  border: 2px solid var(--muc);
+  border-radius: 12px;
+  text-align: center;
+  font: 700 20px var(--f-display);
+}
+.caidat input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+.dagoi {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 899px) {
+  .sogoi {
+    font-size: 68px;
+  }
+}

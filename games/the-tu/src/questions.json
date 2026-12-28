@@ -1,0 +1,32 @@
+{
+  "questions": [
+    ["Quả táo tiếng Anh là gì?", ["orange", "banana", "apple", "grape"], 2, "apple là quả táo."],
+    [
+      "Quả chuối tiếng Anh là gì?",
+      ["banana", "mango", "lemon", "apple"],
+      0,
+      "banana là quả chuối."
+    ],
+    ["Quả cam tiếng Anh là gì?", ["lemon", "orange", "peach", "apple"], 1, "orange là quả cam."],
+    ["Quả chanh tiếng Anh là gì?", ["orange", "pear", "mango", "lemon"], 3, "lemon là quả chanh."],
+    [
+      "Chùm nho tiếng Anh là gì?",
+      ["grapes", "strawberry", "cherry", "plum"],
+      0,
+      "grapes là chùm nho."
+    ],
+    [
+      "Quả dâu tây tiếng Anh là gì?",
+      ["cherry", "watermelon", "strawberry", "raspberry"],
+      2,
+      "strawberry là quả dâu tây."
+    ],
+    [
+      "Quả dưa hấu tiếng Anh là gì?",
+      ["melon", "watermelon", "mango", "papaya"],
+      1,
+      "watermelon là quả dưa hấu."
+    ]
+  ],
+  "fruits": ["apple", "banana", "orange", "lemon", "grapes", "strawberry", "watermelon"]
+}

@@ -1,7 +1,14 @@
 {
   "apple": "small",
+  "banana": "small",
   "boat": "main",
   "buoy": "small",
+  "fish": "small",
+  "grapes": "small",
   "kid": "character",
-  "notebook": "character"
+  "lemon": "small",
+  "notebook": "character",
+  "orange": "small",
+  "strawberry": "small",
+  "watermelon": "small"
 }

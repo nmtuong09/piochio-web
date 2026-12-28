@@ -6,6 +6,7 @@ export * from "./cast.ts";
 export * from "./dom.ts";
 export * from "./models.ts";
 export * from "./quiz.ts";
+export * from "./quiz-game.ts";
 export * from "./quiz-panel.ts";
 export * from "./runtime.ts";
 export type { Sound, SoundName } from "./sound.ts";

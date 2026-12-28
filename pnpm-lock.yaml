@@ -314,7 +314,59 @@ importers:
         specifier: ~0.188.0
         version: 0.188.0
 
+  games/cat-banh:
+    dependencies:
+      '@piochio/game-kit':
+        specifier: workspace:*
+        version: link:../../packages/game-kit
+      three:
+        specifier: ~0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ~0.188.0
+        version: 0.188.0
+
+  games/cau-ca:
+    dependencies:
+      '@piochio/game-kit':
+        specifier: workspace:*
+        version: link:../../packages/game-kit
+      three:
+        specifier: ~0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ~0.188.0
+        version: 0.188.0
+
   games/dua-thuyen:
+    dependencies:
+      '@piochio/game-kit':
+        specifier: workspace:*
+        version: link:../../packages/game-kit
+      three:
+        specifier: ~0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ~0.188.0
+        version: 0.188.0
+
+  games/the-tu:
+    dependencies:
+      '@piochio/game-kit':
+        specifier: workspace:*
+        version: link:../../packages/game-kit
+      three:
+        specifier: ~0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ~0.188.0
+        version: 0.188.0
+
+  games/vong-quay:
     dependencies:
       '@piochio/game-kit':
         specifier: workspace:*

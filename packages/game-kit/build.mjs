@@ -45,7 +45,7 @@ export async function buildGame(name) {
 
   const dataFile = join(root, "build-data.mjs");
   const data = existsSync(dataFile)
-    ? await (await import(pathToFileURL(dataFile).href)).default()
+    ? await (await import(pathToFileURL(dataFile).href)).default(name)
     : {};
   const virtual = Object.entries(data)
     .map(([key, value]) => `export const ${key} = ${JSON.stringify(value)};`)
