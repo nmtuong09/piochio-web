@@ -7,6 +7,9 @@ next-env.d.ts
 !.env.example
 .data/
 coverage/
+assets/raw/
+__pycache__/
+games/*/dist/
 target/
 test-results/
 playwright-report/

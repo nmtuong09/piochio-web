@@ -22,10 +22,13 @@
     "deps": "depcruise apps packages games scripts --config .dependency-cruiser.cjs",
     "colors": "node scripts/check-colors.ts",
     "game:build": "node packages/game-kit/build.mjs",
+    "assets:build": "node --env-file-if-exists=.env scripts/assets-build.ts",
+    "assets:check": "node scripts/assets-check.ts",
+    "assets:shots": "node packages/game-kit/shots.mjs",
     "apps:up": "docker compose up -d --build app-host",
     "test:app-host": "docker build --target test -t piochio-app-host-test services/app-host",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm lint && pnpm deps && pnpm colors && pnpm test && pnpm test:app-host && pnpm build",
+    "check": "pnpm typecheck && pnpm lint && pnpm deps && pnpm colors && pnpm assets:check && pnpm test && pnpm test:app-host && pnpm build",
     "shots": "node scripts/chup-man-hinh.ts",
     "flows": "node --env-file=.env scripts/thu-luong.ts",
     "verify:g2": "node --env-file=.env scripts/thu-g2.ts",
@@ -44,6 +47,9 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "2.6.12",
+    "@gltf-transform/cli": "~4.5.1",
+    "@gltf-transform/core": "~4.5.1",
+    "@gltf-transform/extensions": "~4.5.1",
     "@playwright/test": "^1.66.1",
     "@testcontainers/postgresql": "^12.2.4",
     "@testing-library/react": "^16.3.3",
@@ -52,6 +58,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "dependency-cruiser": "18.9.1",
     "jsdom": "^31.3.0",
+    "meshoptimizer": "^1.3.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
