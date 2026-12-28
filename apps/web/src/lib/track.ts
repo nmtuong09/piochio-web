@@ -4,6 +4,7 @@
  */
 export type TrackEvent = {
   blog_read: { post_id: string };
+  sign_up: Record<string, never>;
   item_try: { item_id: string };
   item_download: { item_id: string };
   blog_open_item: { post_id: string; item_id: string };
@@ -16,9 +17,20 @@ declare global {
   }
 }
 
+/** Chuyển trang trong web không tải lại, nên phải báo lại địa chỉ, bỏ phần sau dấu "?". */
+export function setPage() {
+  window.gtag?.("set", {
+    page_location: location.origin + location.pathname,
+    page_referrer: document.referrer.split("?")[0],
+  });
+}
+
 export function track<K extends keyof TrackEvent>(name: K, params: TrackEvent[K]) {
   if (typeof window === "undefined") return;
-  if (window.gtag) return window.gtag("event", name, params);
+  if (window.gtag) {
+    setPage();
+    return window.gtag("event", name, params);
+  }
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
   if (local) console.info("[đo]", name, JSON.stringify(params));
 }

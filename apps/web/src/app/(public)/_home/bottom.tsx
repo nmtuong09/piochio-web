@@ -5,7 +5,8 @@ import { LinkButton } from "@/ui/button";
 import { PostCard, type PostCardData } from "@/ui/cards";
 import { Wrap } from "@/ui/layout";
 
-export function TryQuestion() {
+/** `href` là game để chơi tiếp; bỏ trống khi game đó chưa đăng hoặc đang ẩn. */
+export function TryQuestion({ href }: { href?: string | undefined }) {
   const question = quizzes.thuyen[0];
   if (!question) return null;
   return (
@@ -21,7 +22,7 @@ export function TryQuestion() {
             <Mascot pose="vui" />
           </div>
         </div>
-        <BoatTeaser question={question} href="/cho/dua-thuyen-hang-dang-thuc/mo" />
+        <BoatTeaser question={question} href={href} />
       </Wrap>
     </section>
   );

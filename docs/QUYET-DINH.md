@@ -85,6 +85,15 @@
 - 28/12 G5: Đo tốc độ bằng Lighthouse 13 (`pnpm dlx`, không thêm vào dự án), giả lập điện thoại, trên bản build chạy ở máy.
 - 28/12 G6: Trang chủ thêm một dòng chữ dẫn tới khu game livestream, chỉ hiện khi có game đã đăng. Function list (FR-CHO-09) yêu cầu link này, bản mẫu không vẽ.
 - 28/12 G6: Mã 404 của `/cong-cu` khi tắt hết công cụ xét trong `proxy.ts`, như trang chi tiết.
+- 28/12 G7: Trang đăng nhập chưa biết email trước khi sang Google, nên ô "là giáo viên" hiện cho mọi người. Thành viên nhóm không bắt buộc đánh dấu; đã đánh dấu thì vẫn ghi.
+- 28/12 G7: Điều khoản đổi phiên bản thì hiện dải hỏi đồng ý lại trên mọi trang khi đang đăng nhập, không chặn việc xem.
+- 28/12 G7: Đăng nhập thử có thêm vai giáo viên (`giao.vien.thu@example.com`); `/dev/vao?vai=gv` đăng nhập thật bằng giáo viên mẫu, bỏ cookie vai giả.
+- 28/12 G7: Đầu trang hiện số lượt bằng `AI_WEEKLY_CREDITS` cho tới khi G8 đếm thật.
+- 28/12 G7: Hộp xóa tài khoản ghi thêm "phim đã làm" vào phần mất hẳn (FR-TK-03).
+- 28/12 Rà G5, G6, G7: Bản sao lưu giữ tối đa 30 ngày (trước ghi 12 tháng), nói rõ ở trang Dữ liệu cá nhân. Xóa tài khoản thì `web` ghi mã tài khoản vào log, để xóa lại khi khôi phục bản cũ.
+- 28/12 Rà G5, G6, G7: Đọc một bài chỉ tính một `blog_read` cho mỗi lần tải trang web, kể cả khi bấm Back hay mở lại bài.
+- 28/12 Rà G5, G6, G7: Khối "Thử một câu" và Xưởng game chỉ hiện link tới game khi game đó đang đăng.
+- 28/12 Rà G5, G6, G7: Xóa file phim lỗi thì tài khoản vẫn xóa xong; việc dọn hằng ngày xóa nốt file khi file quá 7 ngày.
 
 ## Để ý ở giai đoạn sau
 
@@ -93,3 +102,6 @@
 - G3.2: ô "Bản thử" trong biểu mẫu mục vẫn chưa có (bản mẫu không có ô).
 - G7: biểu mẫu thí nghiệm chưa thu ảnh và ô "đổi được".
 - G5: biểu mẫu soạn bài chưa có ô tác giả ("Dữ liệu bài blog" cho chọn tên thành viên).
+- G8: mỗi lần gọi AI phải kiểm ở máy chủ `teacher_confirmed_at` (BR-10) và phiên bản điều khoản.
+- G9: Xưởng game mới kiểm đã đăng nhập, chưa kiểm xác nhận giáo viên (BR-10).
+- G9: bản nháp đang khóa theo mã người dùng giả, đổi sang mã tài khoản thật.

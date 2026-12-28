@@ -7,7 +7,7 @@ import type { Question } from "./types";
 import { useScene } from "./use-scene";
 
 /** Một câu chơi thử ngay trên trang chủ. Không tính lượt dùng. */
-export function BoatTeaser({ question, href }: { question: Question; href: string }) {
+export function BoatTeaser({ question, href }: { question: Question; href?: string | undefined }) {
   const [text, choices, answer, hint] = question;
   const [picked, setPicked] = useState<number | null>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -44,9 +44,7 @@ export function BoatTeaser({ question, href }: { question: Question; href: strin
           {picked === null && "Chọn một đáp án để thuyền đỏ tiến lên."}
           {picked !== null && !right && `Chưa đúng. ${hint}`}
           {right && (
-            <>
-              Đúng rồi, thuyền đỏ vượt lên! <Link href={href}>Chơi tiếp cả bài</Link>
-            </>
+            <>Đúng rồi, thuyền đỏ vượt lên! {href && <Link href={href}>Chơi tiếp cả bài</Link>}</>
           )}
         </p>
       </div>

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getViewer } from "@/app/viewer";
 import { readPublicEnv } from "@/env";
+import { KeepSession, SignUpTracker } from "@/features/account/session-effects";
+import { TermsBanner } from "@/features/account/terms-banner";
 import { TeamNav } from "@/features/team/team-nav";
 import { server } from "@/server/context";
 import { Footer } from "@/ui/footer";
@@ -26,6 +28,7 @@ export default async function TeamLayout({ children }: { children: ReactNode }) 
       </a>
       <Header viewer={viewer} showAiTools />
       <main id="noi-dung">
+        {viewer.needsTerms && <TermsBanner />}
         <Wrap>
           <div className="nh">
             <TeamNav unseenNeeds={await countUnseenNeeds(server().db)} />
@@ -35,6 +38,8 @@ export default async function TeamLayout({ children }: { children: ReactNode }) 
       </main>
       <Footer contactEmail={CONTACT_EMAIL} showTeamLink={false} />
       <Toaster />
+      <KeepSession />
+      <SignUpTracker />
     </>
   );
 }

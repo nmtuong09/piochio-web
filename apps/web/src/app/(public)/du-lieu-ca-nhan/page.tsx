@@ -9,7 +9,7 @@ export const instant = false;
 export const metadata: Metadata = { title: "Dữ liệu cá nhân" };
 
 export default function PrivacyPage() {
-  const { CONTACT_EMAIL } = readPublicEnv();
+  const { CONTACT_EMAIL, ANALYTICS_ID } = readPublicEnv();
   return (
     <Wrap>
       <article className="doc than">
@@ -26,8 +26,8 @@ export default function PrivacyPage() {
         <ul>
           <li>Nội dung thầy cô nhập khi soạn bài hoặc làm phim bằng AI: gửi cho hãng AI.</li>
           <li>
-            Hành vi trên trang và loại thiết bị: gửi cho công cụ đo, không kèm tên và email. Công cụ
-            đo đang tắt.
+            Hành vi trên trang và loại thiết bị: gửi cho công cụ đo, không kèm tên và email.{" "}
+            {ANALYTICS_ID ? "Công cụ đo là Google Analytics." : "Công cụ đo đang tắt."}
           </li>
         </ul>
         <h2>Lưu trên máy của thầy cô</h2>
@@ -39,6 +39,10 @@ export default function PrivacyPage() {
         <p>
           Có tài khoản thì vào trang Tài khoản, bấm Xóa tài khoản. Không có tài khoản thì viết tới{" "}
           {CONTACT_EMAIL}.
+        </p>
+        <p>
+          Nhóm giữ bản sao lưu tối đa 30 ngày để phòng khi hỏng máy. Dữ liệu đã xóa còn nằm trong
+          bản sao lưu tới khi bản đó hết hạn.
         </p>
       </article>
     </Wrap>

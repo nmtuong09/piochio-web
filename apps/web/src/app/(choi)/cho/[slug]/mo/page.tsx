@@ -64,18 +64,18 @@ export default async function OpenItemPage({ params, searchParams }: Props) {
       </SiteShell>
     );
   }
-  if (item.toolKey === "game-workshop" && viewer.kind === "guest") {
-    return (
-      <SiteShell>
-        <WorkshopGate />
-      </SiteShell>
-    );
-  }
-  const experiment = (await getItemExperiments(item.id)).find((one) => one.slug === query.tn);
   const playable =
     item.toolKey === "game-workshop"
       ? (await getPublishedItems(WORKSHOP)).map((game) => game.slug)
       : [];
+  if (item.toolKey === "game-workshop" && viewer.kind === "guest") {
+    return (
+      <SiteShell>
+        <WorkshopGate game={playable[0]} />
+      </SiteShell>
+    );
+  }
+  const experiment = (await getItemExperiments(item.id)).find((one) => one.slug === query.tn);
   return (
     <main>
       <Player

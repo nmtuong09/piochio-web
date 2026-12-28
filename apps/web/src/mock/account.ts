@@ -1,6 +1,4 @@
-/** Tài khoản giáo viên và danh sách phim giả. */
-export const mockAccount = { name: "Cô Hạnh [mẫu]", email: "co.hanh@example.com" };
-
+/** Danh sách phim giả. */
 export type Film = {
   id: string;
   title: string;

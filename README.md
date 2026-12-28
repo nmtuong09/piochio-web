@@ -30,9 +30,9 @@ Chỉ có khi chạy `pnpm dev`:
 - <http://localhost:3000/dev/man-hinh>: 76 màn và trạng thái, bấm là mở đúng màn, đúng vai.
 - <http://localhost:3000/dev/ui>: các thành phần dùng chung.
 
-Chợ, trang chủ, phòng thí nghiệm, blog, nhu cầu và khu của nhóm đọc database. Báo cáo, tài khoản, bình luận và AI vẫn là dữ liệu giả.
+Chợ, trang chủ, phòng thí nghiệm, blog, nhu cầu, tài khoản và khu của nhóm đọc database. Báo cáo, bình luận, đánh giá và AI vẫn là dữ liệu giả.
 
-Khi `DEV_LOGIN` bật, trang đăng nhập có nút "Đăng nhập thử bằng tài khoản mẫu". Khu của nhóm ở <http://localhost:3000/nhom>. Email không gửi đi mà ghi vào `.data/outbox`.
+Khi `DEV_LOGIN` bật, trang đăng nhập có nút "Đăng nhập thử bằng tài khoản mẫu" (thành viên nhóm) và "Đăng nhập thử vai giáo viên" (email `giao.vien.thu@example.com`). Khu của nhóm ở <http://localhost:3000/nhom>. Email không gửi đi mà ghi vào `.data/outbox`.
 
 `app-host` phải mở ở `APPS_ORIGIN` (mặc định `http://127.0.0.1:4000`), khác tên máy với trang chính.
 
@@ -45,6 +45,7 @@ pnpm verify:g2  # đi các điều kiện nghiệm thu của G2
 pnpm verify:g3  # của G3; tắt worker đang chạy trước, script tự bật
 pnpm verify:g4  # của G4
 pnpm verify:g5  # của G5
+pnpm verify:g7  # của G7: tài khoản giáo viên
 pnpm verify:g6  # trường hợp đặc biệt còn lại; tạm ẩn dữ liệu mẫu, đừng chạy cùng script khác
 ```
 

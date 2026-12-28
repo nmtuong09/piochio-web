@@ -1,28 +1,16 @@
 "use client";
 
-import { Button, LinkButton } from "@/ui/button";
+import { copyText } from "@/lib/copy";
+import { Button } from "@/ui/button";
 import { showToast } from "@/ui/toast";
 
-/** Hai trường hợp không đăng nhập được: mở trong Facebook, Zalo; hoặc email chưa được mở. */
-export function LoginNotice({ reason }: { reason: "nhung" | "ngoai" }) {
-  if (reason === "ngoai") {
-    return (
-      <div className="bao d" role="alert">
-        <h3 aria-level={2}>Email này chưa đăng nhập được</h3>
-        <p>
-          Trang chưa mở đăng nhập cho thầy cô. Mọi ứng dụng và học liệu hiện dùng được không cần tài
-          khoản.
-        </p>
-        <LinkButton href="/cho" style={{ marginTop: 12 }}>
-          Về chợ
-        </LinkButton>
-      </div>
-    );
-  }
-  const copy = () =>
-    navigator.clipboard?.writeText(`${location.origin}/dang-nhap`).then(
-      () => showToast("Đã chép link"),
-      () => showToast("Chưa chép được, thầy cô chép link trên thanh địa chỉ."),
+/** Mở trong Facebook, Zalo: Google không cho đăng nhập ở đó. */
+export function LoginNotice() {
+  const copy = async () =>
+    showToast(
+      (await copyText(location.href))
+        ? "Đã chép link"
+        : "Chưa chép được, thầy cô chép link trên thanh địa chỉ.",
     );
   return (
     <div className="bao v" role="alert">

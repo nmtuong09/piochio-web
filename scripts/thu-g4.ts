@@ -199,8 +199,8 @@ try {
 
   await check("đăng nhập bị từ chối thì trang nói đúng lý do", async () => {
     await open(guest, "/dang-nhap");
-    await guest.goto(`${APP}/dang-nhap?loi=1&error=NOT_MEMBER`);
-    await expect(guest.getByText("Email này chưa có tài khoản.")).toBeVisible();
+    await guest.goto(`${APP}/dang-nhap?loi=1&error=NO_TEACHER`);
+    await expect(guest.getByText("cần đánh dấu cả hai ô")).toBeVisible();
     await guest.goto(`${APP}/dang-nhap?loi=1&error=NO_CONSENT`);
     await expect(guest.getByText("đánh dấu ô đồng ý điều khoản")).toBeVisible();
   });

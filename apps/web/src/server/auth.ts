@@ -2,8 +2,9 @@
  * Đăng nhập bằng Better Auth: Google, hoặc đăng nhập thử trên máy. Hai đường đi qua cùng các
  * bước kiểm tra ở `databaseHooks`. Chỉ lưu tên và email: không IP, loại trình duyệt, ảnh, token (BR-11).
  */
-import { authTables, type Db, findMember, isMemberUser } from "@piochio/adapters";
+import { accountUnitOfWork, authTables, type Db, findMember } from "@piochio/adapters";
 import { TERMS_VERSION } from "@piochio/contracts";
+import { recordConsent } from "@piochio/core";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthEndpoint } from "better-auth/api";
@@ -11,7 +12,7 @@ import { setSessionCookie } from "better-auth/cookies";
 import { nextCookies } from "better-auth/next-js";
 import { z } from "zod";
 
-/** Cookie ngắn hạn: người đăng nhập đã đánh dấu đồng ý điều khoản trước khi sang Google. */
+/** Cookie ngắn hạn: ô nào đã đánh dấu trước khi sang Google. */
 export const CONSENT_COOKIE = "piochio_consent";
 
 export type AuthEnv = {
@@ -30,31 +31,52 @@ const NOTHING = {
   refreshTokenExpiresAt: null,
 };
 
+type Consent = { terms: boolean; teacher: boolean };
+
+export const consentValue = ({ terms, teacher }: Consent) =>
+  [terms && "dk", teacher && "gv"].filter(Boolean).join(".");
+
+/** Đường Google đọc cookie; đăng nhập thử đặt và dùng ngay trong một yêu cầu nên đọc thân yêu cầu. */
+function consentOf(
+  ctx: { getCookie(name: string): string | null | undefined; body?: unknown } | null,
+): Consent {
+  const marks = (ctx?.getCookie(CONSENT_COOKIE) ?? "").split(".");
+  const body = (ctx?.body ?? {}) as { consent?: unknown; teacher?: unknown };
+  return {
+    terms: marks.includes("dk") || body.consent === true,
+    teacher: marks.includes("gv") || body.teacher === true,
+  };
+}
+
 /** Phải có `code`: thiếu nó thì sau khi về từ Google, thư viện trả JSON thay vì về trang đăng nhập. */
-const refuse = (code: "NOT_MEMBER" | "NO_CONSENT") =>
+const refuse = (code: "NO_CONSENT" | "NO_TEACHER") =>
   new APIError("FORBIDDEN", { code, message: code });
 
-/** Đăng nhập thử bằng email của một tài khoản mẫu. Chỉ có khi `DEV_LOGIN` bật. */
+/** Đăng nhập thử bằng email `@example.com`. Chỉ có khi `DEV_LOGIN` bật. */
 const devLogin = {
   id: "dev-login",
   endpoints: {
     devSignIn: createAuthEndpoint(
       "/dev-sign-in",
-      { method: "POST", body: z.object({ email: z.email(), consent: z.boolean() }) },
+      {
+        method: "POST",
+        body: z.object({
+          email: z.email(),
+          consent: z.boolean(),
+          teacher: z.boolean().optional(),
+          name: z.string().max(100).optional(),
+        }),
+      },
       async (ctx) => {
         const email = ctx.body.email.toLowerCase();
         const found = await ctx.context.internalAdapter.findUserByEmail(email);
-        if (!found && !ctx.body.consent) throw refuse("NO_CONSENT");
-        if (ctx.body.consent) ctx.setCookie(CONSENT_COOKIE, "1", { path: "/", maxAge: 60 });
+        const name = ctx.body.name ?? email.split("@")[0] ?? email;
         const user =
           found?.user ??
-          (await ctx.context.internalAdapter.createUser(
-            { email, name: email.split("@")[0] ?? email, emailVerified: true },
-            ctx,
-          ));
+          (await ctx.context.internalAdapter.createUser({ email, name, emailVerified: true }, ctx));
         const session = await ctx.context.internalAdapter.createSession(user.id);
         await setSessionCookie(ctx, { session, user });
-        return ctx.json({ ok: true });
+        return ctx.json({ ok: true, created: !found });
       },
     ),
   },
@@ -78,6 +100,7 @@ export function createAuth(db: Db, env: AuthEnv) {
       additionalFields: {
         termsVersion: { type: "string", required: false, input: false },
         termsAcceptedAt: { type: "date", required: false, input: false },
+        teacherConfirmedAt: { type: "date", required: false, input: false },
       },
     },
     account: { updateAccountOnSignIn: false },
@@ -91,21 +114,22 @@ export function createAuth(db: Db, env: AuthEnv) {
     databaseHooks: {
       user: {
         create: {
-          // Tài khoản giáo viên mở ở G7: hiện chỉ email trong `members` mới tạo được tài khoản.
+          // FR-TK-01: thiếu ô thì không tạo. Thành viên nhóm chỉ cần đồng ý điều khoản.
           before: async (user, ctx) => {
             const member = await findMember(db, user.email);
-            if (!member) throw refuse("NOT_MEMBER");
-            // Đăng nhập thử đặt cookie ngay trong yêu cầu này, nên đọc cả thân yêu cầu.
-            const consented = ctx?.getCookie(CONSENT_COOKIE) === "1" || ctx?.body?.consent === true;
-            if (!consented) throw refuse("NO_CONSENT");
+            const consent = consentOf(ctx);
+            if (!consent.terms) throw refuse("NO_CONSENT");
+            if (!member && !consent.teacher) throw refuse("NO_TEACHER");
+            const now = new Date();
             return {
               data: {
                 ...user,
-                name: member.name,
-                email: member.email,
+                name: member?.name ?? user.name,
+                email: user.email.toLowerCase(),
                 image: null,
                 termsVersion: TERMS_VERSION,
-                termsAcceptedAt: new Date(),
+                termsAcceptedAt: now,
+                teacherConfirmedAt: consent.teacher ? now : null,
               },
             };
           },
@@ -113,9 +137,17 @@ export function createAuth(db: Db, env: AuthEnv) {
       },
       session: {
         create: {
-          before: async (session) => {
-            // Người đã bị gỡ khỏi nhóm còn tài khoản cũ: báo rõ thay vì đăng nhập mà không có quyền.
-            if (!(await isMemberUser(db, session.userId))) throw refuse("NOT_MEMBER");
+          before: async (session, ctx) => {
+            // Tài khoản đã có mà đánh dấu ở trang đăng nhập thì ghi luôn, khỏi hỏi lại.
+            const consent = consentOf(ctx);
+            if (consent.terms || consent.teacher) {
+              await recordConsent({
+                uow: accountUnitOfWork(db),
+                clock: { now: () => new Date() },
+                termsVersion: TERMS_VERSION,
+              })({ kind: "teacher", userId: session.userId }, consent);
+              ctx?.setCookie(CONSENT_COOKIE, "", { path: "/", maxAge: 0 });
+            }
             return { data: { ...session, ipAddress: null, userAgent: null } };
           },
         },

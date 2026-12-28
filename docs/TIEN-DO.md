@@ -117,7 +117,7 @@ Chưa kiểm: trình đọc màn hình thật (mới kiểm bằng axe); công c
 
 Cần người giao việc: duyệt chữ ba trang; email liên hệ thật; xác nhận được lưu mã trình duyệt ngẫu nhiên.
 
-## G6. Nghiệm thu giữa chừng (28/12/2026): xong, chờ người giao việc xem chợ, phòng thí nghiệm, blog
+## G6. Nghiệm thu giữa chừng (28/12/2026): xong, đã duyệt
 
 | Việc                                               | Trạng thái                                          |
 | -------------------------------------------------- | --------------------------------------------------- |
@@ -163,6 +163,36 @@ Sửa khi nghiệm thu:
 - `pnpm db:seed` giờ từ chối chạy khi database có thành viên hoặc tài khoản không dùng `@example.com`.
 - Kịch bản luồng 1 viết riêng cho màn hẹp nên hỏng ở 1280px; đã sửa kịch bản.
 
+## G7. Tài khoản giáo viên (28/12/2026): xong, chờ duyệt
+
+| Việc                                                                                            | Trạng thái                        | Cách đã kiểm                                         |
+| ----------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------- |
+| G7.1 Đăng nhập giáo viên, hai ô xác nhận, đồng ý lại điều khoản, hướng dẫn trong Facebook, Zalo | Xong trên máy, bằng đăng nhập thử | `pnpm verify:g7`, `auth.db.test.ts`, `login.test.ts` |
+| G7.2 Trang tài khoản, xóa tài khoản                                                             | Xong                              | `pnpm verify:g7`, `account.db.test.ts`               |
+
+"Xong khi": không đánh dấu đủ ô thì database không có tài khoản mới; xóa xong đăng ký lại không thấy dữ liệu cũ, lượt dùng trên chợ không giảm.
+
+Sự kiện đo thứ sáu (`sign_up`) đã gửi khi tạo tài khoản.
+
+Chưa kiểm: đăng nhập Google thật (chưa có khóa), nên đường Google mới được kiểm bằng thư viện với một nhà cung cấp giả; Facebook, Zalo trên máy thật (nhận ra bằng chuỗi trình duyệt).
+
+Vẫn là dữ liệu giả: lượt AI, phim trong trang tài khoản (bản chạy thật không hiện), báo cáo, bình luận, đánh giá.
+
+### Rà lại G5, G6, G7 (28/12/2026): đã sửa 10 điểm
+
+1. Mất mạng lúc đăng xuất: báo rõ tài khoản vẫn đang mở, trước đây báo "Đã đăng xuất".
+2. Nút chép link có thêm cách chép cho trình duyệt trong Facebook, Zalo; không chép được thì báo.
+3. Tên, email dài không còn làm trang tài khoản kéo ngang ở 360px.
+4. Bấm "Đăng nhập" khi đang ở trang đăng nhập vẫn nhớ trang cũ.
+5. Công cụ đo đếm đủ lượt xem khi chuyển trang; bấm Back không đếm thêm lượt đọc bài.
+6. Trang Dữ liệu cá nhân ghi đúng công cụ đo đang bật hay tắt.
+7. Bản sao lưu giữ tối đa 30 ngày; có bước xóa lại tài khoản đã xóa khi khôi phục.
+8. Trang chủ và Xưởng game không dẫn tới game chưa đăng; hướng dẫn có bước đưa game đầu tiên lên.
+9. Xóa file phim lỗi thì tài khoản vẫn xóa xong, việc dọn hằng ngày xóa nốt file.
+10. Phần xóa tài khoản nói rõ email ở trang Gửi nhu cầu không xóa theo.
+
+Công cụ đo mới kiểm với mã giả trên bản build, chưa gửi tới Google thật. Việc xóa bản sao lưu theo lịch chưa chạy trên máy chủ nào.
+
 ## Kế tiếp
 
-G7: tài khoản giáo viên, sau khi người giao việc xem và đồng ý. GA (game và asset 3D) làm song song được.
+G8: máy chủ AI, với AI giả lập. GA (game và asset 3D) làm song song được.

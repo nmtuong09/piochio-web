@@ -71,6 +71,28 @@ try {
     );
   });
 
+  await check(
+    "FR-TC-01: game chơi thử đang ẩn thì trang chủ không dẫn tới trang 404",
+    async (page) => {
+      const answer = async () => {
+        await go(page, "/");
+        const box = page.locator(".choithu");
+        for (const choice of await box.locator(".dapan button").all()) {
+          await choice.click();
+          if (await box.getByText("Đúng rồi").isVisible()) return;
+        }
+        throw new Error("Không đáp án nào đúng");
+      };
+      const more = page.getByRole("link", { name: "Chơi tiếp cả bài" });
+      await answer();
+      await expect(more).toHaveAttribute("href", `/cho/${BOAT}/mo`);
+      await whileHidden("items", `slug = '${BOAT}'`, async () => {
+        await answer();
+        await expect(more).toHaveCount(0);
+      });
+    },
+  );
+
   await check("FR-TC-02: ba trang chữ mở được từ chân trang của mọi trang", async (page) => {
     for (const path of ["/", "/cho", "/blog", `/cho/${BOAT}`]) {
       await go(page, path);

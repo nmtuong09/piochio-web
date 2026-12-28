@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { SignInResult } from "@/app/(public)/dang-nhap/actions";
 import { Button } from "@/ui/button";
-import { showToast } from "@/ui/toast";
 
 type LoginValues = { consent: boolean; teacher: boolean };
 type SignIn = (input: unknown) => Promise<SignInResult>;
@@ -14,15 +12,19 @@ type SignIn = (input: unknown) => Promise<SignInResult>;
 export function LoginForm({
   google,
   dev,
+  devTeacher,
+  back,
   problem: initial,
 }: {
   google: SignIn;
   /** Đăng nhập thử, chỉ có khi `DEV_LOGIN` bật. */
   dev?: SignIn;
+  devTeacher?: SignIn;
+  /** Trang đang xem trước khi đăng nhập. */
+  back?: string | undefined;
   /** Lý do Google trả về mà chưa đăng nhập được; trống là không có gì. */
   problem: string;
 }) {
-  const router = useRouter();
   const [problem, setProblem] = useState(initial);
   const {
     register,
@@ -33,12 +35,10 @@ export function LoginForm({
   // Đã có tài khoản thì không cần đánh dấu lại, nên máy chủ mới là nơi kiểm.
   const send = (signIn: SignIn) => async () => {
     setProblem("");
-    const result = await signIn(getValues());
+    const result = await signIn({ ...getValues(), quay: back });
     if (!result.ok) return setProblem(result.message);
-    if (result.url) return window.location.assign(result.url);
-    showToast("Đã đăng nhập");
-    router.push("/nhom");
-    router.refresh();
+    // Tải lại cả trang: đầu trang và cookie đã khác.
+    window.location.assign(result.url);
   };
   return (
     <form noValidate onSubmit={handleSubmit(send(google))}>
@@ -69,6 +69,13 @@ export function LoginForm({
         <p style={{ marginTop: 12 }}>
           <Button type="button" variant="text" onClick={send(dev)}>
             Đăng nhập thử bằng tài khoản mẫu
+          </Button>
+        </p>
+      )}
+      {devTeacher && (
+        <p style={{ marginTop: 8 }}>
+          <Button type="button" variant="text" onClick={send(devTeacher)}>
+            Đăng nhập thử vai giáo viên
           </Button>
         </p>
       )}

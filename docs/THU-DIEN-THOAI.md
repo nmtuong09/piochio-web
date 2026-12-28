@@ -44,14 +44,15 @@ Ghi "đạt" hoặc mô tả lỗi, kèm ảnh chụp màn hình.
 
 ## C. Mở từ Facebook và Zalo (cần bản trên máy chủ)
 
-| #   | Việc làm                                           | Đạt khi                                                                                                   | Facebook | Zalo |
-| --- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------- | ---- |
-| C1  | Gửi link một bài blog vào tin nhắn cho chính mình  | Ô xem trước hiện đúng ảnh, tiêu đề, mô tả                                                                 |          |      |
-| C2  | Gửi link một trang chi tiết                        | Như C1                                                                                                    |          |      |
-| C3  | Bấm link, chơi game trong trình duyệt của ứng dụng | Chơi được                                                                                                 |          |      |
-| C4  | Tải học liệu trong trình duyệt của ứng dụng        | Tải được, hoặc ghi lại hiện tượng                                                                         |          |      |
-| C5  | Bấm nút Chia sẻ, chọn Facebook rồi Zalo            | Mở đúng ứng dụng với đúng link                                                                            |          |      |
-| C6  | Đăng nhập Google trong trình duyệt của ứng dụng    | Google thường chặn. Trang chưa có hướng dẫn mở bằng trình duyệt ngoài (làm ở G7): ghi lại đúng hiện tượng |          |      |
+| #   | Việc làm                                                             | Đạt khi                                                                                          | Facebook | Zalo |
+| --- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------- | ---- |
+| C1  | Gửi link một bài blog vào tin nhắn cho chính mình                    | Ô xem trước hiện đúng ảnh, tiêu đề, mô tả                                                        |          |      |
+| C2  | Gửi link một trang chi tiết                                          | Như C1                                                                                           |          |      |
+| C3  | Bấm link, chơi game trong trình duyệt của ứng dụng                   | Chơi được                                                                                        |          |      |
+| C4  | Tải học liệu trong trình duyệt của ứng dụng                          | Tải được, hoặc ghi lại hiện tượng                                                                |          |      |
+| C5  | Bấm nút Chia sẻ, chọn Facebook rồi Zalo                              | Mở đúng ứng dụng với đúng link                                                                   |          |      |
+| C6  | Mở trang đăng nhập trong trình duyệt của ứng dụng                    | Hiện hướng dẫn mở bằng trình duyệt, chép link được. Mở bằng trình duyệt ngoài thì đăng nhập được |          |      |
+| C7  | Đăng nhập giáo viên bằng Google từ một trang game, rồi xóa tài khoản | Quay lại đúng trang; xóa xong đầu trang hiện lại nút Đăng nhập                                   |          |      |
 
 ## D. Khu của nhóm, trên điện thoại (cần bản trên máy chủ)
 

@@ -1,30 +1,31 @@
+import { isInAppBrowser, safeBackPath } from "@piochio/contracts";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Art } from "@/art/art";
 import { fakeParam } from "@/dev/fake";
 import { LoginForm } from "@/features/account/login-form";
 import { LoginNotice } from "@/features/account/login-notice";
 import { server } from "@/server/context";
 import { Wrap } from "@/ui/layout";
-import { devSignIn, googleSignIn } from "./actions";
+import { devSignIn, devTeacherSignIn, googleSignIn } from "./actions";
+import { PROBLEMS } from "./problems";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
 export const instant = false;
 
 export const metadata: Metadata = { title: "Đăng nhập" };
 
-const PROBLEMS: Record<string, string> = {
-  NOT_MEMBER: "Email này chưa có tài khoản. Hiện chỉ thành viên nhóm đăng nhập được.",
-  NO_CONSENT: "Lần đầu đăng nhập, thầy cô đánh dấu ô đồng ý điều khoản rồi thử lại.",
-};
 const FAILED = "Chưa đăng nhập được. Thầy cô thử lại.";
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tt?: string | string[]; loi?: string; error?: string }>;
+  searchParams: Promise<{ tt?: string | string[]; loi?: string; error?: string; quay?: string }>;
 }) {
   const query = await searchParams;
   const state = fakeParam(query.tt);
+  const inApp = state === "nhung" || isInAppBrowser((await headers()).get("user-agent") ?? "");
+  const dev = server().env.DEV_LOGIN;
   return (
     <Wrap>
       <div className="dn">
@@ -34,12 +35,14 @@ export default async function LoginPage({
             Cần tài khoản khi dùng công cụ AI, bình luận hoặc báo cáo. Dùng game và tải học liệu thì
             không cần.
           </p>
-          {state === "nhung" || state === "ngoai" ? (
-            <LoginNotice reason={state} />
+          {inApp ? (
+            <LoginNotice />
           ) : (
             <LoginForm
               google={googleSignIn}
-              dev={server().env.DEV_LOGIN ? devSignIn : undefined}
+              dev={dev ? devSignIn : undefined}
+              devTeacher={dev ? devTeacherSignIn : undefined}
+              back={safeBackPath(query.quay)}
               problem={query.loi ? (PROBLEMS[query.error ?? ""] ?? FAILED) : ""}
             />
           )}

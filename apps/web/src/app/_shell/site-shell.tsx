@@ -2,6 +2,8 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { getViewer } from "@/app/viewer";
 import { readPublicEnv } from "@/env";
+import { KeepSession, SignUpTracker } from "@/features/account/session-effects";
+import { TermsBanner } from "@/features/account/terms-banner";
 import { Analytics } from "@/lib/analytics";
 import { getToolItems } from "@/server/catalog";
 import { Footer } from "@/ui/footer";
@@ -32,7 +34,12 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         Tới nội dung chính
       </a>
       <Header viewer={viewer} showAiTools={aiPaths.length > 0} aiPaths={aiPaths} />
-      <main id="noi-dung">{children}</main>
+      <main id="noi-dung">
+        {viewer.kind !== "guest" && viewer.needsTerms && <TermsBanner />}
+        {children}
+      </main>
+      {viewer.kind !== "guest" && <KeepSession />}
+      <SignUpTracker />
       <Footer contactEmail={CONTACT_EMAIL} showTeamLink={viewer.kind !== "member"} />
       <Toaster />
       {ANALYTICS_ID && <Analytics id={ANALYTICS_ID} />}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { MockComment } from "@/mock/community-feedback";
-import { LinkButton } from "@/ui/button";
+import { LoginLink } from "@/ui/login-link";
 import { showToast } from "@/ui/toast";
 import type { Viewer } from "@/ui/viewer";
 import { CommentEntry } from "./comment-entry";
@@ -27,7 +27,7 @@ export function Comments({ initial, viewer }: { initial: MockComment[]; viewer: 
       {viewer.kind === "guest" ? (
         <div className="bao t hang giua">
           <span>Đăng nhập để bình luận cùng thầy cô khác.</span>
-          <LinkButton href="/dang-nhap">Đăng nhập</LinkButton>
+          <LoginLink />
         </div>
       ) : (
         <CommentForm onSend={add} />

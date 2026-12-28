@@ -1,8 +1,8 @@
 /** Người đang gọi, từ cookie phiên. Gỡ email khỏi `members` thì yêu cầu kế tiếp mất quyền. */
 import "server-only";
-import { findMember, SAMPLE_TEACHERS } from "@piochio/adapters";
+import { findMember } from "@piochio/adapters";
+import { TERMS_VERSION } from "@piochio/contracts";
 import type { Actor } from "@piochio/core";
-import { isProduction } from "@/env";
 import { createAuth } from "./auth";
 import { server } from "./context";
 
@@ -14,19 +14,26 @@ export function auth() {
   return holder.piochioAuth;
 }
 
-/** Vai giáo viên giả cho tới khi mở đăng nhập giáo viên (G7). Bản chạy thật không đọc. */
-export const DEV_ROLE_COOKIE = "piochio_dev_role";
+export type Account = { name: string; email: string; confirmed: boolean; needsTerms: boolean };
+export type Session = { actor: Actor; account?: Account };
 
-export async function actorFromHeaders(headers: Headers): Promise<Actor> {
+export async function sessionFromHeaders(headers: Headers): Promise<Session> {
   const { db } = server();
-  // Không gia hạn ở đây: trang không ghi được cookie. `TeamNav` lo việc gia hạn.
+  // Không gia hạn ở đây: trang không ghi được cookie. `KeepSession` lo việc gia hạn.
   const session = await auth().api.getSession({ headers, query: { disableRefresh: true } });
-  if (session) {
-    const member = await findMember(db, session.user.email);
-    // Chưa mở tài khoản giáo viên (G7), nên người đã bị gỡ khỏi nhóm là khách.
-    return member ? { kind: "member", ...member } : { kind: "guest" };
-  }
-  const fake = headers.get("cookie")?.includes(`${DEV_ROLE_COOKIE}=gv`);
-  if (fake && !isProduction) return { kind: "teacher", userId: SAMPLE_TEACHERS[0].id };
-  return { kind: "guest" };
+  if (!session) return { actor: { kind: "guest" } };
+  const { user } = session;
+  const member = await findMember(db, user.email);
+  return {
+    actor: member ? { kind: "member", ...member } : { kind: "teacher", userId: user.id },
+    account: {
+      name: member?.name ?? user.name,
+      email: user.email,
+      confirmed: Boolean(user.teacherConfirmedAt),
+      needsTerms: user.termsVersion !== TERMS_VERSION,
+    },
+  };
 }
+
+export const actorFromHeaders = async (headers: Headers) =>
+  (await sessionFromHeaders(headers)).actor;

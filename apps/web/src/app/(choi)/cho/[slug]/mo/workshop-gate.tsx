@@ -1,8 +1,9 @@
 import { LinkButton } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Wrap } from "@/ui/layout";
+import { LoginLink } from "@/ui/login-link";
 
-export function WorkshopGate() {
+export function WorkshopGate({ game }: { game?: string | undefined }) {
   return (
     <Wrap>
       <div style={{ paddingTop: 44 }}>
@@ -12,12 +13,12 @@ export function WorkshopGate() {
           title="Đăng nhập để mở Xưởng game"
           text="Xưởng dùng AI để chọn trò theo lời cô gõ, nên cần tài khoản để đếm lượt."
         >
-          <LinkButton href="/dang-nhap" size="large">
-            Đăng nhập
-          </LinkButton>
-          <LinkButton href="/cho/cho-ban-an" variant="outline" size="large">
-            Chơi trò có sẵn
-          </LinkButton>
+          <LoginLink size="large" />
+          {game && (
+            <LinkButton href={`/cho/${game}`} variant="outline" size="large">
+              Chơi trò có sẵn
+            </LinkButton>
+          )}
         </EmptyState>
       </div>
     </Wrap>

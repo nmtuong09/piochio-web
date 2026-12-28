@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/art/icon";
+import { copyText } from "@/lib/copy";
 import { type TrackEvent, track } from "@/lib/track";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
@@ -21,12 +22,12 @@ export function ShareButton({
   content?: { post_id: string } | { item_id: string };
 }) {
   const [url, setUrl] = useState<string | null>(null);
-  const copy = () => {
-    navigator.clipboard?.writeText(url ?? "").then(
-      () => showToast("Đã chép link."),
-      () => showToast("Chưa chép được, thầy cô chọn link rồi chép tay."),
+  const copy = async () =>
+    showToast(
+      (await copyText(url ?? ""))
+        ? "Đã chép link."
+        : "Chưa chép được, thầy cô chọn link rồi chép tay.",
     );
-  };
   const shared = (channel: TrackEvent["share"]["channel"]) => {
     if (content) track("share", { ...content, channel });
   };

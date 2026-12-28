@@ -19,15 +19,5 @@ export async function findMember(db: Db, email: string) {
   return row;
 }
 
-/** Chủ của một tài khoản có đang là thành viên không. */
-export async function isMemberUser(db: Db, userId: string) {
-  const [row] = await db
-    .select({ email: members.email })
-    .from(users)
-    .innerJoin(members, eq(members.email, users.email))
-    .where(eq(users.id, userId));
-  return row !== undefined;
-}
-
 export const listMembers = (db: Db) =>
   db.select({ email: members.email, name: members.name }).from(members).orderBy(asc(members.name));

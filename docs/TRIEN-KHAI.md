@@ -10,7 +10,6 @@ Bản hiện tại đủ để nhóm xem và thử trên máy chủ riêng. Trư
 | ----------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------- |
 | Gửi email thật (SMTP)               | Email "người xem lại" và "Báo cho nhóm" chỉ ghi ra file trong `DATA_DIR/outbox`, không ai nhận | Chưa xếp              |
 | Lưu file trên S3                    | `web`, `worker`, `app-host` phải ở cùng một máy, dùng chung một thư mục                        | Chưa xếp              |
-| Tài khoản giáo viên                 | Chỉ email trong danh sách thành viên đăng nhập được                                            | G7                    |
 | Báo cáo, bình luận, AI              | Nút có trên trang nhưng là dữ liệu giả, không lưu                                              | G8 đến G10            |
 | Trang điều khoản và dữ liệu cá nhân | Đang ghi "Bản nháp, chờ duyệt"                                                                 | Người giao việc duyệt |
 
@@ -133,8 +132,14 @@ Giữ nguyên header `Origin` (Caddy và nginx mặc định giữ). Không cho 
 1. Trang chủ, `/cho`, `/blog` mở được.
 2. Một game mở và chơi được trong trang chi tiết (chứng tỏ `app-host` và hai tên máy đúng).
 3. `/cho/khong-co-muc-nay` trả mã 404.
-4. Đăng nhập Google bằng một email thành viên, vào `/nhom`.
+4. Đăng nhập Google bằng một email thành viên, vào `/nhom`. Đăng nhập bằng một email khác, đánh dấu đủ hai ô, vào `/tai-khoan` rồi thử xóa.
 5. Đăng thử một mục rồi ẩn đi. Trong `.data/outbox` có email cho người xem lại (chứng tỏ worker chạy).
+
+Máy chủ mới chưa có mục nào. Đưa game đầu tiên lên trước khi kiểm bước 2:
+
+1. Trên máy lập trình hoặc máy chủ, chạy `pnpm game:build`, được file `games/dua-thuyen/dist/dua-thuyen.html`.
+2. Vào `/nhom/muc/moi`, chọn nhóm Game, tải file đó lên, điền các ô bắt buộc rồi đăng.
+3. Đặt tên là "Đua thuyền hằng đẳng thức" thì trang có địa chỉ `/cho/dua-thuyen-hang-dang-thuc`, và khối "Thử một câu nhé!" ở trang chủ hiện link "Chơi tiếp cả bài". Tên khác vẫn dùng được, chỉ là khối đó không có link.
 
 ## 4. Cập nhật bản mới
 
@@ -160,7 +165,15 @@ docker compose exec -T db pg_dump -U postgres -Fc piochio > "$d/db.dump"
 tar -czf "$d/files.tar.gz" -C .data files
 ```
 
-Chạy mỗi ngày bằng cron, chép bản sao sang một nơi khác máy chủ. Bản sao chứa email thành viên và email người gửi nhu cầu: giữ ở nơi chỉ người có trách nhiệm đọc được, và xóa bản cũ hơn 12 tháng. `.env` cất riêng, không để chung với bản sao dữ liệu, không đưa vào git.
+Chạy mỗi ngày bằng cron, chép bản sao sang một nơi khác máy chủ. Bản sao chứa email thành viên và email người gửi nhu cầu: giữ ở nơi chỉ người có trách nhiệm đọc được. `.env` cất riêng, không để chung với bản sao dữ liệu, không đưa vào git.
+
+**Xóa bản sao cũ hơn 30 ngày, ở cả máy chủ lẫn nơi chép sang.** Trang Dữ liệu cá nhân hứa với thầy cô như vậy. Thêm vào cuối việc chạy mỗi ngày:
+
+```sh
+find /var/backups/piochio -mindepth 1 -maxdepth 1 -type d -mtime +29 -exec rm -rf {} +
+```
+
+Nơi chép sang phải tự đặt hạn xóa tương tự. Đổi lại, dữ liệu hỏng mà quá 30 ngày mới biết thì không còn bản cũ để lấy lại.
 
 ## 6. Khôi phục
 
@@ -177,5 +190,24 @@ tar -xzf files.tar.gz -C .data
 ```
 
 `dropdb` xóa database đang có. Chỉ chạy trên máy mới, hoặc khi đã chắc bản đang chạy bỏ đi được.
+
+**Xóa lại các tài khoản đã xóa sau lúc sao lưu**, làm trước khi mở trang: bản sao cũ mang chúng trở lại. Mỗi lần có người xóa tài khoản, `web` ghi vào log một dòng `[xoa-tai-khoan] <mã tài khoản>`. Lấy các mã từ ngày sao lưu tới lúc hỏng:
+
+```sh
+journalctl -u piochio-web --since "<ngày sao lưu>" | grep xoa-tai-khoan
+```
+
+Rồi chạy cho từng mã:
+
+```sh
+docker compose exec -T db psql -U postgres -d piochio -v ma="<mã tài khoản>" <<'SQL'
+begin;
+delete from video_jobs where user_id = :'ma';
+delete from users where id = :'ma';
+commit;
+SQL
+```
+
+File phim của các tài khoản đó được worker dọn sau tối đa 7 ngày. Log nằm trên chính máy chủ: máy hỏng hẳn mà log chưa chép ra ngoài thì không biết được ai đã xóa từ lần sao lưu cuối. Vì vậy chép cả log `web` cùng bản sao mỗi ngày, và giữ log cũng tối đa 30 ngày. Email xin xóa dữ liệu nhận được sau ngày sao lưu cũng phải làm lại.
 
 Sau đó làm tiếp từ mục 3.3 và kiểm theo mục 3.6. Nên diễn tập khôi phục một lần trước khi mở trang.

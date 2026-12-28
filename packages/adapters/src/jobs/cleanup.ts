@@ -24,14 +24,16 @@ export async function deleteExpired(db: Db, files: FileStore) {
   );
   for (const file of old.rows) {
     try {
-      await db.execute(sql`delete from files where id = ${file.id}`);
+      // Xóa file lỗi thì dòng ghi file còn nguyên, lần dọn sau làm lại.
+      await db.transaction(async (tx) => {
+        await tx.execute(sql`delete from files where id = ${file.id}`);
+        await files.delete(file.storage_key);
+      });
     } catch (error) {
       // Còn bảng đang dùng file này thì giữ lại. PostgreSQL 18 báo 23001 cho RESTRICT.
       const cause = (error as { cause?: { code?: string }; code?: string }).cause ?? error;
       const { code } = cause as { code?: string };
       if (code !== "23001" && code !== "23503") throw error;
-      continue;
     }
-    await files.delete(file.storage_key);
   }
 }

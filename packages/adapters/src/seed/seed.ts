@@ -1,5 +1,6 @@
 /** Nạp dữ liệu mẫu. Xóa mục, bài, nhu cầu mẫu cũ rồi nạp lại. Không dùng cho bản chạy thật. */
 import { createHash } from "node:crypto";
+import { TERMS_VERSION } from "@piochio/contracts";
 import { searchText } from "@piochio/core";
 import { sql } from "drizzle-orm";
 import type { Db, Tx } from "../db/client.ts";
@@ -124,7 +125,7 @@ export async function seedSample(
     await tx.insert(t.users).values(
       SAMPLE_TEACHERS.map((teacher) => ({
         ...teacher,
-        termsVersion: "mau",
+        termsVersion: TERMS_VERSION,
         termsAcceptedAt: new Date(),
         teacherConfirmedAt: new Date(),
       })),

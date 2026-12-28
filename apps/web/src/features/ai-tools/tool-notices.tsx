@@ -1,3 +1,4 @@
+import { LoginLink } from "@/ui/login-link";
 import { Mascot } from "../../art/figures";
 import { LinkButton } from "../../ui/button";
 import { Wrap } from "../../ui/layout";
@@ -58,9 +59,7 @@ export function GuestGate({
           <h1 tabIndex={-1}>{title}</h1>
           <p>{text}</p>
           <div className="hang">
-            <LinkButton href="/dang-nhap" size="large">
-              Đăng nhập
-            </LinkButton>
+            <LoginLink size="large" />
             <LinkButton href={introHref} variant="outline" size="large">
               Xem lại giới thiệu
             </LinkButton>

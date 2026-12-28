@@ -1,3 +1,4 @@
+export { accountUnitOfWork } from "./db/account.ts";
 export {
   countUnseenNeeds,
   findPost,

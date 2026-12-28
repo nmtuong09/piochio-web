@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LinkButton } from "@/ui/button";
+import { LoginLink } from "@/ui/login-link";
 import type { Viewer } from "@/ui/viewer";
 
 export function HeaderAccount({ viewer }: { viewer: Viewer }) {
@@ -16,10 +17,10 @@ export function HeaderAccount({ viewer }: { viewer: Viewer }) {
       </>
     );
   }
-  const member = viewer.kind === "member";
+  if (viewer.kind === "guest") return <LoginLink variant="outline" />;
   return (
-    <LinkButton href={member ? "/nhom" : "/dang-nhap"} variant="outline">
-      {member ? "Khu của nhóm" : "Đăng nhập"}
+    <LinkButton href="/nhom" variant="outline">
+      Khu của nhóm
     </LinkButton>
   );
 }

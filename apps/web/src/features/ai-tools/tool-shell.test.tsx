@@ -26,7 +26,13 @@ const tool: ToolDef<Values, string> = {
   sample: () => "mẫu",
 };
 
-const teacher = { kind: "teacher", name: "cô Hạnh", creditsLeft: 2 } as const;
+const teacher = {
+  kind: "teacher",
+  name: "cô Hạnh",
+  creditsLeft: 2,
+  confirmed: true,
+  needsTerms: false,
+} as const;
 
 function show(viewer: Parameters<typeof ToolShell>[0]["viewer"] = teacher, state = {}) {
   render(
@@ -62,6 +68,12 @@ afterEach(() => {
   localStorage.clear();
   vi.useRealTimers();
 });
+
+// Link đăng nhập hỏi địa chỉ đang xem; ngoài Next không có bộ định tuyến.
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ push: () => {} }),
+}));
 
 describe("ToolShell", () => {
   it("soạn xong thì trừ một lượt", async () => {
@@ -105,6 +117,24 @@ describe("ToolShell", () => {
     expect(screen.getByRole("heading", { name: "Soạn lại từ đầu?" })).toBeTruthy();
     await click("Soạn lại");
     expect(screen.getByRole("heading", { name: "Đang soạn" })).toBeTruthy();
+  });
+
+  it("BR-10: chưa xác nhận là giáo viên thì hỏi đúng ô đó, đánh dấu xong soạn tiếp", async () => {
+    const send = vi.fn(async () => new Response("null"));
+    vi.stubGlobal("fetch", send);
+    show({ ...teacher, confirmed: false });
+    await click("Soạn");
+    expect(screen.queryByRole("heading", { name: "Đang soạn" })).toBeNull();
+    await click("Xác nhận");
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("checkbox", { name: /18 tuổi/ }));
+    await click("Xác nhận");
+    expect(send).toHaveBeenCalledWith(
+      "/api/account/consent",
+      expect.objectContaining({ body: '{"teacher":true}' }),
+    );
+    expect(screen.getByRole("heading", { name: "Đang soạn" })).toBeTruthy();
+    vi.unstubAllGlobals();
   });
 
   it("khách bấm soạn thì được mời đăng nhập", async () => {

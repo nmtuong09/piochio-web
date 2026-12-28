@@ -78,6 +78,7 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
   return {
     state,
     credits,
+    lastValues: () => lastValues.current,
     submit(values: V) {
       if (state.step === "running" || credits < 1) return;
       count.current += 1;

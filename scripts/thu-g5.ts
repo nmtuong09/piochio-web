@@ -148,6 +148,10 @@ try {
     await seen("blog_read");
     await page.locator(".dungngay a").first().click();
     await seen("blog_open_item");
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(events.filter((line) => line.includes("blog_read"))).toHaveLength(1);
     expect(events.join(" ")).not.toContain("@");
   });
 } finally {

@@ -2,7 +2,8 @@
 
 import { type ReactNode, useState } from "react";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
-import { Button, LinkButton } from "../../ui/button";
+import { LoginLink } from "@/ui/login-link";
+import { Button } from "../../ui/button";
 import { Dialog } from "../../ui/dialog";
 import { showToast } from "../../ui/toast";
 import { CreditBox } from "./credit-box";
@@ -61,7 +62,7 @@ export function ToolFormView<V extends FieldValues>({
       <Dialog open={askLogin} onClose={() => setAskLogin(false)} title={tool.guest.title}>
         <p>Thầy cô đăng nhập bằng tài khoản Google, xong sẽ quay lại đúng trang này.</p>
         <div className="hang">
-          <LinkButton href="/dang-nhap">Đăng nhập</LinkButton>
+          <LoginLink />
           <Button variant="outline" onClick={() => setAskLogin(false)}>
             Để sau
           </Button>

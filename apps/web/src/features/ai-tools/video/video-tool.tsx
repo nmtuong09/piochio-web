@@ -8,6 +8,7 @@ import { Breadcrumb, Wrap } from "@/ui/layout";
 import type { Viewer } from "@/ui/viewer";
 import { GuestGate } from "../tool-notices";
 import { useDraft } from "../use-draft";
+import { useTeacherGate } from "../use-teacher-gate";
 import { Storyboard } from "./storyboard";
 import { VideoDone } from "./video-done";
 import { VideoForm } from "./video-form";
@@ -40,6 +41,9 @@ export function VideoTool({
     mode: "onTouched",
   });
   useDraft("video", form, DEFAULTS);
+  const gate = useTeacherGate(viewer, (values: VideoValues) =>
+    setStep(values.duyet ? "duyet" : "cho"),
+  );
 
   const root = useRef<HTMLDivElement>(null);
   const shown = useRef(step);
@@ -63,6 +67,7 @@ export function VideoTool({
   return (
     <div ref={root}>
       <Wrap>
+        {gate.dialog}
         <Breadcrumb
           trail={[
             { label: "Công cụ AI", href: "/cong-cu" },
@@ -94,10 +99,7 @@ export function VideoTool({
               <p className="phu" style={{ margin: "10px 0 22px" }}>
                 Hợp để mở đầu tiết học hoặc giải thích một ý khó.
               </p>
-              <VideoForm
-                form={form}
-                onSubmit={(values) => setStep(values.duyet ? "duyet" : "cho")}
-              />
+              <VideoForm form={form} onSubmit={gate.run} />
             </div>
             <div className="luot">
               <h2 style={{ fontSize: 24 }}>Trước khi làm</h2>

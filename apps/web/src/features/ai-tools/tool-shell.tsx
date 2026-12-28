@@ -10,6 +10,7 @@ import { ToolFormView } from "./tool-form-view";
 import { ToolResultView } from "./tool-result-view";
 import { ToolRunning } from "./tool-running";
 import { useDraft } from "./use-draft";
+import { useTeacherGate } from "./use-teacher-gate";
 import { type DemoState, useToolRun } from "./use-tool-run";
 
 /** Khung chung của soạn giáo án và soạn đề. */
@@ -51,7 +52,9 @@ export function ToolShell<V extends FieldValues, Out>({
     root.current?.querySelector<HTMLElement>("h1")?.focus();
   }, [view]);
 
-  const shell = { tool, form, run, isGuest: viewer.kind === "guest", clearDraft };
+  const gate = useTeacherGate<V>(viewer, run.submit);
+  const guarded = { ...run, submit: gate.run, again: () => gate.run(run.lastValues()) };
+  const shell = { tool, form, run: guarded, isGuest: viewer.kind === "guest", clearDraft };
   return (
     <ShellContext value={shell as unknown as Shell}>
       <div ref={root}>
@@ -59,6 +62,7 @@ export function ToolShell<V extends FieldValues, Out>({
           <Breadcrumb trail={tool.trail} />
           {view === "running" && <ToolRunning title={tool.runningTitle} onCancel={run.back} />}
           {children}
+          {gate.dialog}
         </Wrap>
       </div>
     </ShellContext>

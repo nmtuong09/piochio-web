@@ -8,9 +8,9 @@ let env: Awaited<ReturnType<typeof testDatabase>>;
 let auth: ReturnType<typeof createAuth>;
 
 const rows = async (query: string) => (await env.db.$client.query(query)).rows;
-const signIn = (email: string, consent: boolean) =>
+const signIn = (email: string, consent: boolean, teacher = false) =>
   auth.api.devSignIn({
-    body: { email, consent },
+    body: { email, consent, teacher },
     headers: new Headers({
       origin: ORIGIN,
       "user-agent": "Trinh duyet thu",
@@ -38,9 +38,11 @@ beforeAll(async () => {
 afterAll(() => env.close());
 
 describe("đăng nhập", () => {
-  test("FR-TK-01: thiếu đồng ý điều khoản hoặc không phải thành viên thì không tạo tài khoản", async () => {
+  test("FR-TK-01: thiếu ô đồng ý, hoặc giáo viên thiếu ô xác nhận, thì không tạo tài khoản", async () => {
     expect((await signIn("an@example.com", false)).status).toBe(403);
-    expect((await signIn("la@example.com", true)).status).toBe(403);
+    expect((await signIn("la@example.com", false, true)).status).toBe(403);
+    const missing = await signIn("la@example.com", true);
+    expect(await missing.json()).toMatchObject({ code: "NO_TEACHER" });
     expect(await rows("select 1 from users")).toHaveLength(0);
   });
 
@@ -80,10 +82,32 @@ describe("đăng nhập", () => {
     await env.db.$client.query(`delete from members where email = 'an@example.com'`);
     expect(await findMember(env.db, session?.user.email ?? "")).toBeUndefined();
 
-    // Còn tài khoản cũ nhưng không còn trong nhóm: từ chối, không mở phiên mới.
-    const again = await signIn("an@example.com", true);
-    expect(again.status).toBe(403);
-    expect(await again.json()).toMatchObject({ code: "NOT_MEMBER" });
+    // Người vừa rời nhóm vẫn đăng nhập được, nhưng chưa xác nhận là giáo viên (FR-TK-01).
+    expect((await signIn("an@example.com", false)).status).toBe(200);
+    expect(await rows("select teacher_confirmed_at from users")).toEqual([
+      { teacher_confirmed_at: null },
+    ]);
+  });
+
+  test("FR-TK-01: giáo viên đánh dấu đủ hai ô thì có tài khoản, không là thành viên", async () => {
+    expect((await signIn("gv@example.com", true, true)).status).toBe(200);
+    expect(
+      await rows(
+        `select name, terms_version, teacher_confirmed_at is not null as confirmed, image
+         from users where email = 'gv@example.com'`,
+      ),
+    ).toEqual([{ name: "gv", terms_version: "nhap-2026-12", confirmed: true, image: null }]);
+  });
+
+  test("FR-TK-01: điều khoản đổi phiên bản, đánh dấu ở lần đăng nhập sau thì ghi bản mới", async () => {
+    await env.db.$client.query(`update users set terms_version = 'cu'`);
+    const version = async () =>
+      (await rows("select terms_version from users where email = 'gv@example.com'"))[0]
+        ?.terms_version;
+    await signIn("gv@example.com", false);
+    expect(await version()).toBe("cu");
+    await signIn("gv@example.com", true);
+    expect(await version()).toBe("nhap-2026-12");
   });
 
   test("phiên dùng đều thì được gia hạn; chỉ API gia hạn, trang đọc phiên thì không", async () => {
@@ -149,7 +173,7 @@ describe("đăng nhập", () => {
         }),
       );
       expect(back.status).toBe(302);
-      expect(back.headers.get("location")).toContain("/dang-nhap?loi=1&error=NOT_MEMBER");
+      expect(back.headers.get("location")).toContain("/dang-nhap?loi=1&error=NO_CONSENT");
     } finally {
       globalThis.fetch = real;
     }
