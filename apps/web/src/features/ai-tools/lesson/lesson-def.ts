@@ -1,17 +1,52 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type LessonValues, lessonSchema, SUBJECTS, type Subject } from "@piochio/contracts";
-import { fakeAi, type LessonSample, lessonSample } from "../../../mock/ai-results";
+import {
+  type LessonDoc,
+  type LessonOutput,
+  type LessonValues,
+  lessonSchema,
+  SUBJECTS,
+  type Subject,
+} from "@piochio/contracts";
+import { lessonSample } from "../../../mock/ai-results";
+import { callAi } from "../ai-call";
 import type { ToolDef } from "../tool-def";
 
-export type LessonPlan = LessonSample & { subject: string; grade: string; periods: string };
+export type LessonPlan = LessonDoc;
 
-const sample = (values: LessonValues): LessonPlan => ({
-  ...lessonSample,
-  title: values.ten || lessonSample.title,
+const head = (values: LessonValues) => ({
   subject: SUBJECTS[values.mon as Subject] ?? "Toán",
   grade: values.lop || "8",
   periods: values.tiet || "1",
 });
+
+/** Bản mẫu cho các màn xem thử (`?b=xong`). */
+const sample = (values: LessonValues): LessonPlan => ({
+  ...(lessonSample as Pick<LessonPlan, "goals" | "equipment" | "activities">),
+  title: values.ten || lessonSample.title,
+  ...head(values),
+});
+
+const ACTIVITIES = ["Mở đầu", "Hình thành kiến thức mới", "Luyện tập", "Vận dụng"];
+
+function toPlan(values: LessonValues, output: LessonOutput): LessonPlan {
+  return {
+    title: output.title,
+    ...head(values),
+    goals: [
+      ["1. Kiến thức", output.goals.knowledge],
+      ["2. Năng lực", output.goals.ability],
+      ["3. Phẩm chất", output.goals.quality],
+    ],
+    equipment: output.equipment,
+    activities: output.activities.map((one, i) => [
+      `Hoạt động ${i + 1}: ${ACTIVITIES[i]}`,
+      one.goal,
+      one.content,
+      one.product,
+      one.steps,
+    ]),
+  };
+}
 
 const intro = "/cho/ke-hoach-bai-day-thcs";
 
@@ -40,6 +75,8 @@ export const lessonTool: ToolDef<LessonValues, LessonPlan> = {
     title: "Đăng nhập để soạn bài bằng AI",
     text: "Mỗi thầy cô có 5 lượt miễn phí mỗi tuần. Cần tài khoản để trang đếm đúng lượt của từng người.",
   },
-  generate: (values) => fakeAi(sample(values)),
+  generate: async (values, signal) =>
+    toPlan(values, (await callAi("lesson", values, signal)) as LessonOutput),
+  wordPath: "/api/lesson-plan/docx",
   sample,
 };

@@ -29,7 +29,7 @@ function sample(prompt: AiPrompt): unknown {
   if (prompt.tool === "exam") {
     return {
       choices: Array.from({ length: Number(data.tn) }, (_, i) => ({
-        question: `Câu ${i + 1}: khai triển (x + ${i + 1})² được kết quả nào?`,
+        question: `Khai triển (x + ${i + 1})² được kết quả nào?`,
         options: [
           `x² + ${2 * (i + 1)}x + ${(i + 1) ** 2}`,
           `x² + ${(i + 1) ** 2}`,
@@ -40,7 +40,7 @@ function sample(prompt: AiPrompt): unknown {
         level: LEVELS[i % 3],
       })),
       essays: Array.from({ length: Number(data.tl) }, (_, i) => ({
-        question: `Bài ${i + 1}: rút gọn (x + ${i + 2})² - x².`,
+        question: `Rút gọn (x + ${i + 2})² - x².`,
         solution: `${2 * (i + 2)}x + ${(i + 2) ** 2}`,
         marking: "Khai triển đúng một nửa điểm, rút gọn đúng một nửa điểm.",
         level: LEVELS[i % 3],

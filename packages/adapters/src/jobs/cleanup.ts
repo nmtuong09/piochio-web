@@ -10,8 +10,16 @@ export async function expireAiReservations(db: Db) {
     where status = 'reserved' and video_job_id is null and created_at < now() - interval '5 minutes'`);
 }
 
-/** Thời hạn giữ dữ liệu ở thiết kế database mục 6. Phim và file phim làm ở G9. */
+/** Thời hạn giữ dữ liệu ở thiết kế database mục 6. */
 export async function deleteExpired(db: Db, files: FileStore) {
+  // FR-PH-02: phim quá 30 ngày thì xóa; file của nó được dọn ngay ở vòng dưới.
+  const films = await db.execute<{ output_file_id: string; subtitle_file_id: string | null }>(
+    sql`delete from video_jobs where status = 'done' and expires_at < now()
+        returning output_file_id, subtitle_file_id`,
+  );
+  const expired = films.rows
+    .flatMap((film) => [film.output_file_id, film.subtitle_file_id])
+    .filter((id) => id !== null);
   await db.execute(sql`delete from needs where created_at < now() - interval '12 months'`);
   await db.execute(sql`delete from usage_events where created_at < now() - interval '12 months'`);
   await db.execute(sql`delete from sessions where expires_at < now() - interval '7 days'`);
@@ -20,7 +28,8 @@ export async function deleteExpired(db: Db, files: FileStore) {
   await db.execute(sql`delete from rate_counters where window_start < now() - interval '2 days'`);
 
   const old = await db.execute<{ id: string; storage_key: string }>(
-    sql`select id, storage_key from files where created_at < now() - interval '7 days'`,
+    sql`select id, storage_key from files where created_at < now() - interval '7 days'
+        or id in (select jsonb_array_elements_text(${JSON.stringify(expired)}::jsonb)::uuid)`,
   );
   for (const file of old.rows) {
     try {

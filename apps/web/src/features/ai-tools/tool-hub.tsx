@@ -8,7 +8,7 @@ import { Wrap } from "@/ui/layout";
 const LAB_HREF = "/cong-cu?phan=tn#phan-tn";
 const published = (items: Item[]) =>
   aiToolCards.flatMap((card) => {
-    const item = items.find((one) => one.slug === card.slug);
+    const item = items.find((one) => one.toolKey === card.toolKey);
     return item ? [{ ...card, item }] : [];
   });
 
@@ -17,7 +17,7 @@ export const hasAiTools = (items: Item[]) => published(items).length > 0;
 function Card({ tool }: { tool: ReturnType<typeof published>[number] }) {
   return (
     <ToolCard
-      href={`/cho/${tool.slug}`}
+      href={`/cho/${tool.item.slug}`}
       title={tool.name}
       input={tool.input}
       output={tool.output}
@@ -31,13 +31,13 @@ function Card({ tool }: { tool: ReturnType<typeof published>[number] }) {
 /** Đầu trang Công cụ AI và thẻ các công cụ, phòng thí nghiệm đứng thứ ba (D-13). */
 export function ToolHub({ experiments, items }: { experiments: number; items: Item[] }) {
   const all = published(items);
-  const film = all.find((tool) => tool.slug === "lam-phim-ngan");
+  const film = all.find((tool) => tool.toolKey === "video");
   const tools = all.filter((tool) => tool !== film);
-  const beforeLab = tools.filter((tool) => tool.slug !== "xuong-tro-choi");
-  const afterLab = tools.filter((tool) => tool.slug === "xuong-tro-choi");
+  const beforeLab = tools.filter((tool) => tool.toolKey !== "game-workshop");
+  const afterLab = tools.filter((tool) => tool.toolKey === "game-workshop");
   const jump = (list: typeof tools) =>
     list.map((tool) => (
-      <Link key={tool.slug} href={`/cho/${tool.slug}/mo`}>
+      <Link key={tool.toolKey} href={`/cho/${tool.item.slug}/mo`}>
         {tool.name}
       </Link>
     ));
@@ -61,7 +61,7 @@ export function ToolHub({ experiments, items }: { experiments: number; items: It
         <h2 className="sr">Các công cụ</h2>
         <div className="luoi cc4">
           {beforeLab.map((tool) => (
-            <Card key={tool.slug} tool={tool} />
+            <Card key={tool.toolKey} tool={tool} />
           ))}
           {experiments > 0 && (
             <ToolCard
@@ -76,7 +76,7 @@ export function ToolHub({ experiments, items }: { experiments: number; items: It
             />
           )}
           {afterLab.map((tool) => (
-            <Card key={tool.slug} tool={tool} />
+            <Card key={tool.toolKey} tool={tool} />
           ))}
         </div>
         {film && (

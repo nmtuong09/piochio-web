@@ -2,7 +2,6 @@
 
 import { listMembers, SAMPLE_MEMBERS } from "@piochio/adapters";
 import { safeBackPath } from "@piochio/contracts";
-import { APIError } from "better-auth/api";
 import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { CONSENT_COOKIE, consentValue } from "@/server/auth";
@@ -65,7 +64,8 @@ async function devAs(
     const back = input.quay ?? fallback;
     return { ok: true, url: created ? withNewMark(back) : back };
   } catch (error) {
-    const code = error instanceof APIError ? String(error.body?.code) : "";
+    // Không dùng instanceof: đối tượng đăng nhập giữ toàn cục có thể mang bản lớp lỗi khác.
+    const code = String((error as { body?: { code?: unknown } }).body?.code);
     return { ok: false, message: PROBLEMS[code] ?? FAILED };
   }
 }

@@ -1,16 +1,21 @@
-/** Tiến trình việc nền: gửi email, việc theo giờ và theo ngày (thiết kế kiến trúc mục 9). */
+/** Tiến trình việc nền: gửi email, làm phim, việc theo giờ và theo ngày (thiết kế kiến trúc mục 9). */
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import {
   CRONS,
   createDb,
   deleteExpired,
   expireAiReservations,
+  failStuckVideos,
   type Jobs,
   localFileStore,
+  mockVideoMaker,
   outboxEmailSender,
   sendReviewNotice,
   startQueue,
+  videoUnitOfWork,
 } from "@piochio/adapters";
+import { renderVideo, writeStoryboard } from "@piochio/core";
 import { readEnv } from "./env.ts";
 
 async function main() {
@@ -31,7 +36,27 @@ async function main() {
     for (const job of jobs) await sendReviewNotice(db, email, env.APP_ORIGIN, job.data);
   });
 
-  await queue.work("cron.minutely", async () => expireAiReservations(db));
+  // Phim: một việc một lúc (pg-boss lấy từng việc).
+  const videos = {
+    uow: videoUnitOfWork(db, async () => queue),
+    clock: { now: () => new Date() },
+    monthlyBudgetVnd: env.AI_MONTHLY_BUDGET_VND,
+    maker: mockVideoMaker(),
+    files,
+    hash: (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex"),
+    appOrigin: env.APP_ORIGIN,
+  };
+  await queue.work<Jobs["video.storyboard"]>("video.storyboard", async (jobs) => {
+    for (const job of jobs) await writeStoryboard(videos)(job.data.jobId);
+  });
+  await queue.work<Jobs["video.render"]>("video.render", async (jobs) => {
+    for (const job of jobs) await renderVideo(videos)(job.data.jobId);
+  });
+
+  await queue.work("cron.minutely", async () => {
+    await expireAiReservations(db);
+    await failStuckVideos(db);
+  });
   // Nhắc báo cáo quá 48 giờ làm cùng phần báo cáo (G10.2).
   await queue.work("cron.hourly", async () => {});
   await queue.work("cron.daily", async () => deleteExpired(db, files));

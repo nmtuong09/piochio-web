@@ -39,7 +39,8 @@ export function ToolShell<V extends FieldValues, Out>({
     generate: tool.generate,
     sample: tool.sample,
   });
-  const clearDraft = useDraft(tool.key, form, defaults);
+  const userId = viewer.kind === "guest" ? undefined : viewer.userId;
+  const clearDraft = useDraft(tool.key, form, defaults, userId);
 
   // Đổi màn thì đưa tiêu điểm về tiêu đề, để trình đọc màn hình biết.
   const root = useRef<HTMLDivElement>(null);

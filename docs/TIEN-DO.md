@@ -193,7 +193,7 @@ Vẫn là dữ liệu giả: lượt AI, phim trong trang tài khoản (bản ch
 
 Công cụ đo mới kiểm với mã giả trên bản build, chưa gửi tới Google thật. Việc xóa bản sao lưu theo lịch chưa chạy trên máy chủ nào.
 
-## G8. Máy chủ AI (28/12/2026): xong, chờ duyệt
+## G8. Máy chủ AI (28/12/2026): xong, đã duyệt
 
 | Việc                                                                                 | Trạng thái | Cách đã kiểm                      |
 | ------------------------------------------------------------------------------------ | ---------- | --------------------------------- |
@@ -208,6 +208,19 @@ Chưa làm: trang soạn giáo án, soạn đề vẫn chạy AI giả ngay trê
 
 Thử bằng tay: `pnpm ai-demo:add`, đăng nhập tài khoản nhóm, mở `/cho/ung-dung-thu-ai/mo`.
 
+## G9. Công cụ AI (28/12/2026): xong, chờ duyệt
+
+| Việc                                                                | Trạng thái | Cách đã kiểm                                     |
+| ------------------------------------------------------------------- | ---------- | ------------------------------------------------ |
+| G9.1, G9.2 Soạn giáo án nối máy chủ, sửa kết quả, tải Word          | Xong       | `pnpm verify:g9`, mở file bằng Microsoft Word    |
+| G9.5 Soạn đề, chia điểm, tải Word                                   | Xong       | `pnpm verify:g9`, `documents.test.ts`            |
+| G9.3 Trang Công cụ AI đọc từ mục công cụ đang bật, công tắc         | Xong       | `catalog.db.test.ts`, `pnpm verify:g9`           |
+| G9.4 Làm phim với AI giả lập: hàng đợi, email, sửa, xóa sau 30 ngày | Xong       | `video.db.test.ts`, `state.test.ts`, `verify:g9` |
+
+Chưa kiểm: công tắc tắt trên trang đang chạy (mới kiểm ở truy vấn database); email báo phim xong mới kiểm là đã vào hàng đợi; chạy trên điện thoại thật. Phim là file mẫu 10 giây dựng bằng FFmpeg, chưa có bộ máy làm phim thật và hãng AI thật.
+
+Muốn xem: đặt `LESSON_PLANNER`, `EXAM_BUILDER`, `VIDEO_MAKER` thành `true` trong `.env`, chạy `pnpm dev` và `pnpm worker`, đăng nhập thử vai giáo viên.
+
 ## Kế tiếp
 
-G9: công cụ AI (soạn giáo án, soạn đề, làm phim) nối máy chủ. GA (game và asset 3D) làm song song được.
+G10 theo kế hoạch. GA (game và asset 3D) làm song song được.

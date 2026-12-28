@@ -3,7 +3,7 @@ import { canOpenItem } from "@piochio/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/app/_shell/site-shell";
-import { getViewer } from "@/app/viewer";
+import { getActor, getViewer } from "@/app/viewer";
 import type { Item } from "@/data/types";
 import { fakeParam } from "@/dev/fake";
 import { ExamTool } from "@/features/ai-tools/exam/exam-tool";
@@ -12,6 +12,7 @@ import { VideoTool } from "@/features/ai-tools/video/video-tool";
 import type { PlayerState } from "@/features/player/player-shell";
 import { getItem, getItemExperiments, getPublishedItems } from "@/server/catalog";
 import { server } from "@/server/context";
+import { video } from "@/server/video";
 import { type Frame, Player } from "./player";
 import { WorkshopGate } from "./workshop-gate";
 
@@ -23,7 +24,7 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-const TOOLS = { lesson: LessonTool, exam: ExamTool, video: VideoTool };
+const TOOLS = { lesson: LessonTool, exam: ExamTool };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await getItem((await params).slug);
@@ -56,6 +57,17 @@ export default async function OpenItemPage({ params, searchParams }: Props) {
 
   const state = { tt: fakeParam(query.tt), b: fakeParam(query.b), giu: fakeParam(query.giu) };
   // Công cụ soạn bài là trang thường, có đầu trang và chân trang; trình chơi thì không.
+  if (item.toolKey === "video") {
+    // Mở lại trang thì thấy phim đang làm hoặc phim mới nhất.
+    const films = video();
+    const owner = await films.userId(await getActor());
+    const job = owner ? (await films.list(owner))[0] : undefined;
+    return (
+      <SiteShell>
+        <VideoTool viewer={viewer} job={job ?? null} />
+      </SiteShell>
+    );
+  }
   if (item.toolKey && item.toolKey !== "game-workshop") {
     const Tool = TOOLS[item.toolKey];
     return (

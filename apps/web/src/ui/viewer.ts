@@ -3,10 +3,11 @@ export type Viewer =
   | { kind: "guest" }
   | {
       kind: "teacher";
+      userId: string;
       name: string;
       creditsLeft: number;
       /** Đã xác nhận từ 18 tuổi và là giáo viên (BR-10). */
       confirmed: boolean;
       needsTerms: boolean;
     }
-  | { kind: "member"; needsTerms: boolean };
+  | { kind: "member"; userId: string; needsTerms: boolean };

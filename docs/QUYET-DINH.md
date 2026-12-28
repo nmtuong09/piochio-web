@@ -99,6 +99,14 @@
 - 28/12 G8: Điều khoản đổi phiên bản mà chưa đồng ý lại thì không gọi được AI.
 - 28/12 G8: Ứng dụng thử là mục Nháp thêm bằng `pnpm ai-demo:add`, không nằm trong dữ liệu mẫu. Khóa `demo` không chạy ở bản production.
 - 28/12 G8: `packages/core` khai thêm phụ thuộc `zod` (thiết kế cho phép), để khai định dạng vào ra của công cụ AI.
+- 28/12 G9: Công cụ tắt thì mục đã đăng của nó ẩn ở mọi danh sách, trang chi tiết, trang mở và sitemap; mục Nháp thành viên vẫn xem được.
+- 28/12 G9: Mức tiền giữ cho phim: phân cảnh 2.000đ, dựng hoặc sửa phim 10.000đ. Số tạm.
+- 28/12 G9: Phim lỗi, bị dừng không tính vào số phim của tuần. Sửa lỗi thì giữ phim cũ và trả lại lần sửa.
+- 28/12 G9: Đang làm phim sửa thì không có nút Dừng, để không mất phim đã xong.
+- 28/12 G9: Link phim ký bằng `PREVIEW_SECRET`, hạn 10 phút, do chính trang web trả file; `app-host` không đụng tới.
+- 28/12 G9: Trang làm phim mở lại thì hiện phim mới nhất của tài khoản; bỏ các màn xem thử `?b=` của làm phim.
+- 28/12 G9: Đề và giáo án: máy chủ dựng file Word từ nội dung trang gửi lên, không lưu nội dung.
+- 28/12 G9: Thêm thư viện `docx` (MIT) để dựng file Word; `apps/worker` khai thêm `@piochio/core`.
 
 ## Để ý ở giai đoạn sau
 
@@ -110,4 +118,3 @@
 - G8: mỗi lần gọi AI phải kiểm ở máy chủ `teacher_confirmed_at` (BR-10) và phiên bản điều khoản.
 - G9: Xưởng game mới kiểm đã đăng nhập, chưa kiểm xác nhận giáo viên (BR-10).
 - G9: biểu mẫu đăng mục chưa có chỗ chọn khóa công cụ AI, nên ứng dụng gọi AI của người khác chưa đăng được.
-- G9: bản nháp đang khóa theo mã người dùng giả, đổi sang mã tài khoản thật.

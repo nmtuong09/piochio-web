@@ -137,6 +137,10 @@ const flows: [string, (page: Page) => Promise<void>][] = [
   [
     "7. Làm phim ngắn",
     async (page) => {
+      // Mỗi tuần một phim: xóa phim của lần chạy trước. Cần `pnpm worker`.
+      await sql(
+        `delete from video_jobs where user_id in (select id from users where email like '%@example.com')`,
+      );
       await open(page, "/cho/lam-phim-ngan/mo", "gv");
       await page.getByRole("textbox", { name: "Tên phim" }).fill("Vòng đi của giọt nước");
       await page
@@ -146,7 +150,6 @@ const flows: [string, (page: Page) => Promise<void>][] = [
       await press(page.getByRole("button", { name: "Làm phim" }));
       await expect(page.getByRole("heading", { name: "Xem phân cảnh trước nhé" })).toBeVisible();
       await press(page.getByRole("button", { name: "Đồng ý, làm tiếp" }));
-      await press(page.getByRole("button", { name: "Xem mẫu khi phim xong" }));
       await expect(page.getByRole("heading", { name: "Phim đã xong" })).toBeVisible();
       await noSideScroll(page);
     },

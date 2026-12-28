@@ -19,6 +19,7 @@ export type ApiError = {
     | "TERMS_OUTDATED"
     | "ALREADY_DONE"
     | "NO_CREDIT"
+    | "FILM_IN_PROGRESS"
     | "BUDGET_REACHED"
     | "AI_FAILED"
     | "AI_TIMEOUT"
@@ -43,6 +44,7 @@ const ERRORS: Record<ApiError["code"], [number, string]> = {
   TERMS_OUTDATED: [403, "Điều khoản đã thay đổi. Thầy cô đồng ý lại rồi dùng tiếp."],
   ALREADY_DONE: [409, "Yêu cầu này đã chạy rồi. Thầy cô tải lại trang."],
   NO_CREDIT: [409, "Thầy cô đã dùng hết lượt tuần này."],
+  FILM_IN_PROGRESS: [409, "Thầy cô đang có một phim làm dở. Xong phim đó rồi làm phim mới."],
   BUDGET_REACHED: [409, "Trang đã dùng hết phần AI. Lượt của thầy cô vẫn còn."],
   AI_FAILED: [502, "AI chưa làm xong. Lượt này không bị trừ."],
   AI_TIMEOUT: [504, "AI trả lời quá lâu. Lượt này không bị trừ."],

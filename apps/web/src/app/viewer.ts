@@ -30,13 +30,16 @@ export async function getViewer(): Promise<Viewer> {
   }
   const { actor, account } = session;
   if (actor.kind === "guest" || !account) return { kind: "guest" };
-  if (actor.kind === "member") return { kind: "member", needsTerms: account.needsTerms };
+  if (actor.kind === "member") {
+    return { kind: "member", userId: account.id, needsTerms: account.needsTerms };
+  }
   // Đếm lỗi thì trang vẫn hiện; máy chủ kiểm lại lượt ở mỗi lần gọi.
   const credits = await ai()
     .credits(actor)
     .catch(() => undefined);
   return {
     kind: "teacher",
+    userId: account.id,
     name: account.name,
     creditsLeft: credits?.ok ? credits.value.left : server().env.AI_WEEKLY_CREDITS,
     confirmed: account.confirmed,

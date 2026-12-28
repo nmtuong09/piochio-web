@@ -19,6 +19,7 @@ import { cache } from "react";
 import type { Experiment, Item } from "@/data/types";
 import { allExperiments, findItem as findSample } from "@/mock";
 import { server } from "./context";
+import { isOff, offTools } from "./tool-switches";
 
 type Row = Awaited<ReturnType<typeof listMarketItems>>["rows"][number];
 
@@ -69,8 +70,8 @@ const FILE_KINDS: Record<string, string> = {
 export async function getMarket(filter: MarketFilter, page: { current: number; size: number }) {
   const db = await database();
   const [list, facets] = await Promise.all([
-    listMarketItems(db, filter, page),
-    listMarketFacets(db),
+    listMarketItems(db, filter, page, offTools()),
+    listMarketFacets(db, offTools()),
   ]);
   return { ...list, rows: list.rows.map(toItem), facets };
 }
@@ -78,7 +79,7 @@ export async function getMarket(filter: MarketFilter, page: { current: number; s
 /** Một mục ở mọi trạng thái, kèm file, cách mở và bài hướng dẫn đã đăng. */
 export const getItem = cache(async (slug: string) => {
   const row = await findItemBySlug(await database(), slug);
-  if (!row) return null;
+  if (!row || isOff(row)) return null;
   const {
     description,
     guideUrl,
@@ -127,7 +128,7 @@ export const getItem = cache(async (slug: string) => {
 });
 
 export async function getRelated(item: Item) {
-  return (await listRelatedItems(await database(), item)).map(toItem);
+  return (await listRelatedItems(await database(), item, offTools())).map(toItem);
 }
 
 export async function getLivestreamItems() {
@@ -135,11 +136,14 @@ export async function getLivestreamItems() {
 }
 
 export async function getPublishedItems(slugs: string[]) {
-  const rows = (await listPublishedBySlugs(await database(), slugs)).map(toItem);
+  const rows = (await listPublishedBySlugs(await database(), slugs, offTools())).map(toItem);
   return slugs.flatMap((slug) => rows.filter((item) => item.slug === slug));
 }
 
-export const getToolItems = cache(async () => (await listToolItems(await database())).map(toItem));
+export const getToolItems = cache(async () => {
+  const db = await database();
+  return (await listToolItems(db, offTools())).map(toItem);
+});
 
 function toExperiment(row: Awaited<ReturnType<typeof listExperiments>>[number]): Experiment {
   const sample = allExperiments.find((e) => e.item === row.itemSlug && e.name === row.name);

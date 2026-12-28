@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type VideoValues, videoSchema } from "@piochio/contracts";
+import { isWorking, type VideoJobView, type VideoValues, videoSchema } from "@piochio/contracts";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Breadcrumb, Wrap } from "@/ui/layout";
@@ -14,7 +14,6 @@ import { VideoDone } from "./video-done";
 import { VideoForm } from "./video-form";
 import { VideoMaking } from "./video-making";
 
-type Step = "form" | "duyet" | "cho" | "xong";
 const DEFAULTS: VideoValues = {
   ten: "",
   nd: "",
@@ -25,33 +24,84 @@ const DEFAULTS: VideoValues = {
   duyet: true,
 };
 const INTRO = "/cho/lam-phim-ngan";
+const POLL_MS = 2000;
 
-export function VideoTool({
-  viewer,
-  state,
-}: {
-  viewer: Viewer;
-  state: Record<string, string | undefined>;
-}) {
-  const demo = state.b === "duyet" || state.b === "cho" || state.b === "xong" ? state.b : "form";
-  const [step, setStep] = useState<Step>(demo);
+async function send(path: string, body?: unknown) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body ?? {}),
+  }).catch(() => undefined);
+  const result = await response?.json().catch(() => undefined);
+  if (response?.ok) return result;
+  throw new Error(result?.message ?? "Không gửi được. Thầy cô kiểm tra mạng rồi thử lại.");
+}
+
+export function VideoTool({ viewer, job: saved }: { viewer: Viewer; job?: VideoJobView | null }) {
+  const [job, setJob] = useState(saved ?? null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const form = useForm<VideoValues>({
     resolver: zodResolver(videoSchema),
     defaultValues: DEFAULTS,
     mode: "onTouched",
   });
-  useDraft("video", form, DEFAULTS);
-  const gate = useTeacherGate(viewer, (values: VideoValues) =>
-    setStep(values.duyet ? "duyet" : "cho"),
-  );
+  useDraft("video", form, DEFAULTS, viewer.kind === "guest" ? undefined : viewer.userId);
 
-  const root = useRef<HTMLDivElement>(null);
-  const shown = useRef(step);
+  const load = async (id: string) => {
+    const response = await fetch(`/api/video-jobs/${id}`).catch(() => undefined);
+    if (response?.ok) setJob(await response.json());
+  };
+  /** Gửi một việc, lỗi thì giữ nguyên màn và hiện lời máy chủ. */
+  const act = async (work: () => Promise<string>) => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await load(await work());
+    } catch (failed) {
+      setError((failed as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const gate = useTeacherGate(viewer, (values: VideoValues) =>
+    act(async () => (await send("/api/video-jobs", values)).id),
+  );
+  const onJob = (step: string, body?: unknown) =>
+    act(async () => {
+      const id = job?.id ?? "";
+      await send(`/api/video-jobs/${id}/${step}`, body);
+      return id;
+    });
+
+  const waitingFor = job && isWorking(job.status) ? job.id : undefined;
   useEffect(() => {
-    if (shown.current === step) return;
-    shown.current = step;
+    if (!waitingFor) return;
+    const timer = setInterval(async () => {
+      const response = await fetch(`/api/video-jobs/${waitingFor}`).catch(() => undefined);
+      if (response?.ok) setJob(await response.json());
+    }, POLL_MS);
+    return () => clearInterval(timer);
+  }, [waitingFor]);
+
+  const screen =
+    !job || job.status === "cancelled"
+      ? "form"
+      : job.status === "failed"
+        ? "failed"
+        : job.status === "waiting_review"
+          ? "review"
+          : job.status === "done"
+            ? "done"
+            : "making";
+  const root = useRef<HTMLDivElement>(null);
+  const shown = useRef(screen);
+  useEffect(() => {
+    if (shown.current === screen) return;
+    shown.current = screen;
     root.current?.querySelector<HTMLElement>("h1")?.focus();
-  }, [step]);
+  }, [screen]);
 
   if (viewer.kind === "guest") {
     return (
@@ -62,8 +112,6 @@ export function VideoTool({
       />
     );
   }
-  const { ten, dai } = form.getValues();
-  const title = ten || "Vòng đi của giọt nước";
   return (
     <div ref={root}>
       <Wrap>
@@ -74,31 +122,41 @@ export function VideoTool({
             { label: "Làm phim ngắn", href: INTRO },
           ]}
         />
-        {step === "duyet" && (
-          <Storyboard onAccept={() => setStep("cho")} onBack={() => setStep("form")} />
+        {error && (
+          <p className="bao v" role="alert">
+            {error}
+          </p>
         )}
-        {step === "cho" && (
-          <VideoMaking
-            title={title}
-            onDone={() => setStep("xong")}
-            onStop={() => setStep("form")}
+        {screen === "review" && job && (
+          <Storyboard
+            key={job.id}
+            scenes={job.scenes}
+            onAccept={(scenes) => onJob("approve", { scenes })}
+            onBack={() => onJob("cancel")}
           />
         )}
-        {step === "xong" && (
+        {screen === "making" && job && <VideoMaking job={job} onStop={() => onJob("cancel")} />}
+        {screen === "done" && job && (
           <VideoDone
-            title={title}
-            length={dai}
-            onEdit={() => setStep("cho")}
-            onNew={() => setStep("form")}
+            key={job.id}
+            job={job}
+            onEdit={(note) => onJob("revise", { t: note })}
+            onNew={() => setJob(null)}
           />
         )}
-        {step === "form" && (
+        {(screen === "form" || screen === "failed") && (
           <div className="gan">
             <div>
               <h1 tabIndex={-1}>Làm phim ngắn</h1>
               <p className="phu" style={{ margin: "10px 0 22px" }}>
                 Hợp để mở đầu tiết học hoặc giải thích một ý khó.
               </p>
+              {screen === "failed" && (
+                <p className="bao v" role="alert">
+                  Phim "{job?.title}" làm chưa được. Thầy cô không mất lượt, bấm Làm phim để thử
+                  lại.
+                </p>
+              )}
               <VideoForm form={form} onSubmit={gate.run} />
             </div>
             <div className="luot">

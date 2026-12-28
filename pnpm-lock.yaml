@@ -281,6 +281,9 @@ importers:
       '@piochio/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@piochio/core':
+        specifier: workspace:*
+        version: link:../../packages/core
     devDependencies:
       '@types/node':
         specifier: ^24.19.5

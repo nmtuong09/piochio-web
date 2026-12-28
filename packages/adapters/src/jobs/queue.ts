@@ -7,6 +7,8 @@ import type { Email } from "../email/outbox.ts";
 export type Jobs = {
   "email.send": Email;
   "email.review-notice": { publicationId: string; token: string };
+  "video.storyboard": { jobId: string };
+  "video.render": { jobId: string };
 };
 
 export const CRONS = {
@@ -35,6 +37,9 @@ export async function startQueue(url: string, role: "web" | "worker"): Promise<Q
   await boss.createQueue(DEAD);
   await boss.createQueue("email.send", RETRY);
   await boss.createQueue("email.review-notice", RETRY);
+  // Phim lỗi thì báo hỏng và trả lượt, chỉ chạy lại một lần khi worker chết giữa chừng.
+  await boss.createQueue("video.storyboard", { retryLimit: 1 });
+  await boss.createQueue("video.render", { retryLimit: 1, expireInSeconds: 3 * 3600 });
   for (const name of Object.keys(CRONS)) await boss.createQueue(name);
   return boss;
 }

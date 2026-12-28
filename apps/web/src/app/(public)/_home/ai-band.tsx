@@ -11,7 +11,7 @@ import { Wrap } from "@/ui/layout";
 export async function AiBand() {
   const [published, allExperiments] = await Promise.all([getToolItems(), getExperiments()]);
   const tools = aiToolCards.flatMap((card) => {
-    const item = published.find((one) => one.slug === card.slug);
+    const item = published.find((one) => one.toolKey === card.toolKey);
     return item ? [{ ...card, item }] : [];
   });
   const experiments = allExperiments.length;
@@ -30,10 +30,10 @@ export async function AiBand() {
           </LinkButton>
         </div>
         <div className="luoi cc4">
-          {tools.map(({ slug, name, input, output, theme, item }) => (
+          {tools.map(({ toolKey, name, input, output, theme, item }) => (
             <ToolCard
-              key={slug}
-              href={`/cho/${slug}`}
+              key={toolKey}
+              href={`/cho/${item.slug}`}
               title={name}
               input={input}
               output={output}

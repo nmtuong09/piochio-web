@@ -5,6 +5,7 @@ import { HIDDEN_SLUG_HEADER } from "@/lib/hidden-slug";
 import { aiToolCards } from "@/mock/ai-tools";
 import { server } from "@/server/context";
 import { actorFromHeaders } from "@/server/session";
+import { isOff, offTools } from "@/server/tool-switches";
 
 /**
  * Trả mã 404 cho mục không có, còn nháp hoặc đã ẩn, và cho trang Công cụ AI khi đã tắt hết
@@ -32,8 +33,11 @@ export async function proxy(request: NextRequest) {
   try {
     if (area === "cong-cu") {
       const { db } = server();
-      const [experiments, tools] = await Promise.all([listExperiments(db), listToolItems(db)]);
-      const any = tools.some((tool) => aiToolCards.some((card) => card.slug === tool.slug));
+      const [experiments, tools] = await Promise.all([
+        listExperiments(db),
+        listToolItems(db, offTools()),
+      ]);
+      const any = tools.some((tool) => aiToolCards.some((card) => card.toolKey === tool.toolKey));
       return any || experiments.length > 0 ? pass() : missing();
     }
     if (area === "blog") {
@@ -43,7 +47,7 @@ export async function proxy(request: NextRequest) {
     }
     const item = await findItemAccess(server().db, slug);
     const actor = await actorFromHeaders(request.headers);
-    if (!item) return missing();
+    if (!item || isOff(item)) return missing();
     if (open) return canOpenItem(item, actor) ? pass() : missing();
     if (item.status === "hidden") {
       headers.set(HIDDEN_SLUG_HEADER, slug);

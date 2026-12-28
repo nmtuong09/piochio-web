@@ -1,4 +1,5 @@
 export { MOCK_DELAY_MS, mockAiProvider } from "./ai/mock.ts";
+export { MOCK_VIDEO_FAIL, mockVideoMaker } from "./ai/mock-video.ts";
 export { accountUnitOfWork } from "./db/account.ts";
 export { aiUnitOfWork } from "./db/ai.ts";
 export {
@@ -26,11 +27,19 @@ export {
 } from "./db/publishing.ts";
 export { hitRateLimit } from "./db/rate-limit.ts";
 export { usageUnitOfWork } from "./db/usage.ts";
+export {
+  failStuckVideos,
+  findStoredFile,
+  findVideoFiles,
+  listVideoJobs,
+  videoUnitOfWork,
+} from "./db/video.ts";
 export { type Email, type EmailSender, outboxEmailSender } from "./email/outbox.ts";
 export { type FileStore, localFileStore } from "./files/local-store.ts";
 export { saveUpload, type UploadError } from "./files/upload.ts";
+export { examDocx, lessonDocx } from "./files/word.ts";
 export { deleteExpired, expireAiReservations } from "./jobs/cleanup.ts";
 export { CRONS, enqueue, type Jobs, type Queue, startQueue } from "./jobs/queue.ts";
 export { sendReviewNotice } from "./jobs/review-notice.ts";
-export { PREVIEW_TTL_SECONDS, signPreviewToken } from "./preview-token.ts";
+export { PREVIEW_TTL_SECONDS, readPreviewToken, signPreviewToken } from "./preview-token.ts";
 export { SAMPLE_MEMBERS, SAMPLE_TEACHERS } from "./seed/sample.ts";

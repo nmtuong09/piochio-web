@@ -7,7 +7,9 @@ import {
   listItemExperiments,
   listMarketFacets,
   listMarketItems,
+  listPublishedBySlugs,
   listRelatedItems,
+  listToolItems,
   type MarketFilter,
 } from "./catalog.ts";
 import { experiments } from "./schema/index.ts";
@@ -131,6 +133,25 @@ describe("chợ", () => {
       ["hai", "ly"],
     ]);
     expect((await listItemExperiments(env.db, draftId)).map((row) => row.slug)).toEqual(["nhap"]);
+  });
+
+  test("FR-CC-01, FR-CHO-05: công cụ tắt thì mục của nó ẩn khỏi mọi danh sách", async () => {
+    const tool = await addItem(env.db, "soan-bai", {
+      appGroup: "ai_tool",
+      aiToolKey: "lesson",
+      callsAi: true,
+      aiGatewayConfirmed: true,
+    });
+    const listed = async (off: string[]) => [
+      (await listMarketItems(env.db, {}, { current: 1, size: 20 }, off)).rows.map((r) => r.slug),
+      (await listToolItems(env.db, off)).map((r) => r.slug),
+      (await listPublishedBySlugs(env.db, ["soan-bai"], off)).map((r) => r.slug),
+    ];
+    expect(await listed([])).toEqual(Array(3).fill(expect.arrayContaining(["soan-bai"])));
+    for (const list of await listed(["lesson"])) expect(list).not.toContain("soan-bai");
+    // Mục không gọi AI không bị ảnh hưởng.
+    expect((await listed(["lesson"]))[0]).toContain("phan-tram");
+    await env.db.$client.query("delete from items where id = $1", [tool.id]);
   });
 
   test("phân trang: trang quá lớn thì về trang cuối", async () => {

@@ -17,6 +17,8 @@ export type ToolDef<V extends FieldValues, Out> = {
   wordNote: string;
   documentClass: string;
   guest: { title: string; text: string };
-  generate: (values: V) => Promise<Out>;
+  generate: (values: V, signal: AbortSignal) => Promise<Out>;
+  /** API xuất Word cho bản đã soạn. */
+  wordPath: string;
   sample: (values: V) => Out;
 };

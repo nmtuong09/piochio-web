@@ -3,6 +3,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { DAY_RESET_AT, WEEK_RESET_AT, WEEKLY_CREDITS } from "../../mock/ai-results";
 import type { Viewer } from "../../ui/viewer";
+import { ToolError } from "./ai-call";
 import { type ToolEvent, type ToolState, toolReducer } from "./tool-state";
 
 export const AI_TIMEOUT_MS = 60_000;
@@ -12,7 +13,7 @@ type Options<V, Out> = {
   viewer: Viewer;
   state: DemoState;
   defaults: V;
-  generate: (values: V) => Promise<Out>;
+  generate: (values: V, signal: AbortSignal) => Promise<Out>;
   sample: (values: V) => Out;
 };
 
@@ -32,8 +33,8 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
   const [credits, setCredits] = useState(() => {
     if (demo.tt === "het") return 0;
     if (viewer.kind === "teacher") return viewer.creditsLeft;
-    // Khách không bị chặn ở biểu mẫu; thành viên nhóm dùng số giả như bản mẫu.
-    return WEEKLY_CREDITS - 1;
+    // Khách không bị chặn ở biểu mẫu. Thành viên nhóm: hỏi máy chủ ngay dưới đây.
+    return WEEKLY_CREDITS;
   });
   const [state, dispatch] = useReducer(
     (s: ToolState<Out>, e: ToolEvent<Out>) => toolReducer(s, e),
@@ -44,13 +45,26 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastValues = useRef<V>(defaults);
   const count = useRef(0);
+  const controller = useRef<AbortController | null>(null);
+  const isMember = viewer.kind === "member";
+  useEffect(() => {
+    if (!isMember) return;
+    fetch("/api/ai/credits")
+      .then((response) => (response.ok ? response.json() : undefined))
+      .then((found) => found && setCredits(found.left))
+      .catch(() => {});
+  }, [isMember]);
 
   function request(requestId: string, values: V) {
     current.current = requestId;
     lastValues.current = values;
     clearTimeout(timer.current);
+    controller.current?.abort();
+    const abort = new AbortController();
+    controller.current = abort;
     timer.current = setTimeout(() => {
       current.current = null;
+      abort.abort();
       dispatch({ type: "failed", requestId, code: "AI_TIMEOUT" });
     }, AI_TIMEOUT_MS);
     const settle = (event: ToolEvent<Out>) => {
@@ -60,10 +74,21 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
       if (event.type === "succeeded") setCredits((left) => Math.max(0, left - 1));
       dispatch(event);
     };
-    generate(values).then(
+    generate(values, abort.signal).then(
       (output) => settle({ type: "succeeded", requestId, output }),
-      () => settle({ type: "failed", requestId, code: "AI_FAILED" }),
+      (error) => settle(failure(requestId, error)),
     );
+  }
+
+  function failure(requestId: string, error: unknown): ToolEvent<Out> {
+    if (!(error instanceof ToolError)) return { type: "failed", requestId, code: "AI_FAILED" };
+    const { code, message, resetAt } = error;
+    if (code === "NO_CREDIT" || code === "BUDGET_REACHED") {
+      if (code === "NO_CREDIT") setCredits(0);
+      return { type: "blocked", code, resetAt };
+    }
+    if (code === "AI_FAILED" || code === "AI_TIMEOUT") return { type: "failed", requestId, code };
+    return { type: "failed", requestId, code: "OTHER", message };
   }
 
   // Màn "đang soạn" mở bằng ?b=cho: chạy như vừa bấm, trừ khi giữ lại để xem (giu=1).
@@ -91,6 +116,7 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
       this.submit(lastValues.current);
     },
     back() {
+      controller.current?.abort();
       current.current = null;
       clearTimeout(timer.current);
       dispatch({ type: "back" });

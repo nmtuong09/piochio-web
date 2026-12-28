@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getActor, getSession, getViewer } from "@/app/viewer";
 import { fakeParam } from "@/dev/fake";
-import { isProduction, readPublicEnv } from "@/env";
+import { readPublicEnv } from "@/env";
 import { DeleteAccount, SignOut } from "@/features/account/account-actions";
 import { FilmList } from "@/features/account/film-list";
 import { CreditBox } from "@/features/ai-tools/credit-box";
-import { mockFilms } from "@/mock/account";
 import { ai } from "@/server/ai";
+import { server } from "@/server/context";
+import { video } from "@/server/video";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
 export const instant = false;
@@ -25,6 +26,8 @@ export default async function AccountPage({
   const found = await ai().credits(await getActor());
   const credits = found.ok ? found.value : undefined;
   const state = fakeParam((await searchParams).tt);
+  const films = video();
+  const mine = films.enabled && state !== "trong" ? await films.list(account.id) : [];
   return (
     <div className="w">
       <div className="hep">
@@ -41,8 +44,12 @@ export default async function AccountPage({
         <div style={{ marginTop: 32 }}>
           <SignOut />
         </div>
-        {/* Phim thật có từ G9; tới lúc đó bản chạy thật không hiện phim mẫu. */}
-        <FilmList films={isProduction || state === "trong" ? [] : mockFilms} />
+        {films.enabled && (
+          <FilmList
+            films={mine.filter((film) => !["failed", "cancelled"].includes(film.status))}
+            now={server().clock.now().getTime()}
+          />
+        )}
         {viewer.kind === "teacher" ? (
           <DeleteAccount contactEmail={readPublicEnv().CONTACT_EMAIL} />
         ) : (

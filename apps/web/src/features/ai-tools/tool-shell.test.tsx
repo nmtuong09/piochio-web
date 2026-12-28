@@ -24,10 +24,12 @@ const tool: ToolDef<Values, string> = {
   guest: { title: "Đăng nhập để soạn", text: "" },
   generate: (values) => generate(values),
   sample: () => "mẫu",
+  wordPath: "/api/thu",
 };
 
 const teacher = {
   kind: "teacher",
+  userId: "gv-1",
   name: "cô Hạnh",
   creditsLeft: 2,
   confirmed: true,
@@ -102,7 +104,7 @@ describe("ToolShell", () => {
     await wait(60_000);
     expect(screen.getByRole("alert").textContent).toContain("AI chưa soạn xong");
     expect((screen.getByLabelText("Tên") as HTMLInputElement).value).toBe("Bài 1");
-    expect(localStorage.getItem("piochio:draft:mau:thu")).toContain("Bài 1");
+    expect(localStorage.getItem("piochio:draft:gv-1:thu")).toContain("Bài 1");
   });
 
   it("hết lượt thì khóa nút soạn", () => {

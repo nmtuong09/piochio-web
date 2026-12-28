@@ -10,7 +10,8 @@ Bản hiện tại đủ để nhóm xem và thử trên máy chủ riêng. Trư
 | ----------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------- |
 | Gửi email thật (SMTP)               | Email "người xem lại" và "Báo cho nhóm" chỉ ghi ra file trong `DATA_DIR/outbox`, không ai nhận | Chưa xếp              |
 | Lưu file trên S3                    | `web`, `worker`, `app-host` phải ở cùng một máy, dùng chung một thư mục                        | Chưa xếp              |
-| Báo cáo, bình luận, AI              | Nút có trên trang nhưng là dữ liệu giả, không lưu                                              | G8 đến G10            |
+| Báo cáo, bình luận                  | Nút có trên trang nhưng là dữ liệu giả, không lưu                                              | G10                   |
+| Hãng AI và bộ máy làm phim thật     | Giáo án, đề, phim đều là nội dung mẫu. Để `LESSON_PLANNER`, `EXAM_BUILDER`, `VIDEO_MAKER` tắt  | Việc giao riêng       |
 | Trang điều khoản và dữ liệu cá nhân | Đang ghi "Bản nháp, chờ duyệt"                                                                 | Người giao việc duyệt |
 
 ## 2. Cần gì

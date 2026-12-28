@@ -1,30 +1,52 @@
 "use client";
 
-import { storyboard } from "@/mock/ai-results";
+import type { Scene } from "@piochio/contracts";
+import { useState } from "react";
 import { Button } from "@/ui/button";
 import { Editable } from "../editable";
 import { SceneArt } from "./video-art";
 
-export function Storyboard({ onAccept, onBack }: { onAccept: () => void; onBack: () => void }) {
+export function Storyboard({
+  scenes: written,
+  onAccept,
+  onBack,
+}: {
+  scenes: Scene[];
+  onAccept: (scenes: Scene[]) => void;
+  onBack: () => void;
+}) {
+  const [scenes, setScenes] = useState(written);
+  const change = (at: number, patch: Partial<Scene>) =>
+    setScenes((all) => all.map((scene, i) => (i === at ? { ...scene, ...patch } : scene)));
   return (
     <>
       <h1 tabIndex={-1}>Xem phân cảnh trước nhé</h1>
       <p className="phu" style={{ margin: "10px 0 24px" }}>
-        Phân cảnh mẫu, bản thật sẽ viết theo nội dung thầy cô gửi. Sửa chữ ngay trong ô. AI chỉ vẽ
-        hình sau khi thầy cô đồng ý.
+        Sửa chữ ngay trong ô. AI chỉ vẽ hình sau khi thầy cô đồng ý.
       </p>
       <ol className="canhp">
-        {storyboard.map(([name, text, time], i) => (
-          <li key={name}>
+        {scenes.map(({ name, text, time }, i) => (
+          // Số cảnh không đổi trong lúc sửa nên vị trí làm khóa được.
+          // biome-ignore lint/suspicious/noArrayIndexKey: tên cảnh sửa được
+          <li key={i}>
             <SceneArt index={i} />
-            <Editable as="b" label={`Tên cảnh ${i + 1}`} value={name} onChange={() => {}} />
-            <Editable label={`Nội dung cảnh ${i + 1}`} value={text} onChange={() => {}} />
+            <Editable
+              as="b"
+              label={`Tên cảnh ${i + 1}`}
+              value={name}
+              onChange={(value) => change(i, { name: value })}
+            />
+            <Editable
+              label={`Nội dung cảnh ${i + 1}`}
+              value={text}
+              onChange={(value) => change(i, { text: value })}
+            />
             <small>{time}</small>
           </li>
         ))}
       </ol>
       <div className="hang">
-        <Button size="large" onClick={onAccept}>
+        <Button size="large" onClick={() => onAccept(scenes)}>
           Đồng ý, làm tiếp
         </Button>
         <Button variant="text" onClick={onBack}>

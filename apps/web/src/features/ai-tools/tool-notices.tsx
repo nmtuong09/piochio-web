@@ -11,6 +11,15 @@ const format = (iso: string, options: Intl.DateTimeFormatOptions) =>
 
 /** Báo lỗi hoặc hết lượt, đặt ngay trên biểu mẫu. */
 export function ToolNotices({ state }: { state: ToolState<unknown> }) {
+  // Lỗi không phải do AI (hết phiên, điều khoản đổi, gửi quá nhiều): nói đúng câu của máy chủ.
+  if (state.step === "failed" && state.code === "OTHER") {
+    return (
+      <div className="bao d" role="alert">
+        <h3 aria-level={2}>Chưa soạn được</h3>
+        <p>{state.message} Nội dung thầy cô nhập vẫn còn.</p>
+      </div>
+    );
+  }
   if (state.step === "failed") {
     return (
       <div className="bao d" role="alert">

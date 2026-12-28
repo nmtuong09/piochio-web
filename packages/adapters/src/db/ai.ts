@@ -5,7 +5,7 @@ import type { Db, Tx } from "./client.ts";
 import { aiRequests, users } from "./schema/index.ts";
 import { unitOfWork } from "./unit-of-work.ts";
 
-const repos = (tx: Tx) => ({
+export const aiRepos = (tx: Tx) => ({
   ai: {
     async lock() {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext('ai-budget'))`);
@@ -90,4 +90,4 @@ type AiRepo = Parameters<Parameters<AiUnitOfWork["run"]>[0]>[0]["ai"];
 type ReserveFn = AiRepo["reserve"];
 type SettleFn = AiRepo["settle"];
 
-export const aiUnitOfWork = (db: Db): AiUnitOfWork => unitOfWork(db, repos);
+export const aiUnitOfWork = (db: Db): AiUnitOfWork => unitOfWork(db, aiRepos);

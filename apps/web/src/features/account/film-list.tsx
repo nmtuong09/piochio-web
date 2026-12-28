@@ -1,14 +1,29 @@
 "use client";
 
+import { isWorking, type VideoJobView } from "@piochio/contracts";
+import { downloadFilm, type FilmLinks } from "@/lib/film-links";
 import { formatDate } from "@/mock";
-import type { Film } from "@/mock/account";
 import { Button, LinkButton } from "@/ui/button";
 import { showToast } from "@/ui/toast";
 
-const download = () => showToast("Bản thật sẽ tải file về máy ở bước này");
+const download = async (id: string, kind: keyof FilmLinks) => {
+  if (!(await downloadFilm(id, kind)))
+    showToast("Chưa tải được. Thầy cô tải lại trang rồi thử lại.");
+};
+
+const STATE = (film: VideoJobView) =>
+  isWorking(film.status)
+    ? "Đang làm, xong sẽ có email báo."
+    : film.status === "waiting_review"
+      ? "Đang chờ thầy cô xem phân cảnh."
+      : "Đã xong.";
+
+/** Số ngày còn giữ, tính tới lúc dựng trang. */
+const daysLeft = (expiresAt: string, now: number) =>
+  Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / 86_400_000));
 
 /** Phim đã làm, trình bày như danh sách ở khu của nhóm. */
-export function FilmList({ films }: { films: Film[] }) {
+export function FilmList({ films, now }: { films: VideoJobView[]; now: number }) {
   return (
     <section style={{ marginTop: 44 }}>
       <h2>Phim của thầy cô</h2>
@@ -24,31 +39,36 @@ export function FilmList({ films }: { films: Film[] }) {
         </>
       ) : (
         <ul className="viec">
-          {films.map((film) => (
-            <li key={film.id}>
-              <div className="hang giua">
-                <b>{film.title}</b>
-                <span className="phu nho">{formatDate(film.requestedAt)}</span>
-              </div>
-              <p style={{ margin: "8px 0" }}>
-                {film.length}.{" "}
-                {film.status === "making" ? "Đang làm, xong sẽ có email báo." : "Đã xong."}
-              </p>
-              {film.daysLeft !== undefined && film.daysLeft <= 3 && (
-                <p className="bao v">
-                  Còn {film.daysLeft} ngày nữa phim bị xóa. Thầy cô tải về máy nhé.
-                </p>
-              )}
-              {film.status === "done" && (
-                <div className="hang">
-                  <Button onClick={download}>Tải phim</Button>
-                  <Button variant="outline" onClick={download}>
-                    Tải phụ đề
-                  </Button>
+          {films.map((film) => {
+            const left = film.expiresAt ? daysLeft(film.expiresAt, now) : undefined;
+            return (
+              <li key={film.id}>
+                <div className="hang giua">
+                  <b>{film.title}</b>
+                  <span className="phu nho">{formatDate(film.createdAt.slice(0, 10))}</span>
                 </div>
-              )}
-            </li>
-          ))}
+                <p style={{ margin: "8px 0" }}>
+                  {film.length}. {STATE(film)}
+                </p>
+                {left !== undefined && left <= 3 && (
+                  <p className="bao v">Còn {left} ngày nữa phim bị xóa. Thầy cô tải về máy nhé.</p>
+                )}
+                {film.status === "done" && (
+                  <div className="hang">
+                    <Button onClick={() => download(film.id, "video")}>Tải phim</Button>
+                    <Button variant="outline" onClick={() => download(film.id, "subtitle")}>
+                      Tải phụ đề
+                    </Button>
+                  </div>
+                )}
+                {film.status !== "done" && (
+                  <LinkButton href="/cho/lam-phim-ngan/mo" variant="outline">
+                    Xem tiến độ
+                  </LinkButton>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

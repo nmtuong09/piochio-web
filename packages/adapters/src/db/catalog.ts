@@ -1,4 +1,5 @@
 /** Truy vấn cho các màn hình của chợ. Chỉ trả trường màn hình cần. */
+import type { AiToolKey } from "@piochio/contracts";
 import { queryWords } from "@piochio/core";
 import {
   and,
@@ -8,8 +9,10 @@ import {
   desc,
   eq,
   inArray,
+  isNull,
   like,
   ne,
+  notInArray,
   or,
   type SQL,
   sql,
@@ -54,6 +57,11 @@ const cardColumns = {
 };
 
 const published = eq(items.status, "published");
+/** Bỏ mục của công cụ AI đang tắt (FR-CC-01, FR-CHO-05). `off` là mã các công cụ tắt. */
+export const switchedOn = (off: string[]) =>
+  off.length
+    ? or(isNull(items.aiToolKey), notInArray(items.aiToolKey, off as AiToolKey[]))
+    : undefined;
 /** Danh sách chợ, bộ lọc, trang chủ và gợi ý không bao giờ chứa livestream. */
 const inMarket = and(published, ne(items.type, "livestream"));
 
@@ -86,8 +94,9 @@ export async function listMarketItems(
   db: Db,
   filter: MarketFilter,
   page: { current: number; size: number },
+  off: string[] = [],
 ) {
-  const where = marketWhere(filter);
+  const where = and(marketWhere(filter), switchedOn(off));
   const [counted] = await db.select({ total: count() }).from(items).where(where);
   const total = counted?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / page.size));
@@ -103,7 +112,7 @@ export async function listMarketItems(
 }
 
 /** Để đếm số mục ở từng lựa chọn lọc và ở từng cấp học. */
-export const listMarketFacets = (db: Db) =>
+export const listMarketFacets = (db: Db, off: string[] = []) =>
   db
     .select({
       type: items.type,
@@ -114,12 +123,13 @@ export const listMarketFacets = (db: Db) =>
       purposes: items.purposes,
     })
     .from(items)
-    .where(inMarket);
+    .where(and(inMarket, switchedOn(off)));
 
 /** Ba mục cùng cấp và cùng môn hoặc lĩnh vực, dùng nhiều đứng trước. */
 export function listRelatedItems(
   db: Db,
   item: { id: string; grades: string[]; subjects: string[]; areas: string[] },
+  off: string[] = [],
 ) {
   const topics = [...item.subjects, ...item.areas];
   if (item.grades.length === 0 || topics.length === 0) return Promise.resolve([]);
@@ -129,6 +139,7 @@ export function listRelatedItems(
     .where(
       and(
         inMarket,
+        switchedOn(off),
         ne(items.id, item.id),
         arrayOverlaps(items.grades, item.grades),
         or(arrayOverlaps(items.subjects, topics), arrayOverlaps(items.areas, topics)),
@@ -145,18 +156,18 @@ export const listLivestreamItems = (db: Db) =>
     .where(and(published, eq(items.type, "livestream")))
     .orderBy(...popular);
 
-export const listPublishedBySlugs = (db: Db, slugs: string[]) =>
+export const listPublishedBySlugs = (db: Db, slugs: string[], off: string[] = []) =>
   db
     .select(cardColumns)
     .from(items)
-    .where(and(published, inArray(items.slug, slugs)));
+    .where(and(published, switchedOn(off), inArray(items.slug, slugs)));
 
 /** Mục thí nghiệm và công cụ AI đã đăng: để tô sáng mục menu và dựng dải trang chủ. */
-export const listToolItems = (db: Db) =>
+export const listToolItems = (db: Db, off: string[] = []) =>
   db
     .select(cardColumns)
     .from(items)
-    .where(and(published, inArray(items.appGroup, ["lab", "ai_tool"])))
+    .where(and(published, switchedOn(off), inArray(items.appGroup, ["lab", "ai_tool"])))
     .orderBy(...popular);
 
 /** Một mục theo đường dẫn, ở mọi trạng thái. Người gọi quyết định ai được xem. */
@@ -222,7 +233,7 @@ export const listItemExperiments = (db: Db, itemId: string) =>
 /** Loại và trạng thái, để quyết định mã trả về trước khi dựng trang. */
 export async function findItemAccess(db: Db, slug: string) {
   const [row] = await db
-    .select({ type: items.type, status: items.status })
+    .select({ type: items.type, status: items.status, toolKey: items.aiToolKey })
     .from(items)
     .where(eq(items.slug, slug));
   return row;

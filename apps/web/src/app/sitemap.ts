@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { hasAiTools } from "@/features/ai-tools/tool-hub";
 import { getExperiments, getToolItems } from "@/server/catalog";
 import { server } from "@/server/context";
+import { offTools } from "@/server/tool-switches";
 
 const PAGES = ["/", "/cho", "/game-livestream", "/blog", "/gui-nhu-cau", "/gioi-thieu"];
 
@@ -17,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = hasAiTools(tools) || experiments.length > 0 ? [...PAGES, "/cong-cu"] : PAGES;
   return [
     ...pages.map((path) => ({ url: url(path) })),
-    ...(await listPublicPaths(db)).map(({ path, updatedAt }) => ({
+    ...(await listPublicPaths(db, offTools())).map(({ path, updatedAt }) => ({
       url: url(path),
       lastModified: updatedAt,
     })),

@@ -8,3 +8,4 @@ export { type Clock, vnDay } from "./shared/clock.ts";
 export { err, ok, type Result } from "./shared/result.ts";
 export type { UnitOfWork } from "./shared/unit-of-work.ts";
 export * from "./usage/index.ts";
+export * from "./video/index.ts";

@@ -5,6 +5,7 @@ import { Icon } from "../../art/icon";
 import { Button } from "../../ui/button";
 import { Dialog } from "../../ui/dialog";
 import { showToast } from "../../ui/toast";
+import { downloadWord } from "./download-word";
 import { useShell } from "./shell-context";
 
 export function ToolResultView<Out>({
@@ -14,6 +15,7 @@ export function ToolResultView<Out>({
 }) {
   const { tool, run } = useShell();
   const [confirming, setConfirming] = useState(false);
+  const [saving, setSaving] = useState(false);
   const { state, credits } = run;
   if (state.step !== "result") return null;
   return (
@@ -32,7 +34,14 @@ export function ToolResultView<Out>({
           <Button
             size="large"
             wide
-            onClick={() => showToast("Bản thật sẽ tải file Word ở bước này")}
+            aria-busy={saving}
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true);
+              const saved = await downloadWord(tool.wordPath, state.output);
+              setSaving(false);
+              if (!saved) showToast("Chưa tải được file. Thầy cô thử lại, hoặc báo cho nhóm.");
+            }}
           >
             <Icon name="tai" />
             Tải file Word

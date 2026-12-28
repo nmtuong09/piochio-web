@@ -47,6 +47,7 @@ pnpm verify:g4  # của G4
 pnpm verify:g5  # của G5
 pnpm verify:g7  # của G7: tài khoản giáo viên
 pnpm verify:g6  # trường hợp đặc biệt còn lại; tạm ẩn dữ liệu mẫu, đừng chạy cùng script khác
+pnpm verify:g9  # của G9; cần `pnpm worker` đang chạy và ba công tắc công cụ đang bật
 ```
 
 Cổng 5434 đã có chương trình khác dùng thì đổi `DB_PORT` và cổng trong ba địa chỉ database ở `.env`, rồi chạy lại `pnpm db:up` và `pnpm db:setup`.

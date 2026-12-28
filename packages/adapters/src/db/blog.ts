@@ -1,6 +1,7 @@
 /** Truy vấn cho blog, khu của nhóm và sơ đồ trang. */
 import type { PostFormValues } from "@piochio/contracts";
 import { and, asc, count, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { switchedOn } from "./catalog.ts";
 import type { Db, Tx } from "./client.ts";
 import { items, needs, postItems, posts } from "./schema/index.ts";
 
@@ -154,12 +155,12 @@ export async function countUnseenNeeds(db: Db) {
 }
 
 /** Đường dẫn cho `sitemap.xml`: mục và bài đã đăng. */
-export async function listPublicPaths(db: Db) {
+export async function listPublicPaths(db: Db, off: string[] = []) {
   const [itemRows, postRows] = await Promise.all([
     db
       .select({ slug: items.slug, updatedAt: items.updatedAt })
       .from(items)
-      .where(eq(items.status, "published")),
+      .where(and(eq(items.status, "published"), switchedOn(off))),
     db
       .select({ slug: posts.slug, updatedAt: posts.updatedAt })
       .from(posts)

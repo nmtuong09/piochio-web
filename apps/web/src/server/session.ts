@@ -14,7 +14,13 @@ export function auth() {
   return holder.piochioAuth;
 }
 
-export type Account = { name: string; email: string; confirmed: boolean; needsTerms: boolean };
+export type Account = {
+  id: string;
+  name: string;
+  email: string;
+  confirmed: boolean;
+  needsTerms: boolean;
+};
 export type Session = { actor: Actor; account?: Account };
 
 export async function sessionFromHeaders(headers: Headers): Promise<Session> {
@@ -27,6 +33,7 @@ export async function sessionFromHeaders(headers: Headers): Promise<Session> {
   return {
     actor: member ? { kind: "member", ...member } : { kind: "teacher", userId: user.id },
     account: {
+      id: user.id,
       name: member?.name ?? user.name,
       email: user.email,
       confirmed: Boolean(user.teacherConfirmedAt),

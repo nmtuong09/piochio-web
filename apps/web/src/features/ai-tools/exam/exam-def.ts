@@ -1,12 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type ExamValues, examSchema, SUBJECTS, type Subject } from "@piochio/contracts";
 import {
-  type ExamChoice,
-  type ExamEssay,
-  examChoices,
-  examEssays,
-  fakeAi,
-} from "../../../mock/ai-results";
+  type ExamDoc,
+  type ExamOutput,
+  type ExamValues,
+  examSchema,
+  SUBJECTS,
+  type Subject,
+} from "@piochio/contracts";
+import { examChoices, examEssays } from "../../../mock/ai-results";
+import { callAi } from "../ai-call";
 import type { ToolDef } from "../tool-def";
 
 export const EXAM_TYPES = {
@@ -16,17 +18,9 @@ export const EXAM_TYPES = {
 };
 export const EXAM_LEVELS = { de: "Nhiều câu dễ", vua: "Cân bằng", kho: "Nhiều câu khó" };
 
-export type Exam = {
-  heading: string;
-  scope: string;
-  subject: string;
-  grade: string;
-  level: string;
-  choices: ExamChoice[];
-  essays: ExamEssay[];
-};
+export type Exam = ExamDoc;
 
-const sample = (values: ExamValues): Exam => ({
+const head = (values: ExamValues) => ({
   heading:
     values.loai === "Phiếu ôn tập"
       ? "PHIẾU ÔN TẬP"
@@ -35,8 +29,15 @@ const sample = (values: ExamValues): Exam => ({
   subject: SUBJECTS[values.mon as Subject] ?? "Toán",
   grade: values.lop || "8",
   level: EXAM_LEVELS[values.muc as keyof typeof EXAM_LEVELS] ?? EXAM_LEVELS.vua,
+});
+
+/** Bản mẫu cho các màn xem thử (`?b=xong`). */
+const sample = (values: ExamValues): Exam => ({
+  ...head(values),
   choices: examChoices.slice(0, Number(values.tn)),
-  essays: examEssays.slice(0, Number(values.tl)),
+  essays: examEssays
+    .slice(0, Number(values.tl))
+    .map((one) => ({ ...one, marking: "Đúng mỗi bước được một phần điểm." })),
 });
 
 const intro = "/cho/soan-de";
@@ -65,6 +66,10 @@ export const examTool: ToolDef<ExamValues, Exam> = {
     title: "Đăng nhập để soạn đề",
     text: "Mỗi thầy cô có 5 lượt miễn phí mỗi tuần, dùng chung cho soạn giáo án và soạn đề.",
   },
-  generate: (values) => fakeAi(sample(values)),
+  generate: async (values, signal) => ({
+    ...head(values),
+    ...((await callAi("exam", values, signal)) as ExamOutput),
+  }),
+  wordPath: "/api/exam/docx",
   sample,
 };
