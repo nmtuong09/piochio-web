@@ -98,7 +98,7 @@ Rà lại G3, G4 theo yêu cầu, đã sửa 14 điểm:
 - Ảnh tải lại mỗi lần xem; giới hạn nhu cầu bỏ sót thành viên và báo sai khi chạm trần chung; danh sách nhu cầu lệch số chưa xem; trang xem lại gọi bài là "mục"; người bị gỡ khỏi nhóm thấy tên mẫu; phiên không được gia hạn.
 - Thêm kiểm thử cho các lỗi chính (riêng `sitemap.xml` mới kiểm bằng tay); `pnpm verify:g4` có thêm 5 bước.
 
-## G5. Hoàn thiện phần không cần tài khoản (28/12/2026): xong, chờ duyệt
+## G5. Hoàn thiện phần không cần tài khoản (28/12/2026): xong, đã duyệt
 
 | Việc                                                       | Trạng thái               | Cách đã kiểm                                                                |
 | ---------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------- |
@@ -117,6 +117,52 @@ Chưa kiểm: trình đọc màn hình thật (mới kiểm bằng axe); công c
 
 Cần người giao việc: duyệt chữ ba trang; email liên hệ thật; xác nhận được lưu mã trình duyệt ngẫu nhiên.
 
+## G6. Nghiệm thu giữa chừng (28/12/2026): xong, chờ người giao việc xem chợ, phòng thí nghiệm, blog
+
+| Việc                                               | Trạng thái                                          |
+| -------------------------------------------------- | --------------------------------------------------- |
+| G6.1 Chạy kiểm thử mục 11, ghi kết quả từng FR     | Xong, bảng dưới                                     |
+| G6.2 Hướng dẫn đưa lên máy chủ, sao lưu, khôi phục | [TRIEN-KHAI.md](TRIEN-KHAI.md). Chưa đưa lên đâu    |
+| G6.3 Danh sách thử trên điện thoại thật            | [THU-DIEN-THOAI.md](THU-DIEN-THOAI.md). Chưa ai thử |
+
+### Kết quả từng FR đã làm tới G5
+
+"Đạt" là đạt trên máy, với dữ liệu mẫu. Kiểm thử mang mã FR nằm trong `packages/*`, `apps/web/src` và `scripts/thu-g*.ts`.
+
+| FR                                    | Kết quả                                       | Còn lại                                                             |
+| ------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------- |
+| FR-TC-01 Trang chủ                    | Đạt                                           |                                                                     |
+| FR-TC-02 Ba trang chữ                 | Đạt phần đã làm                               | Chữ chờ duyệt; hỏi đồng ý lại khi đổi điều khoản ở G7               |
+| FR-CC-01 Trang Công cụ AI             | Đạt, sau khi sửa mã 404                       | Công tắc từng công cụ AI ở G9                                       |
+| FR-CC-02 Phòng thí nghiệm             | Đạt                                           | Giáo viên bộ môn soát từng thí nghiệm là việc của nhóm              |
+| FR-CHO-01, 02, 03 Danh sách, lọc, tìm | Đạt                                           |                                                                     |
+| FR-CHO-04 Trang chi tiết              | Đạt                                           | Điểm đánh giá còn là giả (G10)                                      |
+| FR-CHO-05 Dùng thử                    | Đạt phần không dùng AI                        | Đăng nhập và tính lượt AI ở G7, G8; chưa thử máy thật               |
+| FR-CHO-06 Tải học liệu                | Đạt                                           | Chưa mở file tải về bằng Word, PowerPoint thật                      |
+| FR-CHO-07 Gợi ý                       | Đạt                                           | Hiện tối đa 3 mục theo bản mẫu (function list: tối đa 4)            |
+| FR-CHO-08 Sắp xếp                     | Đạt                                           |                                                                     |
+| FR-CHO-09 Game livestream             | Đạt, sau khi thêm link ở trang chủ            |                                                                     |
+| FR-TK-01 Đăng nhập                    | Một phần: thành viên nhóm, bằng đăng nhập thử | Google thật; giáo viên; hướng dẫn khi mở trong Facebook, Zalo (G7)  |
+| FR-DG-03 Gửi nhu cầu                  | Đạt                                           |                                                                     |
+| FR-ND-01, 02 Tạo, đăng, ẩn mục        | Đạt                                           | Game livestream mới nhận link, chưa nhận ZIP; email chỉ ghi ra file |
+| FR-BL-01, 04 Danh sách, soạn bài      | Đạt                                           | Chưa có người không biết code thử đăng bài                          |
+| FR-BL-02 Đọc bài                      | Đạt                                           | Đếm người đọc và lượt bấm cần bật công cụ đo                        |
+| FR-BL-03 Chia sẻ                      | Đạt trên máy                                  | Chưa dán link vào Facebook, Zalo thật                               |
+| FR-QT-01 Nhu cầu                      | Một phần                                      | Báo cáo vi phạm ở G10                                               |
+| FR-QT-03 Đo                           | Đạt 5 trên 7 sự kiện                          | Đăng ký (G7), bình luận (G10); chưa gửi tới công cụ đo thật         |
+
+NFR-02 (360px) và NFR-04, NFR-06 đạt trên máy. NFR-01 và NFR-03 chờ máy thật. NFR-05: có kiểm thử giữ danh sách cột chứa dữ liệu cá nhân, nhưng việc đối chiếu luật chưa làm.
+
+Bảy luồng đạt ở 360px và 1280px (14/14). Các phần thuộc G7 trở đi trong luồng (xóa tài khoản, quyết định báo cáo, soạn đề) vẫn chạy trên dữ liệu giả hoặc chưa đi tới.
+
+Sửa khi nghiệm thu:
+
+- Trang chủ thiếu link tới khu game livestream (FR-CHO-09).
+- Tắt hết công cụ thì `/cong-cu` trả mã 200 thay vì 404 (FR-CC-01).
+- Bảng dữ liệu cá nhân thiếu ngày và bản điều khoản đã đồng ý.
+- `pnpm db:seed` giờ từ chối chạy khi database có thành viên hoặc tài khoản không dùng `@example.com`.
+- Kịch bản luồng 1 viết riêng cho màn hẹp nên hỏng ở 1280px; đã sửa kịch bản.
+
 ## Kế tiếp
 
-G6: nghiệm thu giữa chừng. GA (game và asset 3D) làm song song được.
+G7: tài khoản giáo viên, sau khi người giao việc xem và đồng ý. GA (game và asset 3D) làm song song được.

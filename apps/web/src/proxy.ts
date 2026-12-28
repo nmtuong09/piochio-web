@@ -1,12 +1,14 @@
-import { findItemAccess, findPostStatus } from "@piochio/adapters";
+import { findItemAccess, findPostStatus, listExperiments, listToolItems } from "@piochio/adapters";
 import { canOpenItem, canSeeItem, canSeePost } from "@piochio/core";
 import { type NextRequest, NextResponse } from "next/server";
 import { HIDDEN_SLUG_HEADER } from "@/lib/hidden-slug";
+import { aiToolCards } from "@/mock/ai-tools";
 import { server } from "@/server/context";
 import { actorFromHeaders } from "@/server/session";
 
 /**
- * Trả mã 404 cho mục không có, còn nháp hoặc đã ẩn. Next gửi mã 200 trước khi trang kịp đọc
+ * Trả mã 404 cho mục không có, còn nháp hoặc đã ẩn, và cho trang Công cụ AI khi đã tắt hết
+ * (FR-CC-01). Next gửi mã 200 trước khi trang kịp đọc
  * database, nên phải xét ở đây rồi chuyển sang một địa chỉ không có trang (app/not-found.tsx).
  * Đây chỉ là mã trả về; quyền xem vẫn do từng trang tự kiểm.
  */
@@ -28,6 +30,12 @@ export async function proxy(request: NextRequest) {
     return missing();
   }
   try {
+    if (area === "cong-cu") {
+      const { db } = server();
+      const [experiments, tools] = await Promise.all([listExperiments(db), listToolItems(db)]);
+      const any = tools.some((tool) => aiToolCards.some((card) => card.slug === tool.slug));
+      return any || experiments.length > 0 ? pass() : missing();
+    }
     if (area === "blog") {
       const status = await findPostStatus(server().db, slug);
       const actor = await actorFromHeaders(request.headers);
@@ -48,4 +56,4 @@ export async function proxy(request: NextRequest) {
   }
 }
 
-export const config = { matcher: ["/cho/:slug", "/cho/:slug/mo", "/blog/:slug"] };
+export const config = { matcher: ["/cong-cu", "/cho/:slug", "/cho/:slug/mo", "/blog/:slug"] };

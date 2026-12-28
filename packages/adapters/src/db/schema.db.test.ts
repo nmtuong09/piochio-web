@@ -55,3 +55,57 @@ test("NFR-06: tài khoản app-host chỉ đọc được view của nó", async
     await expect(run(url, `select * from ${table}`)).rejects.toThrow(/permission denied/);
   }
 });
+
+// Thêm cột chứa dữ liệu về người thì phải thêm vào đây, và vào trang Dữ liệu cá nhân.
+test("FR-TC-02 NFR-05: cột chứa dữ liệu về người khớp danh sách đã công bố", () => {
+  const rows = execFileSync(
+    "docker",
+    [
+      "exec",
+      migrated.containerId,
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      migrated.name,
+      "-Atc",
+      `select table_name || '.' || column_name from information_schema.columns
+       where table_schema = 'public'
+         and column_name ~ '(email|user_id|browser_id|^ip_|user_agent|_by_name|reviewer|author|teacher|terms|phone|image$)'
+       order by 1`,
+    ],
+    { encoding: "utf8" },
+  );
+  expect(rows.trim().split("\n")).toMatchInlineSnapshot(`
+    [
+      "accounts.user_id",
+      "ai_requests.user_id",
+      "comments.user_id",
+      "duty_weeks.member_email",
+      "item_users.user_id",
+      "items.author_name",
+      "members.email",
+      "needs.browser_id",
+      "needs.email",
+      "needs.seen_by_name",
+      "posts.author_name",
+      "publications.published_by_name",
+      "publications.reviewer_name",
+      "publications.rights_confirmed_by_name",
+      "ratings.user_id",
+      "reports.decided_by_name",
+      "reports.user_id",
+      "sessions.ip_address",
+      "sessions.user_agent",
+      "sessions.user_id",
+      "usage_events.browser_id",
+      "users.email",
+      "users.email_verified",
+      "users.image",
+      "users.teacher_confirmed_at",
+      "users.terms_accepted_at",
+      "users.terms_version",
+      "video_jobs.user_id",
+    ]
+  `);
+});

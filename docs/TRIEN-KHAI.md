@@ -1,0 +1,181 @@
+# Đưa trang lên máy chủ, sao lưu, khôi phục
+
+Viết ở G6, ngày 28/12/2026. **Chưa đưa lên đâu và chưa chạy thử trên máy chủ thật.** Riêng lệnh sao lưu và khôi phục database đã chạy thử trên máy, khôi phục ra một database trống cho cùng số dòng và cùng quyền.
+
+## 1. Chưa mở cho giáo viên được
+
+Bản hiện tại đủ để nhóm xem và thử trên máy chủ riêng. Trước khi mở rộng còn thiếu:
+
+| Thiếu                               | Hệ quả nếu cứ đưa lên                                                                          | Ở giai đoạn           |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------- |
+| Gửi email thật (SMTP)               | Email "người xem lại" và "Báo cho nhóm" chỉ ghi ra file trong `DATA_DIR/outbox`, không ai nhận | Chưa xếp              |
+| Lưu file trên S3                    | `web`, `worker`, `app-host` phải ở cùng một máy, dùng chung một thư mục                        | Chưa xếp              |
+| Tài khoản giáo viên                 | Chỉ email trong danh sách thành viên đăng nhập được                                            | G7                    |
+| Báo cáo, bình luận, AI              | Nút có trên trang nhưng là dữ liệu giả, không lưu                                              | G8 đến G10            |
+| Trang điều khoản và dữ liệu cá nhân | Đang ghi "Bản nháp, chờ duyệt"                                                                 | Người giao việc duyệt |
+
+## 2. Cần gì
+
+- Một máy chủ Linux chạy liên tục (VPS), khoảng 2 CPU, 4 GB RAM, 40 GB đĩa. Đây là ước tính, chưa đo tải.
+- Docker, Node 24, pnpm 12.
+- Hai tên máy có HTTPS, ví dụ `piochio.example` cho trang và `apps.piochio-files.example` cho ứng dụng của tác giả. Hai tên **phải khác nhau**, nên dùng hẳn hai tên miền khác nhau cho chắc.
+- Một ứng dụng OAuth của Google, địa chỉ trả về là `https://<tên trang>/api/auth/callback/google`.
+
+Dịch vụ chỉ chạy trang tĩnh (Cloudflare Pages, Firebase Hosting và tương tự) không đủ: cần PostgreSQL, hai chương trình chạy liên tục và ổ đĩa giữ file.
+
+```text
+Người xem ── HTTPS ── reverse proxy ──┬── web      :3000  (Next.js)
+                                      └── app-host :4000  (Rust, chỉ đọc file)
+                       worker (không mở cổng)   PostgreSQL 18 (không mở ra ngoài)
+                       thư mục DATA_DIR dùng chung
+```
+
+## 3. Lần đầu
+
+### 3.1. Mã nguồn và biến môi trường
+
+```sh
+git clone <repo> piochio-web && cd piochio-web
+pnpm install --frozen-lockfile
+pnpm env:setup        # tạo .env, sinh mật khẩu và khóa mới cho máy này
+```
+
+Không chép `.env` của máy lập trình lên máy chủ. Sửa `.env`:
+
+```sh
+APP_ORIGIN=https://<tên trang>
+APPS_ORIGIN=https://<tên chạy ứng dụng>
+DEV_LOGIN=false                 # bật thì bản production không khởi động
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+CONTACT_EMAIL=<email thật>      # ghi vào trang lúc build
+TEAM_EMAIL=<email thật>
+DATA_DIR=.data
+EMAIL_DRIVER=outbox
+STORAGE_DRIVER=local
+ANALYTICS_ID=                   # để trống tới khi kết luận chuyện xin đồng ý
+```
+
+Bốn công tắc công cụ AI để `false`.
+
+### 3.2. Database
+
+Cách dùng PostgreSQL trong `compose.yaml` (cổng chỉ mở cho chính máy đó):
+
+```sh
+pnpm db:up
+pnpm db:setup      # tạo ba tài khoản database
+pnpm db:migrate    # tạo bảng
+```
+
+**Không bao giờ chạy `pnpm db:seed` trên máy chủ.** Lệnh này xóa mục, bài, nhu cầu, thành viên, tài khoản rồi nạp dữ liệu mẫu.
+
+Thêm thành viên nhóm, mỗi người một lần:
+
+```sh
+pnpm member:add email@cua.ho "Tên hiển thị"
+```
+
+### 3.3. app-host
+
+`compose.yaml` hiện viết cho máy lập trình: đọc file từ `./.data/files`, mở cổng 4000 cho riêng máy đó. Trên máy chủ dùng được như vậy, với reverse proxy đứng trước.
+
+```sh
+mkdir -p .data/files   # tạo trước, để Docker không tạo thư mục này dưới quyền root
+pnpm apps:up
+```
+
+Container chạy bằng người dùng số 10001 và chỉ cần **đọc** `.data/files`.
+
+### 3.4. web và worker
+
+```sh
+pnpm build
+pnpm start      # web, cổng 3000
+pnpm worker     # chạy ở tiến trình riêng
+```
+
+Để hai chương trình này tự chạy lại sau khi máy khởi động, tạo hai dịch vụ systemd. Mẫu cho `web` (đổi đường dẫn và người dùng), `worker` tương tự với `ExecStart=/usr/bin/pnpm worker`:
+
+```ini
+[Unit]
+Description=Piochio web
+After=network.target docker.service
+
+[Service]
+User=piochio
+WorkingDirectory=/opt/piochio-web
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/pnpm start
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+### 3.5. Reverse proxy
+
+Ví dụ với Caddy, tự xin chứng chỉ HTTPS. `web` nghe mọi địa chỉ ở cổng 3000, nên tường lửa chỉ mở 22, 80, 443.
+
+```text
+<tên trang> {
+    reverse_proxy 127.0.0.1:3000
+}
+<tên chạy ứng dụng> {
+    reverse_proxy 127.0.0.1:4000
+}
+```
+
+Giữ nguyên header `Origin` (Caddy và nginx mặc định giữ). Không cho proxy lưu đệm trang HTML: ẩn một mục phải có tác dụng ngay.
+
+### 3.6. Kiểm sau khi lên
+
+1. Trang chủ, `/cho`, `/blog` mở được.
+2. Một game mở và chơi được trong trang chi tiết (chứng tỏ `app-host` và hai tên máy đúng).
+3. `/cho/khong-co-muc-nay` trả mã 404.
+4. Đăng nhập Google bằng một email thành viên, vào `/nhom`.
+5. Đăng thử một mục rồi ẩn đi. Trong `.data/outbox` có email cho người xem lại (chứng tỏ worker chạy).
+
+## 4. Cập nhật bản mới
+
+```sh
+# sao lưu trước (mục 5)
+git pull
+pnpm install --frozen-lockfile
+pnpm db:migrate
+pnpm build
+pnpm apps:up
+sudo systemctl restart piochio-web piochio-worker
+```
+
+## 5. Sao lưu
+
+Cần giữ ba thứ: database, thư mục `.data/files`, file `.env`. Sao lưu database **trước**, file **sau**, để mọi file database nhắc tới đều có trong bản sao.
+
+```sh
+cd /opt/piochio-web
+d=/var/backups/piochio/$(date +%F)
+mkdir -p "$d"
+docker compose exec -T db pg_dump -U postgres -Fc piochio > "$d/db.dump"
+tar -czf "$d/files.tar.gz" -C .data files
+```
+
+Chạy mỗi ngày bằng cron, chép bản sao sang một nơi khác máy chủ. Bản sao chứa email thành viên và email người gửi nhu cầu: giữ ở nơi chỉ người có trách nhiệm đọc được, và xóa bản cũ hơn 12 tháng. `.env` cất riêng, không để chung với bản sao dữ liệu, không đưa vào git.
+
+## 6. Khôi phục
+
+Trên máy mới, làm mục 3.1 (dùng lại `.env` đã cất), rồi:
+
+```sh
+pnpm db:up
+pnpm db:setup                     # tạo ba tài khoản database trước
+docker compose exec -T db dropdb -U postgres piochio
+docker compose exec -T db createdb -U postgres -T template0 piochio
+docker compose exec -T db pg_restore -U postgres -d piochio --exit-on-error < db.dump
+mkdir -p .data
+tar -xzf files.tar.gz -C .data
+```
+
+`dropdb` xóa database đang có. Chỉ chạy trên máy mới, hoặc khi đã chắc bản đang chạy bỏ đi được.
+
+Sau đó làm tiếp từ mục 3.3 và kiểm theo mục 3.6. Nên diễn tập khôi phục một lần trước khi mở trang.

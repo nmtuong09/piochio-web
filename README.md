@@ -2,6 +2,8 @@
 
 Chợ ứng dụng, công cụ AI và blog cho giáo viên Việt Nam. Tiến độ ở [docs/TIEN-DO.md](docs/TIEN-DO.md), các điểm tự quyết ở [docs/QUYET-DINH.md](docs/QUYET-DINH.md). Tài liệu nghiệp vụ và thiết kế nằm ở repo tài liệu `piochio` (chỉ đọc).
 
+Đưa lên máy chủ, sao lưu: [docs/TRIEN-KHAI.md](docs/TRIEN-KHAI.md). Thử trên điện thoại: [docs/THU-DIEN-THOAI.md](docs/THU-DIEN-THOAI.md).
+
 ## Cần có sẵn
 
 - Node 24 và pnpm 12 (`corepack enable` nếu chưa có pnpm)
@@ -38,10 +40,12 @@ So với bản mẫu (cần repo tài liệu ở `../piochio`, và một lần `
 
 ```sh
 pnpm shots   # ảnh ghép trong docs/man-hinh/, không đưa vào git
-pnpm flows   # đi bảy luồng ở 360px bằng bàn phím
+pnpm flows   # đi bảy luồng ở 360px và 1280px bằng bàn phím
 pnpm verify:g2  # đi các điều kiện nghiệm thu của G2
 pnpm verify:g3  # của G3; tắt worker đang chạy trước, script tự bật
 pnpm verify:g4  # của G4
+pnpm verify:g5  # của G5
+pnpm verify:g6  # trường hợp đặc biệt còn lại; tạm ẩn dữ liệu mẫu, đừng chạy cùng script khác
 ```
 
 Cổng 5434 đã có chương trình khác dùng thì đổi `DB_PORT` và cổng trong ba địa chỉ database ở `.env`, rồi chạy lại `pnpm db:up` và `pnpm db:setup`.

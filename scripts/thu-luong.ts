@@ -1,5 +1,5 @@
 /**
- * Đi bảy luồng của Phụ lục mục 2 trên trang đang chạy, ở 360px, chỉ bằng bàn phím
+ * Đi bảy luồng của Phụ lục mục 2 trên trang đang chạy, ở 360px và 1280px, chỉ bằng bàn phím
  * (tiêu điểm + Enter/Space). Cần `pnpm db:seed`, `pnpm apps:up` và `pnpm dev`. Chạy: `pnpm flows`.
  */
 import process from "node:process";
@@ -30,7 +30,9 @@ const flows: [string, (page: Page) => Promise<void>][] = [
     "1. Giáo viên tìm và dùng thử",
     async (page) => {
       await open(page, "/");
-      await press(page.getByRole("button", { name: "Mở menu" }));
+      // Màn rộng hiện sẵn menu, không có nút mở.
+      const menu = page.getByRole("button", { name: "Mở menu" });
+      if ((page.viewportSize()?.width ?? 0) < 700) await press(menu);
       await press(
         page.getByRole("navigation", { name: "Menu chính" }).getByRole("link", { name: "Chợ" }),
       );
@@ -153,20 +155,22 @@ const flows: [string, (page: Page) => Promise<void>][] = [
 
 const browser = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
 let failed = 0;
-for (const [name, run] of flows) {
-  const context = await browser.newContext({
-    viewport: { width: 360, height: 740 },
-    reducedMotion: "reduce",
-  });
-  context.setDefaultTimeout(45_000);
-  try {
-    await run(await context.newPage());
-    console.info(`đạt   ${name}`);
-  } catch (error) {
-    failed += 1;
-    console.info(`HỎNG  ${name}\n${String(error).split("\n").slice(0, 8).join("\n")}`);
+for (const width of [360, 1280]) {
+  for (const [name, run] of flows) {
+    const context = await browser.newContext({
+      viewport: { width, height: width === 360 ? 740 : 800 },
+      reducedMotion: "reduce",
+    });
+    context.setDefaultTimeout(45_000);
+    try {
+      await run(await context.newPage());
+      console.info(`đạt   ${width}px ${name}`);
+    } catch (error) {
+      failed += 1;
+      console.info(`HỎNG  ${width}px ${name}\n${String(error).split("\n").slice(0, 8).join("\n")}`);
+    }
+    await context.close();
   }
-  await context.close();
 }
 await browser.close();
 await db.$client.end();

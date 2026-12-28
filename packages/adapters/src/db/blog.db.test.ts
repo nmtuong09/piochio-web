@@ -315,7 +315,7 @@ describe("nhu cầu", () => {
     expect(await listNeeds(env.db, { grade: "thcs", topic: "hoa" })).toEqual([]);
   });
 
-  test("BR-11: nhu cầu quá 12 tháng bị xóa", async () => {
+  test("FR-DG-03 BR-11: nhu cầu quá 12 tháng bị xóa", async () => {
     await env.db.insert(needs).values({
       grade: "thcs",
       subject: "toan",

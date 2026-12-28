@@ -139,7 +139,7 @@ describe("chợ", () => {
     expect(page.rows.map((row) => row.slug)).toEqual(["luc"]);
   });
 
-  test("gợi ý cùng cấp và cùng môn, không gợi ý chính nó", async () => {
+  test("FR-CHO-07: gợi ý cùng cấp và cùng môn, không gợi ý chính nó", async () => {
     const luc = (await listMarketItems(env.db, { loai: "cong-cu" }, { current: 1, size: 1 }))
       .rows[0];
     if (!luc) throw new Error("thiếu mục");

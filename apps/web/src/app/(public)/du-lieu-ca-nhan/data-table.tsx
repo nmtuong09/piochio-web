@@ -12,8 +12,8 @@ const ROWS: [string, string, string][] = [
   ],
   ["Tên, email từ Google", "Nhận ra tài khoản, tính lượt AI", "Tới khi xóa tài khoản"],
   [
-    "Lời xác nhận từ 18 tuổi, là giáo viên",
-    "Chỉ giáo viên mới gọi được AI",
+    "Lời xác nhận từ 18 tuổi, là giáo viên; ngày và bản điều khoản đã đồng ý",
+    "Chỉ giáo viên mới gọi được AI; biết thầy cô đã đồng ý bản nào",
     "Tới khi xóa tài khoản",
   ],
   [

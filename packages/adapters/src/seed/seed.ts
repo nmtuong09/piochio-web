@@ -109,9 +109,13 @@ export async function seedSample(
     const real = await tx.execute(sql`
       select 1 from items where title <> '' and title not like ${`${SAMPLE_PREFIX}%`}
       union all select 1 from posts where title <> '' and title not like ${`${SAMPLE_PREFIX}%`}
+      union all select 1 from members where email not like '%@example.com'
+      union all select 1 from users where email not like '%@example.com'
       limit 1`);
     if (real.rows.length > 0) {
-      throw new Error("Database đã có mục hoặc bài không phải mẫu. Không nạp đè.");
+      throw new Error(
+        "Database đã có mục, bài, thành viên hoặc tài khoản không phải mẫu. Không nạp đè.",
+      );
     }
     for (const table of [t.items, t.posts, t.needs, t.files, t.members, t.users]) {
       await tx.delete(table);

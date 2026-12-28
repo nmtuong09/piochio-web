@@ -37,7 +37,15 @@ export function Hero() {
   );
 }
 
-export function GradesAndTop({ facets, top }: { facets: { grades: string[] }[]; top: Item[] }) {
+export function GradesAndTop({
+  facets,
+  top,
+  hasLivestream,
+}: {
+  facets: { grades: string[] }[];
+  top: Item[];
+  hasLivestream: boolean;
+}) {
   const grades = (Object.keys(GRADES) as Grade[])
     .map((code) => ({ code, total: facets.filter((item) => item.grades.includes(code)).length }))
     .filter((grade) => grade.total > 0);
@@ -67,6 +75,12 @@ export function GradesAndTop({ facets, top }: { facets: { grades: string[] }[]; 
           </LinkButton>
         </div>
         <ItemGrid items={top} />
+        {hasLivestream && (
+          <p className="phu">
+            Khu riêng cho người livestream:{" "}
+            <Link href="/game-livestream">Xem game cho livestream</Link>
+          </p>
+        )}
       </section>
     </Wrap>
   );

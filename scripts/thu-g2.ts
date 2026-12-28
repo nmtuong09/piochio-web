@@ -242,7 +242,7 @@ try {
     expect((await download).suggestedFilename()).toMatch(/^\[Mẫu\] .+\.docx$/);
   });
 
-  await check("báo cho nhóm khi chưa đăng nhập: có email trong outbox", async (page) => {
+  await check("FR-CHO-05: báo cho nhóm khi chưa đăng nhập, có email trong outbox", async (page) => {
     // Email đi qua hàng đợi: cần worker.
     const worker = await startWorker();
     try {

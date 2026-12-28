@@ -83,6 +83,8 @@
 - 28/12 G5: Bảng dữ liệu cá nhân thêm ba dòng theo sheet "Dữ liệu người dùng" mà bản mẫu chưa có; cột "Gửi ra ngoài nhóm" viết thành đoạn dưới bảng để giữ ba cột đã duyệt.
 - 28/12 G5: Gợi ý mục liên quan giữ 3 mục như bản mẫu (function list ghi tối đa 4).
 - 28/12 G5: Đo tốc độ bằng Lighthouse 13 (`pnpm dlx`, không thêm vào dự án), giả lập điện thoại, trên bản build chạy ở máy.
+- 28/12 G6: Trang chủ thêm một dòng chữ dẫn tới khu game livestream, chỉ hiện khi có game đã đăng. Function list (FR-CHO-09) yêu cầu link này, bản mẫu không vẽ.
+- 28/12 G6: Mã 404 của `/cong-cu` khi tắt hết công cụ xét trong `proxy.ts`, như trang chi tiết.
 
 ## Để ý ở giai đoạn sau
 
