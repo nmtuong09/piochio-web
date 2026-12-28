@@ -300,6 +300,17 @@ def face(mats, size, at):
     ]
 
 
+def loft(rows, mat, flip=False):
+    """Mặt nối qua các hàng điểm (mỗi hàng cùng số điểm), dùng cho thân cong như vỏ thuyền."""
+    bm = bmesh.new()
+    verts = [[bm.verts.new(point) for point in row] for row in rows]
+    for a, b in zip(verts, verts[1:]):
+        for i in range(len(a) - 1):
+            quad = (a[i], b[i], b[i + 1], a[i + 1])
+            bm.faces.new(tuple(reversed(quad)) if flip else quad)
+    return Part(bm, mat)
+
+
 def mesh(name, parts, pivot=(0, 0, 0), parent=None):
     """Gộp các mảnh thành một vật; `pivot` là gốc tọa độ (trục quay) của vật."""
     data = bpy.data.meshes.new(name)

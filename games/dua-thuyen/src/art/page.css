@@ -1,0 +1,4 @@
+/* Nền khung cảnh, để ảnh thay thế không lộ viền trắng. */
+.ba {
+  background: linear-gradient(#a9e2ff 50%, #2f9be8 50%);
+}

@@ -55,6 +55,7 @@ export async function buildGame(name) {
     root,
     configFile: false,
     logLevel: "warn",
+    assetsInclude: ["**/*.glb"],
     plugins: [
       {
         name: "data",
@@ -71,7 +72,8 @@ export async function buildGame(name) {
   const { output } = Array.isArray(result) ? result[0] : result;
   if (output.length !== 1) throw new Error(`Cần đúng 1 tệp JS, được ${output.length}`);
   const js = output[0].code.replaceAll(/<\/script/gi, "<\\/script");
-  const css = styles();
+  const page = join(root, "src/art/page.css");
+  const css = `${styles()}\n${existsSync(page) ? read(page) : ""}`;
   // Thay bằng hàm để ký tự `$` trong mã không bị hiểu là mẫu thay thế.
   const html = read(join(root, "index.html"))
     .replace("/*CSS*/", () => css)

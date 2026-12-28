@@ -233,7 +233,7 @@ Muốn xem: đặt `LESSON_PLANNER`, `EXAM_BUILDER`, `VIDEO_MAKER` thành `true`
 
 Chưa kiểm: việc nhắc quá 48 giờ mới kiểm bằng đồng hồ giả, chưa chờ worker chạy theo giờ; email chỉ ghi ra file, chưa gửi thật.
 
-## Rà lại G8, G9, G10 (28/12/2026): đã sửa 16 lỗi, chờ duyệt
+## Rà lại G8, G9, G10 (28/12/2026): đã sửa 16 lỗi
 
 Máy đang có database cũ thì chạy `pnpm db:migrate` (thêm một cột ở `reports`).
 
@@ -246,6 +246,21 @@ Máy đang có database cũ thì chạy `pnpm db:migrate` (thêm một cột ở
 
 Chưa kiểm: nút Lùi của trình duyệt khi đang có bản chưa tải (chỉ nhắc khi bấm link, đóng hoặc tải lại trang); link phim hết hạn sau đúng 10 phút (mới thử bằng cách cho link trả lỗi).
 
+## GA.1 đến GA.4. Game và asset 3D (28/12/2026): chờ xem hai game
+
+| Việc                                                        | Trạng thái | Cách đã kiểm                                              |
+| ----------------------------------------------------------- | ---------- | --------------------------------------------------------- |
+| GA.1 Khung game chung, `pnpm game:build <tên>`              | Xong       | `quiz.test.ts`, `verify.mjs` của hai game                 |
+| GA.2 Dây chuyền Blender, `assets:build`, `assets:check`, sổ | Xong       | `scripts/assets/rules.test.ts`, chụp ba góc quả táo       |
+| GA.3 AS-01 đến AS-04: nhân vật, Bạn Vở, cảnh vật, âm thanh  | Xong       | `pnpm assets:check`, ảnh trong `docs/asset/`              |
+| GA.4 GM-01 Đua thuyền, GM-02 Bạn bè hình khối               | Chờ xem    | `rules.test.ts`, `verify.mjs`, ảnh chụp 1280×720, 360×640 |
+
+Hai game đã chạy trong khung khóa đúng CSP, chơi hết bằng bàn phím, chơi được khi tắt WebGL, không gọi mạng; cảnh dưới 100 lượt vẽ và 100.000 tam giác; mở đóng 10 lần bộ nhớ không tăng (đo bằng Chromium trên máy lập trình).
+
+Chưa kiểm: tốc độ trên điện thoại thật; tiếng phát ra loa (mới kiểm không lỗi); giọng đọc tiếng Việt của Bạn bè hình khối (máy này không có giọng Việt, chưa có file thu âm); giáo viên bộ môn chưa soát nội dung.
+
+Muốn xem: `pnpm db:seed`, `pnpm dev`, mở `/cho/dua-thuyen-hang-dang-thuc` và `/cho/ban-be-hinh-khoi`.
+
 ## Kế tiếp
 
-GA (game và asset 3D), rồi G11 nghiệm thu toàn trang (G11 cần GA xong).
+Sau khi hai game được duyệt: GA.5 trở đi, rồi G11 nghiệm thu toàn trang (G11 cần GA xong).

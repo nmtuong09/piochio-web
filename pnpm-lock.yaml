@@ -301,6 +301,19 @@ importers:
         specifier: ^24.19.5
         version: 24.19.5
 
+  games/ban-be-hinh-khoi:
+    dependencies:
+      '@piochio/game-kit':
+        specifier: workspace:*
+        version: link:../../packages/game-kit
+      three:
+        specifier: ~0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ~0.188.0
+        version: 0.188.0
+
   games/dua-thuyen:
     dependencies:
       '@piochio/game-kit':

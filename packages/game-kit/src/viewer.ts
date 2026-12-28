@@ -9,6 +9,7 @@ import {
   Scene,
   Vector3,
 } from "three";
+import { VIEWER } from "./art/light.ts";
 import { loadModel } from "./models.ts";
 import { createStage } from "./stage.ts";
 
@@ -24,7 +25,7 @@ interface Viewer {
 async function start() {
   const host = document.body;
   const scene = new Scene();
-  scene.background = new Color("#A9E2FF");
+  scene.background = new Color(VIEWER.background);
   const model = await loadModel(__MODEL__);
   scene.add(model.scene);
   const box = new Box3().setFromObject(model.scene);
@@ -33,7 +34,7 @@ async function start() {
   const span = Math.max(size.x, size.y, size.z);
   const floor = new Mesh(
     new CircleGeometry(span * 0.9, 48),
-    new MeshStandardMaterial({ color: "#8FE0BE" }),
+    new MeshStandardMaterial({ color: VIEWER.floor }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = box.min.y - 0.001;

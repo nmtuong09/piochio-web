@@ -18,6 +18,7 @@ import {
   Shape,
   SphereGeometry,
   SRGBColorSpace,
+  TorusGeometry,
   Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -38,7 +39,13 @@ export const COLORS = {
 export const material = (color: string, roughness = 0.55) =>
   new MeshStandardMaterial({ color, roughness });
 
-export function mesh(geometry: BufferGeometry, color: string, x = 0, y = 0, z = 0): Mesh {
+export function mesh(
+  geometry: BufferGeometry,
+  color: string,
+  x = 0,
+  y = 0,
+  z = 0,
+): Mesh<BufferGeometry, MeshStandardMaterial> {
   const result = new Mesh(geometry, material(color));
   result.position.set(x, y, z);
   result.castShadow = result.receiveShadow = true;
@@ -195,4 +202,27 @@ export function label(
     new PlaneGeometry((canvas.width / canvas.height) * height, height),
     new MeshBasicMaterial({ map, transparent: true, toneMapped: false }),
   );
+}
+
+/** Mặt cười gắn lên mặt trước của một khối. */
+export function face(scale = 1): Group {
+  const at = (r: number, color: string, x: number, y: number, z: number, flat = 1) => {
+    const part = place(ball(r, color), [x, y, z]);
+    part.scale.z = flat;
+    part.castShadow = false;
+    return part;
+  };
+  const smile = mesh(new TorusGeometry(0.13, 0.032, 10, 24, Math.PI), COLORS.navy, 0, -0.06, 0);
+  smile.rotation.z = Math.PI;
+  const result = group(
+    at(0.085, COLORS.navy, -0.2, 0.06, 0),
+    at(0.085, COLORS.navy, 0.2, 0.06, 0),
+    at(0.028, COLORS.white, -0.175, 0.095, 0.07),
+    at(0.028, COLORS.white, 0.225, 0.095, 0.07),
+    smile,
+    at(0.07, COLORS.pink, -0.34, -0.07, -0.02, 0.35),
+    at(0.07, COLORS.pink, 0.34, -0.07, -0.02, 0.35),
+  );
+  result.scale.setScalar(scale);
+  return result;
 }

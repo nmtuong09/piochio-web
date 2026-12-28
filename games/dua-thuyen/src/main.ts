@@ -15,7 +15,7 @@ import {
 } from "@piochio/game-kit";
 import data from "./questions.json";
 import { legs } from "./rules.ts";
-import { type BoatScene, buildBoatScene } from "./scene.js";
+import { type BoatScene, buildBoatScene } from "./scene.ts";
 
 const questions = data as Question[];
 
@@ -28,14 +28,13 @@ interface State {
 
 const game: GameModule<State> = {
   async init(ctx) {
-    const boats = buildBoatScene(ctx.scene, ctx.reducedMotion);
-    ctx.setView(boats.view);
+    const boats = await buildBoatScene(ctx);
     const quiz = newQuiz();
     showQuestion(ctx, questions, quiz);
     return { ctx, boats, quiz, time: 0 };
   },
-  update(state, _dt, t) {
-    state.boats.update(t);
+  update(state, dt, t) {
+    state.boats.update(dt, t);
   },
   onAction(state, action) {
     const { ctx, quiz } = state;
@@ -45,15 +44,20 @@ const game: GameModule<State> = {
       // Thuyền cập nhật ngay khi trả lời.
       state.boats.setLegs(legs(state.quiz));
       showAnswer(ctx, questions, state.quiz);
+      if (state.quiz.score > quiz.score) state.boats.cheer();
     } else if (action.type === "next") {
       state.quiz = nextQuiz(quiz, questions);
-      if (state.quiz.done) return showResult(ctx, questions.length, state.quiz.score, MASCOT);
+      if (state.quiz.done) {
+        state.boats.finish(state.quiz.score === questions.length);
+        return showResult(ctx, questions.length, state.quiz.score, MASCOT);
+      }
       ctx.celebrate(false);
       showQuestion(ctx, questions, state.quiz);
       focusFirstChoice(ctx);
     } else {
       state.quiz = newQuiz();
       state.boats.setLegs(legs(state.quiz));
+      state.boats.reset();
       ctx.celebrate(false);
       showQuestion(ctx, questions, state.quiz);
       focusFirstChoice(ctx);

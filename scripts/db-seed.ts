@@ -92,11 +92,20 @@ const EXPERIMENTS = {
   ],
 } as Record<string, SeedItem["experiments"]>;
 
-const build = spawnSync(process.execPath, ["packages/game-kit/build.mjs", "dua-thuyen"], {
-  stdio: "inherit",
-});
-if (build.status !== 0) throw new Error("Không đóng gói được game Đua thuyền.");
-const boat = readFileSync("games/dua-thuyen/dist/dua-thuyen.html");
+/** Mục mẫu chạy bằng game tự dựng: slug của mục → thư mục trong games/. */
+const GAMES: Record<string, string> = {
+  "dua-thuyen-hang-dang-thuc": "dua-thuyen",
+  "ban-be-hinh-khoi": "ban-be-hinh-khoi",
+};
+const games = new Map(
+  Object.entries(GAMES).map(([slug, name]) => {
+    const build = spawnSync(process.execPath, ["packages/game-kit/build.mjs", name], {
+      stdio: "inherit",
+    });
+    if (build.status !== 0) throw new Error(`Không đóng gói được game ${name}.`);
+    return [slug, readFileSync(`games/${name}/dist/${name}.html`)];
+  }),
+);
 
 const mocks = json("items") as Mock[];
 const items: SeedItem[] = [...PUBLISHED, ...Object.keys(OTHER)].map((slug) => {
@@ -104,7 +113,7 @@ const items: SeedItem[] = [...PUBLISHED, ...Object.keys(OTHER)].map((slug) => {
   if (!mock) throw new Error(`Không có mục mẫu ${slug}`);
   const source = mock as Mock & Partial<SeedItem> & { toolKey: Mock["toolKey"] };
   const fileKind = FILES[slug];
-  const isBoat = slug === "dua-thuyen-hang-dang-thuc";
+  const game = games.get(slug);
   const status = OTHER[slug] ?? "published";
   const callsAi = source.callsAi ?? false;
   return {
@@ -126,8 +135,8 @@ const items: SeedItem[] = [...PUBLISHED, ...Object.keys(OTHER)].map((slug) => {
     useCount: source.useCount,
     publishedAt: status === "draft" ? null : new Date(`${mock.publishedAt}T03:00:00Z`),
     status,
-    launchKind: isBoat || fileKind ? "file" : "builtin",
-    file: isBoat ? { kind: "app_html", html: boat } : fileKind ? { kind: fileKind } : undefined,
+    launchKind: game || fileKind ? "file" : "builtin",
+    file: game ? { kind: "app_html", html: game } : fileKind ? { kind: fileKind } : undefined,
     experiments: EXPERIMENTS[slug],
   };
 });

@@ -22,6 +22,7 @@
     "deps": "depcruise apps packages games scripts --config .dependency-cruiser.cjs",
     "colors": "node scripts/check-colors.ts",
     "game:build": "node packages/game-kit/build.mjs",
+    "game:card": "node packages/game-kit/card.mjs",
     "assets:build": "node --env-file-if-exists=.env scripts/assets-build.ts",
     "assets:check": "node scripts/assets-check.ts",
     "assets:shots": "node packages/game-kit/shots.mjs",

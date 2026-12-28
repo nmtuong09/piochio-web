@@ -1,13 +1,22 @@
-// Hình vẽ lấy thẳng từ trang chính, tính sẵn lúc đóng gói.
-import { readFileSync } from "node:fs";
+// Dữ liệu tính sẵn lúc đóng gói: hình Bạn Vở của trang chính và ảnh thay thế.
+import { existsSync, readFileSync } from "node:fs";
 
 const web = new URL("../../apps/web/", import.meta.url);
+const cardFile = new URL("card.webp", import.meta.url);
 
 export default async function data() {
-  const art = (file) => import(new URL(`src/art/mau/${file}`, web));
-  const { banVo } = await art("nhanvat.js"); // phải nạp trước: ghi đè tranh trong art.js
-  // Ảnh thay thế là đúng ảnh trang chính dùng khi máy không có WebGL.
-  const photos = JSON.parse(readFileSync(new URL("src/art/photos.json", web), "utf8"));
-  const photo = readFileSync(new URL(`public${photos["dua-thuyen"]}`, web)).toString("base64");
-  return { MASCOT: banVo("vui", "nhay"), POSTER: `data:image/webp;base64,${photo}` };
+  const { banVo } = await import(new URL("src/art/mau/nhanvat.js", web));
+  // Ảnh thay thế khi máy không có WebGL: ảnh thẻ chụp từ chính cảnh (pnpm game:card).
+  const poster = existsSync(cardFile)
+    ? `data:image/webp;base64,${readFileSync(cardFile).toString("base64")}`
+    : "data:,";
+  return { MASCOT: banVo("vui", "nhay"), POSTER: poster };
+}
+
+/** Bày cảnh trước khi chụp ảnh thẻ: trả lời đúng hai câu cho thuyền ra giữa. */
+export async function card(page) {
+  for (const answer of [2, 3]) {
+    await page.click(`.dapan button:nth-child(${answer})`);
+    await page.click(".nut");
+  }
 }

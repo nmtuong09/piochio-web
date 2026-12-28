@@ -120,6 +120,12 @@
 - 28/12 Rà G8, G9, G10: Thêm cột `reports.reported_text` (khác `schema.sql`): chữ của bình luận lúc bị báo cáo, vì người viết sửa được sau đó.
 - 28/12 Rà G8, G9, G10: Nội dung từng bị ẩn vì báo cáo mà đăng lại thì người đó báo tiếp được: mở lại dòng cũ, chép lý do ẩn lần trước vào phần ghi thêm. Đã quyết định giữ nguyên thì báo lại vẫn chỉ tính một.
 - 28/12 Rà G8, G9, G10: Trang đề thêm phần sửa được mà bản mẫu chưa có: chọn lại đáp án trắc nghiệm, cách chấm câu tự luận (FR-DE-03).
+- 28/12 GA: Thêm thư viện cho dây chuyền asset, đều mã nguồn mở: `@gltf-transform/cli`, `core`, `extensions` (MIT, nén và đọc model, có trong thiết kế), `meshoptimizer` (MIT, giải nén lúc kiểm), `@types/three` (MIT, kiểm kiểu).
+- 28/12 GA: Ảnh thẻ 16:10 (`games/<tên>/card.webp`, `pnpm game:card`) chụp từ cảnh game và dùng làm ảnh thay thế khi không có WebGL. Ảnh thẻ trên trang chợ vẫn là tranh cũ của bản mẫu, chưa thay.
+- 28/12 GA: Model tối đa 6 vật liệu nên má nhân vật dùng chung màu phụ kiện (`kid_accent`); game chỉ đổi màu áo và tóc.
+- 28/12 GA: Bạn bè hình khối đọc tên khối bằng file trong `games/ban-be-hinh-khoi/audio/` nếu có, không thì bằng giọng tiếng Việt của máy người chơi; tên khối luôn hiện bằng chữ. Không dùng dịch vụ đọc trên mạng.
+- 28/12 GA: Bạn bè hình khối có 6 lượt rồi hiện màn khen và nút "Chơi lại" (bản chơi thử trên trang lặp mãi).
+- 28/12 GA: Dữ liệu mẫu cho mục "Bạn bè hình khối" chuyển từ bản chơi thử trong trang sang file game, như Đua thuyền.
 
 ## Để ý ở giai đoạn sau
 

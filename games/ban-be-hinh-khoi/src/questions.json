@@ -1,0 +1,8 @@
+{
+  "shapes": [
+    { "name": "khối vuông", "audio": "khoi-vuong" },
+    { "name": "khối cầu", "audio": "khoi-cau" },
+    { "name": "khối trụ", "audio": "khoi-tru" }
+  ],
+  "rounds": [0, 1, 2, 1, 0, 2]
+}

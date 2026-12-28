@@ -15,6 +15,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { LIGHT } from "./art/light.ts";
 
 export interface View {
   position: [number, number, number];
@@ -61,7 +62,7 @@ export function createStage({ host, scene, frame, pick, lost }: StageOptions): S
   const environment = generator.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = environment;
   scene.environmentIntensity = 0.42;
-  const sun = new DirectionalLight("#FFF6E4", 1.75);
+  const sun = new DirectionalLight(LIGHT.sun, 1.75);
   sun.position.set(-4.5, 9, 7);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -69,7 +70,7 @@ export function createStage({ host, scene, frame, pick, lost }: StageOptions): S
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.03;
   sun.shadow.radius = 5;
-  scene.add(new HemisphereLight("#ffffff", "#FFE3BD", 0.75), sun);
+  scene.add(new HemisphereLight(LIGHT.sky, LIGHT.ground, 0.75), sun);
 
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-hidden", "true");
