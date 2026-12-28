@@ -1,7 +1,8 @@
 "use client";
 
-import { appMessage, type FrameMessage } from "@piochio/contracts";
+import { aiRequest, appMessage, type FrameMessage } from "@piochio/contracts";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import type { AiAsk, AiReply } from "./ai-bridge";
 
 /** File tải lên và link ngoài chạy trong khung cô lập (kế hoạch 7.1, frontend mục 6). */
 const SANDBOX = {
@@ -15,6 +16,7 @@ export function AppFrame({
   title,
   open,
   error,
+  onRequest,
 }: {
   kind: "file" | "link";
   src: string;
@@ -22,6 +24,8 @@ export function AppFrame({
   /** Mở thẳng một thí nghiệm. */
   open?: string;
   error: (retry: () => void) => ReactNode;
+  /** Ứng dụng nhờ gọi AI. Không truyền thì tin nhắn đó bị bỏ qua. */
+  onRequest?: ((ask: AiAsk, reply: AiReply) => void) | undefined;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -47,7 +51,18 @@ export function AppFrame({
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== frame.current?.contentWindow) return;
+      const source = frame.current?.contentWindow;
+      if (!source || event.source !== source) return;
+      const ask = aiRequest.safeParse(event.data);
+      if (ask.success) {
+        // Link ngoài phải còn đúng địa chỉ đã mở; file cô lập thì origin là "null".
+        const origin = kind === "link" ? new URL(src).origin : "null";
+        if (event.origin === origin) {
+          const target = kind === "link" ? origin : "*";
+          onRequest?.(ask.data, (result) => source.postMessage(result, target));
+        }
+        return;
+      }
       const message = appMessage.safeParse(event.data);
       if (!message.success) return;
       if (message.data.type === "piochio:served") served.current = true;
@@ -62,7 +77,7 @@ export function AppFrame({
       window.removeEventListener("message", onMessage);
       document.removeEventListener("visibilitychange", onHide);
     };
-  }, [ready, send]);
+  }, [ready, send, kind, src, onRequest]);
 
   const loaded = () => {
     if (kind === "link" || served.current) return ready();

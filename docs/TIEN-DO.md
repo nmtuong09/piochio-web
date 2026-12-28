@@ -163,7 +163,7 @@ Sửa khi nghiệm thu:
 - `pnpm db:seed` giờ từ chối chạy khi database có thành viên hoặc tài khoản không dùng `@example.com`.
 - Kịch bản luồng 1 viết riêng cho màn hẹp nên hỏng ở 1280px; đã sửa kịch bản.
 
-## G7. Tài khoản giáo viên (28/12/2026): xong, chờ duyệt
+## G7. Tài khoản giáo viên (28/12/2026): xong, đã duyệt
 
 | Việc                                                                                            | Trạng thái                        | Cách đã kiểm                                         |
 | ----------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------- |
@@ -193,6 +193,21 @@ Vẫn là dữ liệu giả: lượt AI, phim trong trang tài khoản (bản ch
 
 Công cụ đo mới kiểm với mã giả trên bản build, chưa gửi tới Google thật. Việc xóa bản sao lưu theo lịch chưa chạy trên máy chủ nào.
 
+## G8. Máy chủ AI (28/12/2026): xong, chờ duyệt
+
+| Việc                                                                                 | Trạng thái | Cách đã kiểm                      |
+| ------------------------------------------------------------------------------------ | ---------- | --------------------------------- |
+| G8.1 Sổ đăng ký công cụ, AI giả lập, giữ lượt, trừ, trả, trần ngày và tháng          | Xong       | `ai.db.test.ts`, `pnpm verify:g8` |
+| G8.2 Giao kèo cho ứng dụng trong khung, ứng dụng thử, [KET-NOI-AI.md](KET-NOI-AI.md) | Xong       | `pnpm verify:g8`                  |
+
+"Xong khi": còn 1 lượt, 10 yêu cầu cùng lúc thì đúng 1 yêu cầu chạy; gửi lại cùng khóa chống trùng không tốn thêm lượt; gỡ thành viên chưa xác nhận tuổi thì lần gọi sau bị từ chối; không thấy khóa bí mật trong JavaScript gửi về trình duyệt.
+
+`pnpm check` đạt 131/131. Các bộ kiểm từ G2 đến G8 và bảy luồng đều đạt.
+
+Chưa làm: trang soạn giáo án, soạn đề vẫn chạy AI giả ngay trên trình duyệt, nối máy chủ ở G9. Chưa có hãng AI thật (PL15). Mức tiền mỗi lần gọi là số tạm.
+
+Thử bằng tay: `pnpm ai-demo:add`, đăng nhập tài khoản nhóm, mở `/cho/ung-dung-thu-ai/mo`.
+
 ## Kế tiếp
 
-G8: máy chủ AI, với AI giả lập. GA (game và asset 3D) làm song song được.
+G9: công cụ AI (soạn giáo án, soạn đề, làm phim) nối máy chủ. GA (game và asset 3D) làm song song được.

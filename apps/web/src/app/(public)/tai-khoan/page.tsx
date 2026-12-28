@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getSession, getViewer } from "@/app/viewer";
+import { getActor, getSession, getViewer } from "@/app/viewer";
 import { fakeParam } from "@/dev/fake";
 import { isProduction, readPublicEnv } from "@/env";
 import { DeleteAccount, SignOut } from "@/features/account/account-actions";
 import { FilmList } from "@/features/account/film-list";
 import { CreditBox } from "@/features/ai-tools/credit-box";
 import { mockFilms } from "@/mock/account";
-import { server } from "@/server/context";
+import { ai } from "@/server/ai";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
 export const instant = false;
@@ -22,6 +22,8 @@ export default async function AccountPage({
   const viewer = await getViewer();
   const { account } = await getSession();
   if (viewer.kind === "guest" || !account) redirect("/dang-nhap?quay=%2Ftai-khoan");
+  const found = await ai().credits(await getActor());
+  const credits = found.ok ? found.value : undefined;
   const state = fakeParam((await searchParams).tt);
   return (
     <div className="w">
@@ -33,9 +35,9 @@ export default async function AccountPage({
             {account.name}, {account.email}
           </p>
         </div>
-        <CreditBox
-          credits={viewer.kind === "teacher" ? viewer.creditsLeft : server().env.AI_WEEKLY_CREDITS}
-        />
+        {credits && (
+          <CreditBox credits={credits.left} total={credits.total} resetAt={credits.resetAt} />
+        )}
         <div style={{ marginTop: 32 }}>
           <SignOut />
         </div>

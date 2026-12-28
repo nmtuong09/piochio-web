@@ -94,6 +94,11 @@
 - 28/12 Rà G5, G6, G7: Đọc một bài chỉ tính một `blog_read` cho mỗi lần tải trang web, kể cả khi bấm Back hay mở lại bài.
 - 28/12 Rà G5, G6, G7: Khối "Thử một câu" và Xưởng game chỉ hiện link tới game khi game đó đang đăng.
 - 28/12 Rà G5, G6, G7: Xóa file phim lỗi thì tài khoản vẫn xóa xong; việc dọn hằng ngày xóa nốt file khi file quá 7 ngày.
+- 28/12 G8: Mức tiền giữ mỗi lần gọi: giáo án 3.000đ, đề 3.000đ, ứng dụng thử 500đ. Số tạm, chốt lại khi chọn hãng AI.
+- 28/12 G8: Hủy giữa chừng hoặc quá hạn thì không biết hãng tính bao nhiêu, nên ghi tiền theo mức đã giữ.
+- 28/12 G8: Điều khoản đổi phiên bản mà chưa đồng ý lại thì không gọi được AI.
+- 28/12 G8: Ứng dụng thử là mục Nháp thêm bằng `pnpm ai-demo:add`, không nằm trong dữ liệu mẫu. Khóa `demo` không chạy ở bản production.
+- 28/12 G8: `packages/core` khai thêm phụ thuộc `zod` (thiết kế cho phép), để khai định dạng vào ra của công cụ AI.
 
 ## Để ý ở giai đoạn sau
 
@@ -104,4 +109,5 @@
 - G5: biểu mẫu soạn bài chưa có ô tác giả ("Dữ liệu bài blog" cho chọn tên thành viên).
 - G8: mỗi lần gọi AI phải kiểm ở máy chủ `teacher_confirmed_at` (BR-10) và phiên bản điều khoản.
 - G9: Xưởng game mới kiểm đã đăng nhập, chưa kiểm xác nhận giáo viên (BR-10).
+- G9: biểu mẫu đăng mục chưa có chỗ chọn khóa công cụ AI, nên ứng dụng gọi AI của người khác chưa đăng được.
 - G9: bản nháp đang khóa theo mã người dùng giả, đổi sang mã tài khoản thật.

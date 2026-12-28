@@ -83,6 +83,7 @@ export default async function OpenItemPage({ params, searchParams }: Props) {
         experiment={experiment}
         playable={playable}
         frame={frameOf(item, fileId)}
+        viewer={viewer}
         state={state.tt as PlayerState}
       />
     </main>

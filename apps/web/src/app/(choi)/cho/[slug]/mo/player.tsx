@@ -10,6 +10,7 @@ import { ShapeGame } from "@/features/player/shape-game";
 import { WheelGame } from "@/features/player/wheel-game";
 import { TellTeam } from "@/lib/tell-team";
 import { quizzes } from "@/mock/quizzes";
+import type { Viewer } from "@/ui/viewer";
 
 export type Frame = { kind: "file" | "link"; src: string };
 
@@ -29,8 +30,9 @@ function Game({ item, experiment, playable }: GameProps) {
 export function Player({
   frame,
   state,
+  viewer,
   ...game
-}: GameProps & { frame: Frame | null; state: PlayerState }) {
+}: GameProps & { frame: Frame | null; state: PlayerState; viewer: Viewer }) {
   const { item, experiment } = game;
   const title = experiment?.name ?? item.title;
   return (
@@ -46,7 +48,14 @@ export function Player({
     >
       <UsedMarker slug={item.slug} />
       {frame ? (
-        <FramePlayer itemId={item.id} {...frame} title={title} open={experiment?.slug} />
+        <FramePlayer
+          itemId={item.id}
+          {...frame}
+          title={title}
+          open={experiment?.slug}
+          aiKey={item.frameAiKey}
+          viewer={viewer}
+        />
       ) : (
         <Game {...game} />
       )}

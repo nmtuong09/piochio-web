@@ -39,6 +39,7 @@ function toItem({ imageIds, ...row }: Row): Item {
     areas: row.areas as Item["areas"],
     purposes: row.purposes as Item["purposes"],
     toolKey: row.toolKey === "demo" ? null : row.toolKey,
+    frameAiKey: row.toolKey === "demo" || row.toolKey === "game-workshop" ? row.toolKey : undefined,
     publishedAt: row.publishedAt ? vnDay(row.publishedAt) : "",
     art: uploaded[0] ?? sample?.art ?? "live",
     images: uploaded.length ? uploaded : (sample?.images ?? []),

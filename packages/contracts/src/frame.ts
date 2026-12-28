@@ -7,4 +7,16 @@ import { z } from "zod";
  */
 export const appMessage = z.object({ type: z.enum(["piochio:ready", "piochio:served"]) });
 
-export type FrameMessage = { type: "piochio:pause" } | { type: "piochio:open"; slug: string };
+/** Ứng dụng trong khung nhờ trang chính gọi AI (kế hoạch 8.5, docs/KET-NOI-AI.md). */
+export const aiRequest = z.object({
+  type: z.literal("piochio:ai"),
+  version: z.literal(1),
+  requestId: z.string().min(1).max(100),
+  input: z.unknown(),
+});
+export type AiResult =
+  | { type: "piochio:ai:result"; requestId: string; ok: true; output: unknown }
+  | { type: "piochio:ai:result"; requestId: string; ok: false; code: string };
+
+export type FrameMessage =
+  { type: "piochio:pause" } | { type: "piochio:open"; slug: string } | AiResult;

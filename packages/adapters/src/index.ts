@@ -1,4 +1,6 @@
+export { MOCK_DELAY_MS, mockAiProvider } from "./ai/mock.ts";
 export { accountUnitOfWork } from "./db/account.ts";
+export { aiUnitOfWork } from "./db/ai.ts";
 export {
   countUnseenNeeds,
   findPost,

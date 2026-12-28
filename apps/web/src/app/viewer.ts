@@ -2,6 +2,7 @@
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { ai } from "@/server/ai";
 import { server } from "@/server/context";
 import { sessionFromHeaders } from "@/server/session";
 import type { Viewer } from "@/ui/viewer";
@@ -30,11 +31,14 @@ export async function getViewer(): Promise<Viewer> {
   const { actor, account } = session;
   if (actor.kind === "guest" || !account) return { kind: "guest" };
   if (actor.kind === "member") return { kind: "member", needsTerms: account.needsTerms };
+  // Đếm lỗi thì trang vẫn hiện; máy chủ kiểm lại lượt ở mỗi lần gọi.
+  const credits = await ai()
+    .credits(actor)
+    .catch(() => undefined);
   return {
     kind: "teacher",
     name: account.name,
-    // Chưa gọi AI thật (G8) nên chưa trừ lượt nào.
-    creditsLeft: server().env.AI_WEEKLY_CREDITS,
+    creditsLeft: credits?.ok ? credits.value.left : server().env.AI_WEEKLY_CREDITS,
     confirmed: account.confirmed,
     needsTerms: account.needsTerms,
   };

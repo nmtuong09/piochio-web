@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ứng dụng thử gọi AI</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 24px; background: #fff; color: #111; }
+  form { display: grid; gap: 12px; max-width: 420px; }
+  input, select, button { font: inherit; padding: 10px; min-height: 44px; }
+</style>
+</head>
+<body>
+<h1>Ứng dụng thử gọi AI</h1>
+<!-- Khung cô lập chặn gửi biểu mẫu, nên dùng nút thường chứ không dùng form. -->
+<div id="f">
+  <label>Chủ đề <input id="topic" value="vòng tuần hoàn của nước" maxlength="200" required></label>
+  <label>AI giả sẽ
+    <select id="mode">
+      <option value="ok">trả lời bình thường</option>
+      <option value="error">báo lỗi</option>
+      <option value="bad">trả sai định dạng</option>
+      <option value="slow">chậm quá 60 giây</option>
+    </select>
+  </label>
+  <button id="go" type="button">Nhờ AI gợi ý</button>
+</div>
+<p id="status" role="status"></p>
+<ul id="lines"></ul>
+<script>
+  // Giao kèo ở docs/KET-NOI-AI.md.
+  var waiting = null;
+  var note = document.getElementById("status");
+  var button = document.getElementById("go");
+  var list = document.getElementById("lines");
+  button.addEventListener("click", () => {
+    waiting = `r${Date.now()}${Math.random().toString(36).slice(2)}`;
+    button.disabled = true;
+    list.textContent = "";
+    note.textContent = "Đang chờ trang chính...";
+    window.parent.postMessage({
+      type: "piochio:ai",
+      version: 1,
+      requestId: waiting,
+      input: { topic: document.getElementById("topic").value, mode: document.getElementById("mode").value }
+    }, "*");
+  });
+  window.addEventListener("message", (event) => {
+    var data = event.data;
+    if (event.source !== window.parent || !data || data.type !== "piochio:ai:result") return;
+    if (data.requestId !== waiting) return;
+    waiting = null;
+    button.disabled = false;
+    if (!data.ok) { note.textContent = `Chưa có kết quả: ${data.code}`; return; }
+    note.textContent = "Xong";
+    data.output.lines.forEach((line) => {
+      var item = document.createElement("li");
+      item.textContent = line;
+      list.appendChild(item);
+    });
+  });
+  window.parent.postMessage({ type: "piochio:ready" }, "*");
+</script>
+</body>
+</html>

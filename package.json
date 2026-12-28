@@ -34,6 +34,8 @@
     "verify:g5": "node --env-file=.env scripts/thu-g5.ts",
     "verify:g6": "node --env-file=.env scripts/thu-g6.ts",
     "verify:g7": "node --env-file=.env scripts/thu-g7.ts",
+    "ai-demo:add": "node --env-file=.env scripts/them-ung-dung-thu.ts",
+    "verify:g8": "node --env-file=.env scripts/thu-g8.ts",
     "member:add": "node --env-file=.env scripts/member-add.ts"
   },
   "devDependencies": {

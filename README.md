@@ -2,7 +2,7 @@
 
 Chợ ứng dụng, công cụ AI và blog cho giáo viên Việt Nam. Tiến độ ở [docs/TIEN-DO.md](docs/TIEN-DO.md), các điểm tự quyết ở [docs/QUYET-DINH.md](docs/QUYET-DINH.md). Tài liệu nghiệp vụ và thiết kế nằm ở repo tài liệu `piochio` (chỉ đọc).
 
-Đưa lên máy chủ, sao lưu: [docs/TRIEN-KHAI.md](docs/TRIEN-KHAI.md). Thử trên điện thoại: [docs/THU-DIEN-THOAI.md](docs/THU-DIEN-THOAI.md).
+Gọi AI từ ứng dụng trong khung: [docs/KET-NOI-AI.md](docs/KET-NOI-AI.md). Đưa lên máy chủ, sao lưu: [docs/TRIEN-KHAI.md](docs/TRIEN-KHAI.md). Thử trên điện thoại: [docs/THU-DIEN-THOAI.md](docs/THU-DIEN-THOAI.md).
 
 ## Cần có sẵn
 

@@ -15,6 +15,8 @@ export type Item = {
   type: "app" | "material" | "livestream";
   appGroup: "game" | "lab" | "ai_tool" | null;
   toolKey: "lesson" | "exam" | "game-workshop" | "video" | null;
+  /** Ứng dụng chạy trong khung được gọi công cụ AI này. */
+  frameAiKey?: "demo" | "game-workshop" | undefined;
   art: string;
   images: string[];
   summary: string;

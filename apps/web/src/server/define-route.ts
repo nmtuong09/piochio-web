@@ -15,11 +15,20 @@ export type ApiError = {
     | "CONFLICT"
     | "INCOMPLETE"
     | "RATE_LIMITED"
+    | "NOT_CONFIRMED"
+    | "TERMS_OUTDATED"
+    | "ALREADY_DONE"
+    | "NO_CREDIT"
+    | "BUDGET_REACHED"
+    | "AI_FAILED"
+    | "AI_TIMEOUT"
     | "INTERNAL";
   fields?: string[];
   /** Chỗ còn thiếu khi đăng, để biểu mẫu chỉ đúng ô. */
   gaps?: { field: string; label: string }[];
   retryAt?: Date;
+  /** Lúc có lượt mới, hoặc trang hết chạm trần. */
+  resetAt?: Date;
 };
 
 const ERRORS: Record<ApiError["code"], [number, string]> = {
@@ -30,6 +39,13 @@ const ERRORS: Record<ApiError["code"], [number, string]> = {
   CONFLICT: [409, "Có người vừa sửa. Tải lại để xem bản mới."],
   INCOMPLETE: [422, "Chưa đủ để đăng. Xem phần còn thiếu."],
   RATE_LIMITED: [429, "Thầy cô gửi hơi nhiều. Đợi một lúc rồi thử lại."],
+  NOT_CONFIRMED: [403, "Thầy cô xác nhận là giáo viên trước khi dùng AI."],
+  TERMS_OUTDATED: [403, "Điều khoản đã thay đổi. Thầy cô đồng ý lại rồi dùng tiếp."],
+  ALREADY_DONE: [409, "Yêu cầu này đã chạy rồi. Thầy cô tải lại trang."],
+  NO_CREDIT: [409, "Thầy cô đã dùng hết lượt tuần này."],
+  BUDGET_REACHED: [409, "Trang đã dùng hết phần AI. Lượt của thầy cô vẫn còn."],
+  AI_FAILED: [502, "AI chưa làm xong. Lượt này không bị trừ."],
+  AI_TIMEOUT: [504, "AI trả lời quá lâu. Lượt này không bị trừ."],
   INTERNAL: [500, "Trang đang có lỗi. Thầy cô thử lại sau ít phút."],
 };
 
