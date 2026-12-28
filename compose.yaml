@@ -1,0 +1,21 @@
+# Chỉ để chạy trên máy. app-host được thêm ở G2.4.
+name: piochio
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: piochio
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Thiếu POSTGRES_ADMIN_PASSWORD, chạy pnpm env:setup}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${DB_PORT:-5434}:5432"
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      # Hỏi qua TCP: lúc khởi tạo lần đầu, máy chủ tạm chỉ nghe socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "piochio"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  db: {}
