@@ -29,7 +29,13 @@ COLORS = {
 }
 
 
-def reset():
+# Số mét ứng với một đơn vị viết trong script (nhân vật dựng theo số của bản mẫu rồi thu lại).
+unit = 1.0
+
+
+def reset(scale=1.0):
+    global unit
+    unit = scale
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
@@ -55,7 +61,7 @@ def material(name, color, roughness=0.55, metallic=0.0):
 
 def _blender(point):
     x, y, z = point
-    return Vector((x, -z, y))
+    return Vector((x, -z, y)) * unit
 
 
 class Part:
@@ -262,6 +268,36 @@ def curve(points, steps=8):
             )
     out.append(points[-1])
     return out
+
+
+def on(bone, *parts):
+    """Gán các mảnh cho một xương."""
+    for part in parts:
+        part.bone = bone
+    return parts
+
+
+def face(mats, size, at):
+    """Mặt cười: mắt, đốm sáng, miệng, má. `mats` = (mắt và miệng, đốm sáng, má)."""
+    dark, glint, cheek = mats
+    x0, y0, z0 = at
+
+    def place(x, y, z):
+        return (x0 + x * size, y0 + y * size, z0 + z * size)
+
+    def round_(r, mat, x, y, z, flat=1.0, seg=12):
+        return sphere(r * size, mat, place(x, y, z), scale=(1, 1, flat), seg=seg, rings=8)
+
+    return [
+        round_(0.085, dark, -0.2, 0.06, 0),
+        round_(0.085, dark, 0.2, 0.06, 0),
+        round_(0.03, glint, -0.175, 0.095, 0.07, seg=8),
+        round_(0.03, glint, 0.225, 0.095, 0.07, seg=8),
+        torus(0.13 * size, 0.032 * size, dark, place(0, -0.06, 0), turn=(0, 0, math.pi),
+              arc=math.pi, seg=12, sides=8),
+        round_(0.075, cheek, -0.34, -0.07, -0.02, flat=0.35),
+        round_(0.075, cheek, 0.34, -0.07, -0.02, flat=0.35),
+    ]
 
 
 def mesh(name, parts, pivot=(0, 0, 0), parent=None):

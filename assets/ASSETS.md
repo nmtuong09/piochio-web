@@ -8,6 +8,8 @@ MIT, Apache-2.0, OFL và CC-BY (ghi tên tác giả ở trang chi tiết).
 | File | Nguồn | Tác giả, giấy phép | Link và ngày xem giấy phép | Đã sửa gì |
 |---|---|---|---|---|
 | `assets/build/apple.glb` | Tự dựng, script `assets/models/apple.py` | Nhóm Piochio | | |
+| `assets/build/kid.glb` | Tự dựng, script `assets/models/kid.py` | Nhóm Piochio | | |
+| `assets/build/notebook.glb` | Tự dựng, script `assets/models/notebook.py` | Nhóm Piochio | | |
 | `packages/game-kit/fonts/baloo2-latin.woff2` | Google Fonts, Baloo 2 | Tác giả của Baloo 2, OFL 1.1 | https://fonts.google.com/specimen/Baloo+2 (28/12/2026) | Cắt theo bộ ký tự latin, vietnamese |
 | `packages/game-kit/fonts/baloo2-vietnamese.woff2` | Google Fonts, Baloo 2 | Tác giả của Baloo 2, OFL 1.1 | https://fonts.google.com/specimen/Baloo+2 (28/12/2026) | Cắt theo bộ ký tự latin, vietnamese |
 | `packages/game-kit/fonts/bevietnam-400-latin.woff2` | Google Fonts, Be Vietnam Pro | Tác giả của Be Vietnam Pro, OFL 1.1 | https://fonts.google.com/specimen/Be+Vietnam+Pro (28/12/2026) | Cắt theo bộ ký tự latin, vietnamese |
