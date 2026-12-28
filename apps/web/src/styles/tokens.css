@@ -1,0 +1,44 @@
+/* Giá trị lấy từ bản giao diện mẫu (vui.css ghi đè style.css). Chỉ file này được viết mã màu. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #fff;
+  --color-paper-soft: #f7faff;
+  --color-line: #d8e4f2;
+  --color-ink: #1b2a4a;
+  --color-ink-soft: #50607a;
+  --color-action: #1261c9;
+  --color-action-dark: #0b3f8a;
+  --color-action-tint: #e3efff;
+  --color-mam-non: #ffb347;
+  --color-mam-non-tint: #fff0d9;
+  --color-tieu-hoc: #ff93a5;
+  --color-tieu-hoc-tint: #ffe8ec;
+  --color-thcs: #5fd9ae;
+  --color-thcs-tint: #ddf8ee;
+  --color-thpt: #7cc8ff;
+  --color-thpt-tint: #e1f3ff;
+  --color-shared: #ffd84d;
+  --color-shared-tint: #fff3c9;
+  --color-accent: #ffc928;
+  --color-board: #13705a;
+  --color-board-tint: #d9f6ea;
+  --color-danger: #c9283d;
+  --color-danger-tint: #ffe6e9;
+
+  --radius-control: 14px;
+  --radius-card: 24px;
+  --container-page: 1160px;
+  --breakpoint-*: initial;
+  --breakpoint-sm: 720px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1000px;
+}
+
+/* next/font đặt ba biến --font-baloo, --font-be-vietnam, --font-playpen ở thẻ html. */
+@theme inline {
+  --font-sans: var(--font-be-vietnam), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-baloo), var(--font-be-vietnam), sans-serif;
+  --font-hand: var(--font-playpen), var(--font-be-vietnam), cursive;
+}
