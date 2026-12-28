@@ -178,7 +178,17 @@ export async function findItemBySlug(db: Db, slug: string) {
     })
     .from(items)
     .leftJoin(files, eq(files.id, items.fileId))
-    .leftJoin(posts, eq(posts.id, items.guidePostId))
+    // Hướng dẫn: bài ghi ở mục, không có thì bài Hướng dẫn đã đăng mới nhất gắn mục này.
+    .leftJoin(
+      posts,
+      eq(
+        posts.id,
+        sql`coalesce(${items}.guide_post_id, (select p.id from post_items pi
+          join posts p on p.id = pi.post_id
+          where pi.item_id = ${items}.id and p.status = 'published' and p.category = 'huong-dan'
+          order by p.published_at desc limit 1))`,
+      ),
+    )
     .where(eq(items.slug, slug));
   return row;
 }

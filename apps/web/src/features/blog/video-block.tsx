@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { Art } from "@/art/art";
-import { showToast } from "@/ui/toast";
 
-/** YouTube chỉ nạp khi bấm. Dữ liệu giả chưa có mã video nên chỉ báo như bản mẫu. */
-export function VideoBlock({ videoId }: { videoId?: string }) {
+/** YouTube chỉ nạp khi bấm, qua địa chỉ không đặt cookie theo dõi. */
+export function VideoBlock({ videoId }: { videoId: string }) {
   const [playing, setPlaying] = useState(false);
-  if (playing && videoId) {
+  if (playing) {
     return (
       <iframe
         className="video"
@@ -19,13 +18,7 @@ export function VideoBlock({ videoId }: { videoId?: string }) {
     );
   }
   return (
-    <button
-      type="button"
-      className="video"
-      onClick={() =>
-        videoId ? setPlaying(true) : showToast("Bản thật sẽ phát video YouTube tại chỗ")
-      }
-    >
+    <button type="button" className="video" onClick={() => setPlaying(true)}>
       <Art name="lop-hoc" />
       <span className="phat">
         <span>
@@ -34,7 +27,7 @@ export function VideoBlock({ videoId }: { videoId?: string }) {
               <path d="M6 3l11 7-11 7z" />
             </svg>
           </i>
-          Xem video hướng dẫn, 1 phút 20 giây
+          Xem video hướng dẫn
         </span>
       </span>
     </button>

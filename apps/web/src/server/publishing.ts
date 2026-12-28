@@ -1,8 +1,19 @@
 /** Ráp use case đăng mục với database, hàng đợi, đồng hồ và mã ngẫu nhiên. */
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { publishingUnitOfWork } from "@piochio/adapters";
-import { hideItem, publishItem, rejectReview, saveItem, type Tokens } from "@piochio/core";
+import { needsUnitOfWork, publishingUnitOfWork } from "@piochio/adapters";
+import {
+  hideItem,
+  hidePost,
+  publishItem,
+  publishPost,
+  rejectReview,
+  saveItem,
+  savePost,
+  seeNeed,
+  sendNeed,
+  type Tokens,
+} from "@piochio/core";
 import { queue, server } from "./context";
 
 const tokens: Tokens = {
@@ -33,5 +44,14 @@ export function publishing() {
     publish: publishItem(deps),
     hide: hideItem(deps),
     reject: rejectReview(deps),
+    savePost: savePost(deps),
+    publishPost: publishPost(deps),
+    hidePost: hidePost(deps),
   };
+}
+
+export function needs() {
+  const { db, clock } = server();
+  const deps = { uow: needsUnitOfWork(db), clock };
+  return { send: sendNeed(deps), see: seeNeed(deps) };
 }

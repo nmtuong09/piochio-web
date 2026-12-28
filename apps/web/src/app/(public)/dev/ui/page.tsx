@@ -1,9 +1,9 @@
+import { POST_CATEGORIES } from "@piochio/contracts";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isProduction } from "@/env";
-import { toPostCard } from "@/features/blog/post-view";
 import { toItemCard } from "@/features/catalog/item-view";
-import { marketItems, publishedExperiments, publishedPosts } from "@/mock";
+import { formatDate, marketItems, publishedExperiments, publishedPosts } from "@/mock";
 import { LinkButton } from "@/ui/button";
 import { ExperimentCard, ItemCard, PostCard, ToolCard } from "@/ui/cards";
 import { EmptyState } from "@/ui/empty-state";
@@ -19,7 +19,15 @@ export const metadata: Metadata = { title: "Thành phần" };
 export default function UiPage() {
   if (isProduction) notFound();
   const [item] = marketItems();
-  const [post] = publishedPosts();
+  const [sample] = publishedPosts();
+  const post = sample && {
+    href: `/blog/${sample.slug}`,
+    art: sample.art,
+    category: POST_CATEGORIES[sample.category],
+    title: sample.title,
+    summary: sample.summary,
+    date: formatDate(sample.publishedAt),
+  };
   const [experiment] = publishedExperiments();
   return (
     <Wrap>
@@ -32,7 +40,7 @@ export default function UiPage() {
       <h2>Thẻ</h2>
       <div className="luoi">
         {item && <ItemCard item={toItemCard(item)} />}
-        {post && <PostCard post={toPostCard(post)} />}
+        {post && <PostCard post={post} />}
         <ToolCard
           href="/cong-cu"
           theme="cs"

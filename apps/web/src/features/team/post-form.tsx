@@ -2,121 +2,150 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  type Gap,
   type PostFormValues,
-  type PublishStatus,
   postFormSchema,
   postGaps,
-  SELF_REVIEWER,
-  titleSlug,
+  type SaveIntent,
 } from "@piochio/contracts";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { ME, TEAM_MEMBERS, TODAY } from "@/mock/team";
 import { showToast } from "@/ui/toast";
 import { GapsContext } from "./form-bits";
 import { FormHead } from "./form-head";
-import { PostFields } from "./post-fields";
+import { createPost, hideSavedPost, publishSavedPost, updatePost } from "./item-api";
+import type { EditedPost, Reviewer } from "./item-data";
+import { type Attachable, PostFields } from "./post-fields";
 import { PublishSection } from "./publish-section";
-import { EMPTY_POST, type TeamPost } from "./records";
-import { draftSlug, freeSlug, hidePost, readTeam, savePost, useTeam } from "./store";
+import { EMPTY_POST } from "./records";
 import { useAutosave } from "./use-autosave";
-import { intentOf, savedMessage, useGaps, useRecord } from "./use-record-form";
+import { intentOf, useGaps } from "./use-record-form";
 
-const REVIEWERS = TEAM_MEMBERS.map((name, index) =>
-  index ? { value: name, label: name } : { value: SELF_REVIEWER, label: `${name} (chính mình)` },
-);
-
-/** `slug` là null khi viết bài mới. */
-export function PostForm({ slug }: { slug: string | null }) {
+/** `post` là null khi viết bài mới. */
+export function PostForm({
+  post,
+  items,
+  reviewers,
+}: {
+  post: EditedPost | null;
+  items: Attachable[];
+  reviewers: Reviewer[];
+}) {
   const router = useRouter();
   const element = useRef<HTMLFormElement>(null);
-  const { record, current } = useRecord(useTeam().posts, slug);
   const [result, setResult] = useGaps();
-  const [version, setVersion] = useState(0);
+  const [round, setRound] = useState(0);
+  const [coverId, setCoverId] = useState(post?.coverId ?? null);
+  const saved = useRef(post ? { id: post.id, version: post.version } : null);
+  // Lưu tự động và nút bấm xếp hàng, để không tạo hai bài hay tự đụng phiên bản.
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
   const form = useForm<PostFormValues>({
     resolver: zodResolver(postFormSchema),
     mode: "onTouched",
-    defaultValues: record?.values ?? EMPTY_POST,
+    defaultValues: post?.values ?? EMPTY_POST,
   });
-  const status = record?.status ?? "draft";
-  const isNew = slug === null;
+  const status = post?.status ?? "draft";
+  const published = status === "published";
 
-  /** Ghi vào kho; trả về slug đã dùng. */
-  const store = (values: PostFormValues, next: string, nextStatus: PublishStatus) => {
-    const previous = current.current;
-    const post: TeamPost = {
-      slug: next,
-      status: nextStatus,
-      by: record?.by ?? ME,
-      date: TODAY,
-      values: { ...values, reviewer: "" },
-    };
-    current.current = next;
-    savePost(post, previous ?? next);
+  const save = (values: PostFormValues, cover: string | null) => {
+    const next = chain.current.then(async () => {
+      const current = saved.current;
+      const input = { values, coverId: cover };
+      const stored = current
+        ? await updatePost(current.id, { ...input, version: current.version })
+        : await createPost(input);
+      if (stored.ok) saved.current = stored.value;
+      return stored;
+    });
+    chain.current = next;
+    return next;
   };
 
   const markSaved = useAutosave(
     status === "draft",
-    () => form.getValues(),
-    (values) => store(values, current.current ?? draftSlug(), "draft"),
+    () => ({ values: form.getValues(), cover: coverId }),
+    async ({ values, cover }) => {
+      const stored = await save(values, cover);
+      if (!stored.ok) showToast(`Chưa tự lưu được. ${stored.message}`);
+    },
   );
 
-  const submit = form.handleSubmit((values, event) => {
+  const fail = (message: string, gaps: Gap[], intent: SaveIntent) => {
+    setResult({ gaps, intent });
+    if (!gaps.length) showToast(message);
+  };
+  const done = (message: string) => {
+    // Trang "viết bài" được giữ lại khi chuyển trang, nên trả về trống.
+    if (!post) {
+      form.reset(EMPTY_POST);
+      setCoverId(null);
+      setRound((old) => old + 1);
+      markSaved({ values: EMPTY_POST, cover: null });
+      saved.current = null;
+    }
+    router.push("/nhom/bai");
+    router.refresh();
+    showToast(message);
+  };
+
+  const submit = form.handleSubmit(async (values, event) => {
     const intent = intentOf(event);
-    const previous = current.current;
     const needsReviewer =
-      status !== "published" || JSON.stringify(values.body) !== JSON.stringify(record?.values.body);
-    const gaps = postGaps(values, { intent, needsReviewer });
+      !published || JSON.stringify(values.body) !== JSON.stringify(post?.values.body);
+    const gaps = postGaps(values, {
+      intent: published ? "publish" : intent,
+      needsReviewer: intent === "publish" && needsReviewer,
+    });
     setResult({ gaps, intent });
     if (gaps.length) return;
-    const temporary = !previous || previous.startsWith("nhap-");
-    const others = readTeam().posts.filter((post) => post.slug !== previous);
-    const next =
-      intent === "publish" && temporary
-        ? freeSlug(titleSlug(values.title), others)
-        : (previous ?? draftSlug());
-    store(values, next, intent === "publish" ? "published" : "draft");
-    const rest = isNew ? EMPTY_POST : { ...values, reviewer: "" };
-    // Trang "viết bài" được giữ lại khi chuyển trang, nên trả về trống.
-    if (isNew) {
-      current.current = null;
-      setVersion((old) => old + 1);
-    }
-    form.reset(rest);
-    markSaved(rest);
-    router.push("/nhom/bai");
-    showToast(savedMessage(intent));
+
+    const stored = await save(values, coverId);
+    if (!stored.ok) return fail(stored.message, stored.gaps, intent);
+    markSaved({ values, cover: coverId });
+    if (published) return done(needsReviewer ? "Đã lưu. Người xem lại nhận email báo." : "Đã lưu");
+    if (intent === "draft") return done("Đã lưu nháp");
+
+    const live = await publishSavedPost(stored.value.id, {
+      version: stored.value.version,
+      reviewer: values.reviewer,
+      rights: values.rights,
+    });
+    if (!live.ok) return fail(live.message, live.gaps, intent);
+    done("Đã đăng. Người xem lại nhận email báo.");
   });
+
+  const hide = async () => {
+    if (!post) return;
+    const hidden = await hideSavedPost(post.id);
+    if (!hidden.ok) return showToast(hidden.message);
+    done("Đã ẩn khỏi trang");
+  };
 
   return (
     <>
       <FormHead
         list={{ label: "Bài blog", href: "/nhom/bai" }}
-        current={isNew ? "Viết bài" : record?.values.title || "Chưa đặt tên"}
-        heading={isNew ? "Viết bài" : "Sửa bài"}
-        status={isNew ? undefined : status}
+        current={post ? post.values.title || "Chưa đặt tên" : "Viết bài"}
+        heading={post ? "Sửa bài" : "Viết bài"}
+        status={post ? status : undefined}
       >
         {status === "draft" && <span className="phu nho">Tự lưu nháp mỗi 10 giây</span>}
       </FormHead>
       <FormProvider {...form}>
         <GapsContext value={result.gaps}>
           <form ref={element} onSubmit={submit} noValidate>
-            <PostFields version={version} />
+            <PostFields version={round} items={items} coverId={coverId} onCover={setCoverId} />
             <PublishSection
-              reviewers={REVIEWERS}
+              reviewers={reviewers}
               form={element}
               status={status}
               intent={result.intent}
               rights={form.register("rights")}
               reviewer={form.register("reviewer")}
-              preview={isNew || !record ? undefined : `/blog/${record.slug}`}
-              onHide={() => {
-                if (!record) return;
-                hidePost(record.slug);
-                router.push("/nhom/bai");
-                showToast("Đã ẩn khỏi trang");
-              }}
+              busy={form.formState.isSubmitting}
+              preview={post ? `/blog/${post.slug}` : undefined}
+              onHide={hide}
             />
           </form>
         </GapsContext>

@@ -1,6 +1,18 @@
+export {
+  countUnseenNeeds,
+  findPost,
+  findPostStatus,
+  findTeamPost,
+  listAttachableItems,
+  listBlogPosts,
+  listNeeds,
+  listPublicPaths,
+  listTeamPosts,
+} from "./db/blog.ts";
 export * from "./db/catalog.ts";
 export { createDb, type Db } from "./db/client.ts";
 export * from "./db/identity.ts";
+export { needsUnitOfWork } from "./db/needs.ts";
 export {
   findImage,
   findTeamItem,

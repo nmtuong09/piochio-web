@@ -1,33 +1,36 @@
+import { canSeePost } from "@piochio/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getViewer } from "@/app/viewer";
 import { PostArticle } from "@/features/blog/post-article";
 import { Comments } from "@/features/community/comments";
-import { findPost } from "@/mock";
 import { commentsFor } from "@/mock/community-feedback";
+import { getPost } from "@/server/blog";
 import { getPublishedItems } from "@/server/catalog";
+import { shareMeta } from "@/server/share-meta";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
 export const instant = false;
 
 type Props = { params: Promise<{ slug: string }> };
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const post = await getPost((await params).slug);
+  if (post?.status !== "published") return {};
+  return shareMeta({
+    path: `/blog/${post.slug}`,
+    title: post.title,
+    description: post.summary,
+    image: post.art,
+    article: true,
+  });
+}
+
 /** Bài chưa đăng hoặc đã ẩn chỉ thành viên nhóm xem được. */
-async function loadPost({ params }: Props) {
-  const { slug } = await params;
-  const post = findPost(slug);
+export default async function PostPage({ params }: Props) {
+  const post = await getPost((await params).slug);
   const viewer = await getViewer();
-  if (!post || (post.status !== "published" && viewer.kind !== "member")) notFound();
-  return { post, viewer };
-}
-
-export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { post } = await loadPost(props);
-  return { title: post.title, description: post.summary };
-}
-
-export default async function PostPage(props: Props) {
-  const { post, viewer } = await loadPost(props);
+  if (!post || !canSeePost(post.status, viewer)) notFound();
   // Nút mở ứng dụng chỉ hiện với mục đang đăng.
   const items = await getPublishedItems(post.items);
   return (

@@ -1,4 +1,4 @@
-import type { ExperimentLine } from "@piochio/contracts";
+import type { ExperimentLine, PostDoc, PostFormValues } from "@piochio/contracts";
 import type { UnitOfWork } from "../shared/unit-of-work.ts";
 import type { Draft, StoredItem } from "./domain/draft.ts";
 
@@ -9,7 +9,43 @@ export type ItemPatch = Partial<Draft> & {
   version: number;
 };
 
+export type PublicationTarget = { itemId: string } | { postId: string };
+
+export type StoredPost = {
+  id: string;
+  slug: string;
+  status: StoredItem["status"];
+  version: number;
+  publishedAt: Date | null;
+  body: PostDoc;
+};
+
+export type PostPatch = {
+  slug?: string;
+  title?: string;
+  summary?: string;
+  category?: PostFormValues["category"];
+  body?: PostDoc;
+  coverFileId?: string | null;
+  hasAiContent?: boolean;
+  status?: StoredItem["status"];
+  publishedAt?: Date;
+  version: number;
+};
+
 export type PublishingTx = {
+  posts: {
+    lock(id: string): Promise<StoredPost | null>;
+    slugs(id: string | null): Promise<string[]>;
+    insert(post: PostPatch & { slug: string }): Promise<string>;
+    update(id: string, patch: PostPatch): Promise<void>;
+    /** Mã các mục theo slug, giữ thứ tự; slug không có thì bỏ. */
+    itemIds(slugs: string[]): Promise<string[]>;
+    setItems(id: string, itemIds: string[]): Promise<void>;
+    /** Ảnh chèn trong bài, để việc dọn file không xóa mất. */
+    setFiles(id: string, fileIds: string[]): Promise<void>;
+    formValues(id: string): Promise<PostFormValues>;
+  };
   items: {
     lock(id: string): Promise<StoredItem | null>;
     /** Mọi mục khác, để so tên trùng và đường dẫn. */
@@ -24,12 +60,17 @@ export type PublishingTx = {
   files: { kinds(ids: string[]): Promise<Map<string, string>> };
   members: { names(): Promise<string[]> };
   publications: {
-    add(entry: { itemId: string; publisher: string; reviewer: string; at: Date }): Promise<string>;
+    add(
+      entry: PublicationTarget & { publisher: string; reviewer: string; at: Date },
+    ): Promise<string>;
     addToken(token: { hash: string; publicationId: string; expiresAt: Date }): Promise<void>;
-    /** Link "Tôi chưa xem mục này": khóa dòng, trả mục được gắn. */
-    lockToken(
-      hash: string,
-    ): Promise<{ itemId: string; expiresAt: Date; usedAt: Date | null } | null>;
+    /** Link "Tôi chưa xem mục này": khóa dòng, trả mục hoặc bài được gắn. */
+    lockToken(hash: string): Promise<{
+      itemId: string | null;
+      postId: string | null;
+      expiresAt: Date;
+      usedAt: Date | null;
+    } | null>;
     useToken(hash: string, at: Date): Promise<void>;
   };
   jobs: { reviewNotice(publicationId: string, token: string): Promise<void> };

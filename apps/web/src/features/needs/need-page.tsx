@@ -6,9 +6,6 @@ import { EmptyState } from "@/ui/empty-state";
 import { Wrap } from "@/ui/layout";
 import { NeedForm } from "./need-form";
 
-// Bản giả lập giới hạn 3 lần một ngày; G2 kiểm ở máy chủ.
-let sentCount = 0;
-
 export function NeedPage({
   state,
   scene,
@@ -19,6 +16,7 @@ export function NeedPage({
   contactEmail: string;
 }) {
   const [sent, setSent] = useState(state === "xong");
+  const [limited, setLimited] = useState(state === "chan");
   if (sent) {
     return (
       <Wrap>
@@ -38,7 +36,6 @@ export function NeedPage({
       </Wrap>
     );
   }
-  const blocked = state === "chan" || sentCount >= 3;
   return (
     <Wrap>
       <div className="haimat">
@@ -47,15 +44,15 @@ export function NeedPage({
             <h1>Thầy cô đang cần gì?</h1>
             <p>Kể thứ chợ chưa có. Mất khoảng một phút, không cần tài khoản.</p>
           </div>
-          {blocked ? (
+          {limited ? (
             <div className="bao v" role="alert">
               <p>Hôm nay thầy cô đã gửi 3 lần. Mai gửi tiếp giúp nhóm nhé.</p>
             </div>
           ) : (
             <NeedForm
               contactEmail={contactEmail}
+              onLimit={() => setLimited(true)}
               onSent={() => {
-                sentCount += 1;
                 setSent(true);
                 window.scrollTo(0, 0);
               }}

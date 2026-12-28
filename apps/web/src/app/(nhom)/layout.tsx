@@ -1,8 +1,10 @@
+import { countUnseenNeeds } from "@piochio/adapters";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getViewer } from "@/app/viewer";
 import { readPublicEnv } from "@/env";
 import { TeamNav } from "@/features/team/team-nav";
+import { server } from "@/server/context";
 import { Footer } from "@/ui/footer";
 import { Header } from "@/ui/header";
 import { Wrap } from "@/ui/layout";
@@ -26,7 +28,7 @@ export default async function TeamLayout({ children }: { children: ReactNode }) 
       <main id="noi-dung">
         <Wrap>
           <div className="nh">
-            <TeamNav />
+            <TeamNav unseenNeeds={await countUnseenNeeds(server().db)} />
             <div>{children}</div>
           </div>
         </Wrap>

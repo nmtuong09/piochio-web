@@ -15,9 +15,11 @@ export async function sendReviewNotice(
     title: string;
     publisher: string;
     slug: string;
+    post: boolean;
   }>(sql`
     select m.email as to, coalesce(i.title, p.title) as title,
-           pub.published_by_name as publisher, coalesce(i.slug, p.slug) as slug
+           pub.published_by_name as publisher, coalesce(i.slug, p.slug) as slug,
+           pub.post_id is not null as post
     from publications pub
     join members m on m.name = pub.reviewer_name
     left join items i on i.id = pub.item_id
@@ -31,9 +33,9 @@ export async function sendReviewNotice(
     subject: `[Piochio] Bạn được ghi là đã xem lại "${row.title}"`,
     text: [
       `${row.publisher} vừa đăng "${row.title}" và chọn bạn là người đã xem lại.`,
-      `Xem trang: ${appOrigin}/cho/${row.slug}`,
+      `Xem trang: ${appOrigin}/${row.post ? "blog" : "cho"}/${row.slug}`,
       "",
-      "Nếu bạn chưa xem mục này, mở link dưới rồi bấm nút xác nhận. Mục sẽ bị ẩn.",
+      `Nếu bạn chưa xem ${row.post ? "bài" : "mục"} này, mở link dưới rồi bấm nút xác nhận. Nó sẽ bị ẩn.`,
       `${appOrigin}/xem-lai/${token}`,
       "Link dùng một lần, hết hạn sau 7 ngày.",
     ].join("\n"),

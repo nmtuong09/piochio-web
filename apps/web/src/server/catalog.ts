@@ -2,6 +2,7 @@
 import "server-only";
 import {
   findItemBySlug,
+  findPost,
   listExperiments,
   listItemExperiments,
   listLivestreamItems,
@@ -89,10 +90,17 @@ export const getItem = cache(async (slug: string) => {
     ...rest
   } = row;
   const { guideSlug, guideTitle, guideStatus, ...card } = rest;
+  const link = guideUrl ? URL.parse(guideUrl) : null;
+  const ownPost =
+    link?.origin === server().env.APP_ORIGIN ? /^\/blog\/([^/]+)$/.exec(link.pathname)?.[1] : null;
+  const linked = ownPost ? await findPost(server().db, ownPost) : null;
+  const guide = linked
+    ? { slug: linked.slug, title: linked.title, status: linked.status }
+    : { slug: guideSlug, title: guideTitle, status: guideStatus };
   const item: Item = {
     ...toItem(card),
     description: description.split(/\n{2,}/).filter(Boolean),
-    guideUrl,
+    guideUrl: ownPost ? null : guideUrl,
     source,
     file:
       row.type === "material" && fileMime && fileSize
@@ -111,8 +119,8 @@ export const getItem = cache(async (slug: string) => {
     item,
     fileId,
     guide:
-      guideSlug && guideTitle && guideStatus === "published"
-        ? { slug: guideSlug, title: guideTitle }
+      guide.slug && guide.title && guide.status === "published"
+        ? { slug: guide.slug, title: guide.title }
         : undefined,
   };
 });

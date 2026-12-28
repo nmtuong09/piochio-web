@@ -1,5 +1,5 @@
 /** Dữ liệu biểu mẫu mục: đọc ở máy chủ, dùng ở trình duyệt. */
-import { findTeamItem, listMembers } from "@piochio/adapters";
+import { findTeamItem, findTeamPost, listAttachableItems, listMembers } from "@piochio/adapters";
 import { SELF_REVIEWER } from "@piochio/contracts";
 import "server-only";
 import { server } from "@/server/context";
@@ -17,3 +17,7 @@ export async function reviewersFor(name: string): Promise<Reviewer[]> {
 }
 
 export const teamItem = (slug: string) => findTeamItem(server().db, slug);
+
+export type EditedPost = NonNullable<Awaited<ReturnType<typeof findTeamPost>>>;
+export const teamPost = (slug: string) => findTeamPost(server().db, slug);
+export const attachableItems = () => listAttachableItems(server().db);

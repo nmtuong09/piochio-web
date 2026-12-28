@@ -61,6 +61,16 @@
 - 28/12 G3: Chưa dùng `use cache` và `revalidateTag` (hẹn trước ở G2): trang chợ đọc thẳng database nên ẩn mục có tác dụng ngay. Thêm cache khi đo thấy cần.
 - 28/12 G3: Hỏi lại điều khoản khi đổi phiên bản (`/api/account/consent`) làm ở G7 cùng tài khoản giáo viên.
 - 28/12 G3: Quyết định về báo cáo không còn ẩn mục ở giao diện giả; nối thật ở G10.2.
+- 28/12 G4: Bài gắn được nhiều mục (theo "Dữ liệu bài blog"); giữ ô chọn như bản mẫu, mục đã chọn hiện thành danh sách bên dưới.
+- 28/12 G4: Trang nhu cầu thêm ô lọc theo môn cạnh ô cấp học (FR-QT-01).
+- 28/12 G4: Đăng bài đòi có nội dung và khai "có nội dung do AI viết không". Đã sửa kiểm thử cũ theo.
+- 28/12 G4: Tác giả bài luôn là "Nhóm Piochio" vì biểu mẫu soạn bài đã duyệt không có ô tác giả.
+- 28/12 G4: Mục chưa ghi bài hướng dẫn thì lấy bài Hướng dẫn đã đăng mới nhất gắn mục đó. Link hướng dẫn trỏ về bài của trang này chỉ hiện khi bài đang đăng.
+- 28/12 G4: Ảnh và video trong bài chỉ lưu mã; ảnh dán từ trang khác bị bỏ. Thêm hộp nhỏ để nhập link và link YouTube (bản mẫu chỉ có nút).
+- 28/12 G4: Tắt gửi thẻ mô tả muộn (`htmlLimitedBots`) để mọi máy quét link, kể cả Zalo, đọc được trong `<head>`.
+- 28/12 G4: Trang không có ảnh chụp dùng `public/mau/chia-se.png` khi chia sẻ, vì Facebook và Zalo không đọc SVG.
+- 28/12 G4: Giới hạn nhu cầu 3 lần mỗi ngày (giờ Việt Nam) đếm trong bảng `needs`, thêm trần theo giờ vì xóa cookie là có mã trình duyệt mới.
+- 28/12 G4: Bài mẫu bỏ khối video giả, vì không có video thật để nhúng.
 
 ## Để ý ở giai đoạn sau
 
@@ -68,3 +78,4 @@
 - G3, G4: mục gọi AI cần ô xác nhận đã nối máy chủ (kế hoạch 6.3); bản mẫu chưa có ô và câu chữ.
 - G3.2: ô "Bản thử" trong biểu mẫu mục vẫn chưa có (bản mẫu không có ô).
 - G7: biểu mẫu thí nghiệm chưa thu ảnh và ô "đổi được".
+- G5: biểu mẫu soạn bài chưa có ô tác giả ("Dữ liệu bài blog" cho chọn tên thành viên).

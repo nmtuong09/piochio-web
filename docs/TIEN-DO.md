@@ -60,7 +60,7 @@ Bài blog không có vẫn trả mã 200, vì blog còn là dữ liệu giả; l
 
 Vẫn là dữ liệu giả: blog, khu của nhóm, tài khoản, bình luận, đánh giá, AI, đăng nhập.
 
-## G3. Khu của nhóm chạy thật (28/12/2026): xong, chờ duyệt
+## G3. Khu của nhóm chạy thật (28/12/2026): đã duyệt
 
 | Việc                                                    | Trạng thái            | Cách đã kiểm                                                                                                                             |
 | ------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -77,6 +77,21 @@ Chưa làm: gửi email thật qua SMTP (email ghi vào `.data/outbox`, `worker`
 
 Vẫn là dữ liệu giả: blog, nhu cầu, báo cáo, tài khoản, bình luận, đánh giá, AI, đăng nhập của giáo viên.
 
+## G4. Blog và nhu cầu (28/12/2026): xong, chờ duyệt
+
+| Việc                                                                  | Trạng thái | Cách đã kiểm                                                                                                                   |
+| --------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| G4.1 Soạn, đăng, sửa, ẩn bài, gắn mục của chợ                         | Xong       | Kiểm thử trên PostgreSQL thật (thiếu mục gắn, quyền, người xem; dán mã độc); `pnpm verify:g4` soạn một bài có ảnh, link, video |
+| G4.2 Trang blog, bài viết, video, khối mở ứng dụng                    | Xong       | `pnpm verify:g4`: mục còn nháp thì nút ẩn, đăng mục thì nút hiện                                                               |
+| G4.3 Chia sẻ, ô xem trước, `sitemap.xml`, `robots.txt`, tiêu đề riêng | Xong       | Đọc mã nguồn trang bằng tên máy quét của Facebook và Zalo                                                                      |
+| G4.4 Gửi nhu cầu, trang xem nhu cầu, xóa sau 12 tháng                 | Xong       | Lần thứ 4 trong ngày bị chặn, kể cả gửi cùng lúc; kiểm thử việc xóa                                                            |
+
+Chưa kiểm: dán link thật vào Facebook, Zalo (trang chưa lên mạng); phát video YouTube thật; người không biết code tự viết một bài; điện thoại thật, Safari.
+
+Chưa làm: đo lượt đọc, lượt bấm mở ứng dụng và lượt chia sẻ (G5.2); bình luận (G10.1).
+
+Vẫn là dữ liệu giả: báo cáo, tài khoản, bình luận, đánh giá, AI, đăng nhập của giáo viên.
+
 ## Kế tiếp
 
-G4: blog. GA (game và asset 3D) làm song song được.
+G5: nội dung ba trang giới thiệu, điều khoản, dữ liệu cá nhân; đo sự kiện; rà an toàn, tốc độ, bàn phím. GA (game và asset 3D) làm song song được.

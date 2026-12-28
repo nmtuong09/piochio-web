@@ -1,5 +1,5 @@
-import { findItemAccess } from "@piochio/adapters";
-import { canOpenItem, canSeeItem } from "@piochio/core";
+import { findItemAccess, findPostStatus } from "@piochio/adapters";
+import { canOpenItem, canSeeItem, canSeePost } from "@piochio/core";
 import { type NextRequest, NextResponse } from "next/server";
 import { HIDDEN_SLUG_HEADER } from "@/lib/hidden-slug";
 import { server } from "@/server/context";
@@ -20,7 +20,7 @@ export async function proxy(request: NextRequest) {
   // Chuyển trang trong ứng dụng không cần mã trả về, bỏ qua để khỏi đọc database hai lần.
   if (request.headers.get("sec-fetch-dest") === "empty") return pass();
 
-  const [, , rawSlug = "", open] = request.nextUrl.pathname.split("/");
+  const [, area, rawSlug = "", open] = request.nextUrl.pathname.split("/");
   let slug: string;
   try {
     slug = decodeURIComponent(rawSlug);
@@ -28,6 +28,11 @@ export async function proxy(request: NextRequest) {
     return missing();
   }
   try {
+    if (area === "blog") {
+      const status = await findPostStatus(server().db, slug);
+      const actor = await actorFromHeaders(request.headers);
+      return status && canSeePost(status, actor) ? pass() : missing();
+    }
     const item = await findItemAccess(server().db, slug);
     const actor = await actorFromHeaders(request.headers);
     if (!item) return missing();
@@ -43,4 +48,4 @@ export async function proxy(request: NextRequest) {
   }
 }
 
-export const config = { matcher: ["/cho/:slug", "/cho/:slug/mo"] };
+export const config = { matcher: ["/cho/:slug", "/cho/:slug/mo", "/blog/:slug"] };

@@ -12,6 +12,8 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 const config: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Ô xem trước của Zalo, Facebook chỉ đọc thẻ trong <head>: không gửi thẻ muộn cho ai cả.
+  htmlLimitedBots: /.*/,
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"] } },
   },

@@ -71,21 +71,26 @@ describe("itemGaps", () => {
 });
 
 describe("postGaps", () => {
+  const post = {
+    title: "A",
+    summary: "B",
+    category: "huong-dan" as const,
+    items: [] as string[],
+    body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "C" }] }] },
+    ai: "0" as const,
+    rights: true,
+    reviewer: "x",
+  };
+  const context = { intent: "publish" as const, needsReviewer: true };
+
   it("bài Hướng dẫn sử dụng phải gắn mục", () => {
-    const gaps = postGaps(
-      {
-        title: "A",
-        summary: "B",
-        category: "huong-dan",
-        item: "",
-        body: {},
-        ai: "",
-        rights: true,
-        reviewer: "x",
-      },
-      { intent: "publish", needsReviewer: true },
-    );
-    expect(fields(gaps)).toEqual(["item"]);
+    expect(fields(postGaps(post, context))).toEqual(["item"]);
+  });
+
+  it("FR-BL-04: thiếu nội dung hoặc chưa khai AI thì không đăng được", () => {
+    const empty = { type: "doc", content: [{ type: "paragraph", content: [] }] };
+    const gaps = postGaps({ ...post, items: ["m"], body: empty, ai: "" }, context);
+    expect(fields(gaps)).toEqual(["body", "ai"]);
   });
 });
 

@@ -28,7 +28,7 @@ Chỉ có khi chạy `pnpm dev`:
 - <http://localhost:3000/dev/man-hinh>: 76 màn và trạng thái, bấm là mở đúng màn, đúng vai.
 - <http://localhost:3000/dev/ui>: các thành phần dùng chung.
 
-Chợ, trang chủ, phòng thí nghiệm và mục trong khu của nhóm đọc database. Blog, nhu cầu, báo cáo, tài khoản, bình luận và AI vẫn là dữ liệu giả.
+Chợ, trang chủ, phòng thí nghiệm, blog, nhu cầu và khu của nhóm đọc database. Báo cáo, tài khoản, bình luận và AI vẫn là dữ liệu giả.
 
 Khi `DEV_LOGIN` bật, trang đăng nhập có nút "Đăng nhập thử bằng tài khoản mẫu". Khu của nhóm ở <http://localhost:3000/nhom>. Email không gửi đi mà ghi vào `.data/outbox`.
 
@@ -41,6 +41,7 @@ pnpm shots   # ảnh ghép trong docs/man-hinh/, không đưa vào git
 pnpm flows   # đi bảy luồng ở 360px bằng bàn phím
 pnpm verify:g2  # đi các điều kiện nghiệm thu của G2
 pnpm verify:g3  # của G3; tắt worker đang chạy trước, script tự bật
+pnpm verify:g4  # của G4
 ```
 
 Cổng 5434 đã có chương trình khác dùng thì đổi `DB_PORT` và cổng trong ba địa chỉ database ở `.env`, rồi chạy lại `pnpm db:up` và `pnpm db:setup`.

@@ -1,7 +1,8 @@
 import { POST_CATEGORIES } from "@piochio/contracts";
 import type { ReactNode } from "react";
 import { Art } from "@/art/art";
-import { formatDate, type Item, type Post } from "@/mock";
+import type { Item } from "@/data/types";
+import type { BlogPost } from "@/server/blog";
 import { Breadcrumb, Wrap } from "@/ui/layout";
 import { ShareButton } from "@/ui/share-button";
 import { PostBody } from "./post-body";
@@ -12,7 +13,7 @@ export function PostArticle({
   items,
   children,
 }: {
-  post: Post;
+  post: BlogPost;
   items: Item[];
   children: ReactNode;
 }) {
@@ -25,9 +26,9 @@ export function PostArticle({
             { label: POST_CATEGORIES[post.category], href: `/blog?cm=${post.category}` },
           ]}
         />
-        <h1>{post.title}</h1>
+        <h1>{post.title || "Chưa đặt tên"}</h1>
         <p className="phu">
-          Nhóm Piochio, {formatDate(post.publishedAt)}
+          {post.author}, {post.date || "bản nháp"}
           {post.hasAiContent && (
             <>
               {" "}
@@ -38,7 +39,7 @@ export function PostArticle({
         <div className="bia2">
           <Art name={post.art} />
         </div>
-        <PostBody post={post} items={items} />
+        <PostBody body={post.body} items={items} />
         <div className="hang">
           <ShareButton path={`/blog/${post.slug}`} label="Chia sẻ bài này" size="normal" />
         </div>

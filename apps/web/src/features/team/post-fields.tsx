@@ -1,18 +1,45 @@
 "use client";
 
 import { POST_CATEGORIES, type PostFormValues } from "@piochio/contracts";
+import { use } from "react";
 import { useController, useFormContext } from "react-hook-form";
-import { allItems } from "@/mock";
+import { Art } from "@/art/art";
+import { Button } from "@/ui/button";
+import { showToast } from "@/ui/toast";
 import { BodyEditor } from "./body-editor";
-import { Choices, FileBox, Row } from "./form-bits";
+import { Choices, FileBox, GapsContext, Row } from "./form-bits";
+import { uploadFile } from "./item-api";
 
 const YES_NO = { "1": "Có", "0": "Không" };
 
+export type Attachable = { slug: string; title: string; status: string };
+
+const nameOf = (item: Attachable) =>
+  `${item.title || "Chưa đặt tên"}${item.status === "draft" ? " (Nháp)" : ""}`;
+
 /** `version` đổi thì dựng lại trình soạn với nội dung mới. */
-export function PostFields({ version }: { version: number }) {
+export function PostFields({
+  version,
+  items,
+  coverId,
+  onCover,
+}: {
+  version: number;
+  items: Attachable[];
+  coverId: string | null;
+  onCover: (id: string | null) => void;
+}) {
   const { register, control } = useFormContext<PostFormValues>();
   const body = useController({ control, name: "body" });
-  const items = allItems.filter((item) => item.status !== "hidden");
+  const attached = useController({ control, name: "items" });
+  const chosen = attached.field.value;
+  const gaps = use(GapsContext);
+  const setCover = async ([file]: File[]) => {
+    if (!file) return;
+    const sent = await uploadFile(file, "image");
+    if (!sent.ok) return showToast(sent.message);
+    onCover(sent.value.id);
+  };
   return (
     <section className="phanf">
       <Row label="Tiêu đề" name="title">
@@ -28,24 +55,80 @@ export function PostFields({ version }: { version: number }) {
         hint="Bài Hướng dẫn sử dụng phải gắn ít nhất một mục. Mục còn Nháp thì nút mở tự hiện khi mục được đăng."
       >
         {(id) => (
-          <select id={id} {...register("item")}>
-            <option value="">Chưa gắn</option>
-            {items.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.title || "Chưa đặt tên"}
-                {item.status === "draft" ? " (Nháp)" : ""}
-              </option>
-            ))}
-          </select>
+          <>
+            <select
+              id={id}
+              value=""
+              onChange={(event) => {
+                const slug = event.target.value;
+                if (slug) attached.field.onChange([...chosen, slug]);
+              }}
+            >
+              <option value="">{chosen.length ? "Gắn thêm mục" : "Chưa gắn"}</option>
+              {items
+                .filter((item) => !chosen.includes(item.slug))
+                .map((item) => (
+                  <option key={item.slug} value={item.slug}>
+                    {nameOf(item)}
+                  </option>
+                ))}
+            </select>
+            {chosen.length > 0 && (
+              <ul className="bl" style={{ padding: 0 }}>
+                {chosen.map((slug) => {
+                  const item = items.find((one) => one.slug === slug);
+                  const name = item ? nameOf(item) : `${slug} (Đã ẩn)`;
+                  return (
+                    <li key={slug} className="hang giua">
+                      <span>{name}</span>
+                      <Button
+                        variant="text"
+                        aria-label={`Bỏ ${name}`}
+                        onClick={() =>
+                          attached.field.onChange(chosen.filter((one) => one !== slug))
+                        }
+                      >
+                        Bỏ
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </>
         )}
       </Row>
       <FileBox
         title="Ảnh đại diện"
         note="Tối đa 2 MB. Không có thì dùng ảnh mặc định"
         action="Chọn ảnh"
+        name="cover"
+        accept="image/jpeg,image/png,image/webp"
+        onPick={setCover}
+      >
+        {coverId && (
+          <div style={{ width: 200, margin: "0 auto 12px" }}>
+            <div style={{ borderRadius: 10, overflow: "hidden", aspectRatio: "16/10" }}>
+              <Art name={`/api/files/${coverId}`} alt="Ảnh đại diện" />
+            </div>
+            <Button variant="text" onClick={() => onCover(null)}>
+              Bỏ ảnh đại diện
+            </Button>
+          </div>
+        )}
+      </FileBox>
+      <BodyEditor
+        key={version}
+        content={body.field.value}
+        onChange={body.field.onChange}
+        missing={gaps.some((gap) => gap.field === "body")}
       />
-      <BodyEditor key={version} content={body.field.value} onChange={body.field.onChange} />
-      <Choices label="Có nội dung do AI viết không?" options={YES_NO} field={register("ai")} />
+      <Choices
+        label="Có nội dung do AI viết không?"
+        name="ai"
+        options={YES_NO}
+        field={register("ai")}
+      />
     </section>
   );
 }

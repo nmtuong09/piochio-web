@@ -58,7 +58,7 @@ function document(lines: string[]) {
       }
       if (!line.startsWith("-")) return paragraph(line);
       return {
-        type: "bulletList",
+        type: "orderedList",
         content: line
           .slice(1)
           .split("|")

@@ -1,5 +1,5 @@
 /** Gọi API của nhóm từ trình duyệt. */
-import type { Gap, ItemSave, PublishRequest } from "@piochio/contracts";
+import type { Gap, ItemSave, PostSave, PublishRequest } from "@piochio/contracts";
 
 type Saved = { id: string; slug: string; version: number };
 export type Outcome<T> = { ok: true; value: T } | { ok: false; message: string; gaps: Gap[] };
@@ -34,3 +34,12 @@ export function uploadFile(file: File, kind: "image" | "document" | "app_html") 
   form.set("file", file);
   return send<{ id: string; name: string }>("/api/team/files", { method: "POST", body: form });
 }
+
+export const createPost = (input: PostSave) => send<Saved>("/api/team/posts", json("POST", input));
+export const updatePost = (id: string, input: PostSave) =>
+  send<Saved>(`/api/team/posts/${id}`, json("PATCH", input));
+export const publishSavedPost = (id: string, input: PublishRequest) =>
+  send<Saved>(`/api/team/posts/${id}/publish`, json("POST", input));
+export const hideSavedPost = (id: string) =>
+  send<Saved>(`/api/team/posts/${id}/hide`, json("POST"));
+export const seeNeed = (id: string) => send<object>(`/api/team/needs/${id}/seen`, json("POST"));

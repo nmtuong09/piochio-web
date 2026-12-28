@@ -30,6 +30,7 @@
     "flows": "node --env-file=.env scripts/thu-luong.ts",
     "verify:g2": "node --env-file=.env scripts/thu-g2.ts",
     "verify:g3": "node --env-file=.env scripts/thu-g3.ts",
+    "verify:g4": "node --env-file=.env scripts/thu-g4.ts",
     "member:add": "node --env-file=.env scripts/member-add.ts"
   },
   "devDependencies": {

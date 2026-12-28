@@ -1,23 +1,18 @@
 import { POST_CATEGORIES } from "@piochio/contracts";
 import Link from "next/link";
-import type { Post } from "@/data/types";
 import { LinkButton } from "@/ui/button";
-import { PostCard } from "@/ui/cards";
+import { PostCard, type PostCardData } from "@/ui/cards";
 import { EmptyState } from "@/ui/empty-state";
 import { Wrap } from "@/ui/layout";
-import { toPostCard } from "./post-view";
 
 export function BlogList({
   posts,
   category,
-  forceEmpty,
 }: {
-  posts: Post[];
+  posts: PostCardData[];
   category: string | undefined;
-  forceEmpty: boolean;
 }) {
-  const found = forceEmpty ? [] : posts.filter((post) => !category || post.category === category);
-  const [first, ...rest] = found.map(toPostCard);
+  const [first, ...rest] = posts;
   return (
     <Wrap>
       <div className="dautrang">

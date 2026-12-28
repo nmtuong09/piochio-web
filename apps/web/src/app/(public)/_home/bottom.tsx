@@ -1,10 +1,8 @@
 import { Audience, Mascot } from "@/art/figures";
-import { toPostCard } from "@/features/blog/post-view";
 import { BoatTeaser } from "@/features/player/boat-teaser";
-import { publishedPosts } from "@/mock";
 import { quizzes } from "@/mock/quizzes";
 import { LinkButton } from "@/ui/button";
-import { PostCard } from "@/ui/cards";
+import { PostCard, type PostCardData } from "@/ui/cards";
 import { Wrap } from "@/ui/layout";
 
 export function TryQuestion() {
@@ -50,8 +48,8 @@ const AUDIENCES = [
   },
 ] as const;
 
-export function AudienceAndNews({ hidePosts }: { hidePosts: boolean }) {
-  const [lead, ...rest] = publishedPosts().slice(0, 3);
+export function AudienceAndNews({ posts }: { posts: PostCardData[] }) {
+  const [lead, ...rest] = posts;
   return (
     <Wrap>
       <section className="khoi">
@@ -68,7 +66,7 @@ export function AudienceAndNews({ hidePosts }: { hidePosts: boolean }) {
           ))}
         </div>
       </section>
-      {!hidePosts && lead && (
+      {lead && (
         <section className="khoi">
           <div className="hang giua">
             <h2>Mới trên blog</h2>
@@ -77,10 +75,10 @@ export function AudienceAndNews({ hidePosts }: { hidePosts: boolean }) {
             </LinkButton>
           </div>
           <div className="blog3">
-            <PostCard post={toPostCard(lead)} size="lon" />
+            <PostCard post={lead} size="lon" />
             <div className="cot">
               {rest.map((post) => (
-                <PostCard key={post.slug} post={toPostCard(post)} size="ngang" />
+                <PostCard key={post.href} post={post} size="ngang" />
               ))}
             </div>
           </div>

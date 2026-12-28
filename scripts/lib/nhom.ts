@@ -43,12 +43,15 @@ export function emails(dataDir: string): string[] {
 
 type Query = (text: string, values?: unknown[]) => Promise<unknown>;
 
-/** Xóa mục thử theo tiền tố tên, kèm file đã tải lên cho chúng. */
+/** Xóa mục và bài thử theo tiền tố tên, kèm file đã tải lên cho chúng. */
 export async function removeTestItems(query: Query, prefix: string) {
+  await query("delete from posts where title like $1", [`${prefix}%`]);
   await query("delete from items where title like $1", [`${prefix}%`]);
   await query(
     `delete from files f where f.storage_key like 'tai-len/%'
        and not exists (select 1 from item_images i where i.file_id = f.id)
-       and not exists (select 1 from items i where i.file_id = f.id)`,
+       and not exists (select 1 from items i where i.file_id = f.id)
+       and not exists (select 1 from posts p where p.cover_file_id = f.id)
+       and not exists (select 1 from post_files p where p.file_id = f.id)`,
   );
 }

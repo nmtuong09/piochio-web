@@ -18,7 +18,7 @@ import {
   type StoredItem,
   toDraft,
 } from "../domain/draft.ts";
-import type { PublishingTx, PublishingUnitOfWork, Tokens } from "../ports.ts";
+import type { PublicationTarget, PublishingTx, PublishingUnitOfWork, Tokens } from "../ports.ts";
 
 export type PublishingError =
   { code: "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" } | { code: "INCOMPLETE"; gaps: Gap[] };
@@ -35,13 +35,13 @@ export type PublishingDeps = {
 
 export type SavedItem = { id: string; slug: string; version: number; status: StoredItem["status"] };
 
-type Member = Extract<Actor, { kind: "member" }>;
+export type Member = Extract<Actor, { kind: "member" }>;
 
-const incomplete = (gaps: Gap[]) => err({ code: "INCOMPLETE" as const, gaps });
+export const incomplete = (gaps: Gap[]) => err({ code: "INCOMPLETE" as const, gaps });
 const REVIEW_DAYS = 7;
 
 /** BR-01, BR-03: xác nhận quyền, và một thành viên khác đã xem lại. */
-async function reviewGaps(
+export async function reviewGaps(
   tx: PublishingTx,
   actor: Member,
   { reviewer, rights }: { reviewer: string; rights: boolean },
@@ -58,16 +58,16 @@ async function reviewGaps(
 }
 
 /** Ghi ai đăng, ai xem, rồi đưa email vào hàng đợi trong cùng giao dịch. */
-async function recordPublication(
+export async function recordPublication(
   deps: PublishingDeps,
   tx: PublishingTx,
   actor: Member,
-  itemId: string,
+  target: PublicationTarget,
   reviewer: string,
 ) {
   const at = deps.clock.now();
   const publicationId = await tx.publications.add({
-    itemId,
+    ...target,
     publisher: actor.name,
     reviewer,
     at,
@@ -144,7 +144,7 @@ export const saveItem =
         id,
         draft.appGroup === "lab" ? parseExperiments(values.experiments).lines : [],
       );
-      if (review) await recordPublication(deps, tx, actor, id, values.reviewer);
+      if (review) await recordPublication(deps, tx, actor, { itemId: id }, values.reviewer);
       return ok({ id, slug, version, status: current?.status ?? "draft" });
     });
   };
@@ -197,7 +197,7 @@ export const publishItem =
         publishedAt: item.publishedAt ?? deps.clock.now(),
         version,
       });
-      await recordPublication(deps, tx, actor, item.id, input.reviewer);
+      await recordPublication(deps, tx, actor, { itemId: item.id }, input.reviewer);
       return ok({ id: item.id, slug, version, status: "published" });
     });
   };
@@ -226,7 +226,13 @@ export const rejectReview =
       const now = deps.clock.now();
       if (!found || found.usedAt || found.expiresAt <= now) return err({ code: "NOT_FOUND" });
       await tx.publications.useToken(hash, now);
-      const item = await tx.items.lock(found.itemId);
+      if (found.postId) {
+        const post = await tx.posts.lock(found.postId);
+        if (post?.status !== "published") return ok({ hidden: false });
+        await tx.posts.update(post.id, { status: "hidden", version: post.version + 1 });
+        return ok({ hidden: true });
+      }
+      const item = found.itemId ? await tx.items.lock(found.itemId) : null;
       if (item?.status !== "published") return ok({ hidden: false });
       await tx.items.update(item.id, { status: "hidden", version: item.version + 1 });
       return ok({ hidden: true });

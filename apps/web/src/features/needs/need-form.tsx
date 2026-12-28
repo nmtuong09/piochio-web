@@ -5,6 +5,7 @@ import { AREAS, type NeedInput, needSchema, SUBJECTS } from "@piochio/contracts"
 import { useForm } from "react-hook-form";
 import { Button } from "@/ui/button";
 import { Field } from "@/ui/field";
+import { showToast } from "@/ui/toast";
 import { GradeChoice } from "./grade-choice";
 
 const options = (labels: Record<string, string>) =>
@@ -14,18 +15,37 @@ const options = (labels: Record<string, string>) =>
     </option>
   ));
 
-export function NeedForm({ contactEmail, onSent }: { contactEmail: string; onSent: () => void }) {
+export function NeedForm({
+  contactEmail,
+  onSent,
+  onLimit,
+}: {
+  contactEmail: string;
+  onSent: () => void;
+  onLimit: () => void;
+}) {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<NeedInput>({
     resolver: zodResolver(needSchema),
     mode: "onTouched",
     defaultValues: { topic: "", description: "", email: "" },
   });
+  const send = async (input: NeedInput) => {
+    const response = await fetch("/api/needs", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    }).catch(() => null);
+    if (response?.ok) return onSent();
+    if (response?.status === 429) return onLimit();
+    const body = await response?.json().catch(() => null);
+    showToast(body?.message ?? "Chưa gửi được. Kiểm tra mạng rồi thử lại.");
+  };
   return (
-    <form className="form" noValidate onSubmit={handleSubmit(onSent)}>
+    <form className="form" noValidate onSubmit={handleSubmit(send)}>
       <GradeChoice error={errors.grade?.message} field={register("grade")} />
       <Field label="Môn hoặc lĩnh vực" error={errors.topic?.message}>
         {(aria) => (
@@ -54,7 +74,7 @@ export function NeedForm({ contactEmail, onSent }: { contactEmail: string; onSen
         {(aria) => <input type="email" autoComplete="email" {...aria} {...register("email")} />}
       </Field>
       <p className="bao t nho">Đừng ghi tên hay thông tin của học sinh.</p>
-      <Button type="submit" size="large">
+      <Button type="submit" size="large" disabled={isSubmitting}>
         Gửi cho nhóm
       </Button>
     </form>

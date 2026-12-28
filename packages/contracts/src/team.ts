@@ -35,8 +35,8 @@ export const postFormSchema = z.object({
   title: z.string().max(100),
   summary: z.string().max(160),
   category: z.enum(codes(POST_CATEGORIES)),
-  /** Slug của mục được gắn, rỗng là chưa gắn. */
-  item: z.string(),
+  /** Slug các mục được gắn, theo thứ tự chọn. */
+  items: z.array(z.string()).max(10),
   /** Nội dung dạng JSON của trình soạn, không lưu HTML. */
   body: z.record(z.string(), z.unknown()),
   ai: yesNo,
@@ -61,6 +61,14 @@ export const publishSchema = z.object({
   rights: z.boolean(),
 });
 export type PublishRequest = z.infer<typeof publishSchema>;
+
+/** Gửi lên API khi lưu một bài. */
+export const postSaveSchema = z.object({
+  values: postFormSchema,
+  coverId: z.uuid().nullable(),
+  version: z.number().int().positive().optional(),
+});
+export type PostSave = z.infer<typeof postSaveSchema>;
 
 export const reportDecisionSchema = z.object({
   reason: z.string().trim().min(1, "Ghi lý do, để người trực sau hiểu."),
@@ -162,6 +170,14 @@ export function itemGaps(
   return [...gaps, ...reviewGaps(values, context.needsReviewer)];
 }
 
+/** Có chữ, ảnh hoặc video. */
+function hasContent(node: unknown): boolean {
+  const { type, text, content } = (node ?? {}) as Record<string, unknown>;
+  if (type === "image" || type === "youtube") return true;
+  if (typeof text === "string" && text.trim()) return true;
+  return Array.isArray(content) && content.some(hasContent);
+}
+
 export function postGaps(
   values: PostFormValues,
   context: { intent: SaveIntent; needsReviewer: boolean },
@@ -170,8 +186,10 @@ export function postGaps(
   const gaps: Gap[] = [];
   if (!values.title.trim()) gaps.push({ field: "title", label: "Tên" });
   if (!values.summary.trim()) gaps.push({ field: "summary", label: "Mô tả ngắn" });
-  if (values.category === "huong-dan" && !values.item) {
+  if (!hasContent(values.body)) gaps.push({ field: "body", label: "Nội dung" });
+  if (values.category === "huong-dan" && values.items.length === 0) {
     gaps.push({ field: "item", label: "Gắn ít nhất một mục của chợ" });
   }
+  if (!values.ai) gaps.push({ field: "ai", label: "Có nội dung do AI viết không" });
   return [...gaps, ...reviewGaps(values, context.needsReviewer)];
 }
