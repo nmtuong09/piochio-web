@@ -1,0 +1,115 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ToolDef } from "./tool-def";
+import { ToolShell } from "./tool-shell";
+
+type Values = { ten: string };
+let generate: (values: Values) => Promise<string>;
+
+const tool: ToolDef<Values, string> = {
+  key: "thu",
+  resolver: async (values) => ({ values, errors: {} }),
+  defaults: { ten: "" },
+  trail: [],
+  title: "Soạn thử",
+  intro: "",
+  submitLabel: "Soạn",
+  runningTitle: "Đang soạn",
+  resultTitle: "Đã soạn xong",
+  warning: ["", ""],
+  editLabel: "Sửa yêu cầu",
+  wordNote: "",
+  documentClass: "",
+  guest: { title: "Đăng nhập để soạn", text: "" },
+  generate: (values) => generate(values),
+  sample: () => "mẫu",
+};
+
+const teacher = { kind: "teacher", name: "cô Hạnh", creditsLeft: 2 } as const;
+
+function show(viewer: Parameters<typeof ToolShell>[0]["viewer"] = teacher, state = {}) {
+  render(
+    <ToolShell tool={tool} viewer={viewer} state={state}>
+      <ToolShell.Form<Values>>
+        {(form) => <input aria-label="Tên" {...form.register("ten")} />}
+      </ToolShell.Form>
+      <ToolShell.Result<string>>{(out) => <p>{out}</p>}</ToolShell.Result>
+    </ToolShell>,
+  );
+}
+const click = async (name: string) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  });
+};
+const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+});
+beforeEach(() => {
+  vi.useFakeTimers();
+  generate = () => new Promise((resolve) => setTimeout(() => resolve("bản nháp"), 100));
+});
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.useRealTimers();
+});
+
+describe("ToolShell", () => {
+  it("soạn xong thì trừ một lượt", async () => {
+    show();
+    await click("Soạn");
+    expect(screen.getByRole("heading", { name: "Đang soạn" })).toBeTruthy();
+    await wait(100);
+    expect(screen.getByText("bản nháp")).toBeTruthy();
+    expect(screen.getByText("Còn 1 lượt tuần này.")).toBeTruthy();
+  });
+
+  it("hủy thì không mất lượt, kết quả về sau bị bỏ", async () => {
+    show();
+    await click("Soạn");
+    await click("Hủy, không mất lượt");
+    await wait(100);
+    expect(screen.queryByText("bản nháp")).toBeNull();
+    expect(screen.getByText(/còn 2 lượt/)).toBeTruthy();
+  });
+
+  it("quá 60 giây thì báo lỗi, chữ đã nhập vẫn còn", async () => {
+    generate = () => new Promise(() => {});
+    show();
+    fireEvent.change(screen.getByLabelText("Tên"), { target: { value: "Bài 1" } });
+    await click("Soạn");
+    await wait(60_000);
+    expect(screen.getByRole("alert").textContent).toContain("AI chưa soạn xong");
+    expect((screen.getByLabelText("Tên") as HTMLInputElement).value).toBe("Bài 1");
+    expect(localStorage.getItem("piochio:draft:mau:thu")).toContain("Bài 1");
+  });
+
+  it("hết lượt thì khóa nút soạn", () => {
+    show({ ...teacher, creditsLeft: 0 });
+    expect(screen.getByRole("button", { name: "Soạn" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("alert").textContent).toContain("hết lượt tuần này");
+  });
+
+  it("hỏi trước khi soạn lại", async () => {
+    show(teacher, { b: "xong" });
+    await click("Soạn lại, dùng 1 lượt");
+    expect(screen.getByRole("heading", { name: "Soạn lại từ đầu?" })).toBeTruthy();
+    await click("Soạn lại");
+    expect(screen.getByRole("heading", { name: "Đang soạn" })).toBeTruthy();
+  });
+
+  it("khách bấm soạn thì được mời đăng nhập", async () => {
+    show({ kind: "guest" });
+    await click("Soạn");
+    expect(screen.getByRole("heading", { name: "Đăng nhập để soạn" })).toBeTruthy();
+  });
+});

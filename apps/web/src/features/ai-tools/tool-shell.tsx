@@ -1,0 +1,69 @@
+"use client";
+
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type FieldValues, useForm } from "react-hook-form";
+import { Breadcrumb, Wrap } from "../../ui/layout";
+import type { Viewer } from "../../ui/viewer";
+import { type Shell, ShellContext } from "./shell-context";
+import type { ToolDef } from "./tool-def";
+import { ToolFormView } from "./tool-form-view";
+import { ToolResultView } from "./tool-result-view";
+import { ToolRunning } from "./tool-running";
+import { useDraft } from "./use-draft";
+import { type DemoState, useToolRun } from "./use-tool-run";
+
+/** Khung chung của soạn giáo án và soạn đề. */
+export function ToolShell<V extends FieldValues, Out>({
+  tool,
+  viewer,
+  state,
+  children,
+}: {
+  tool: ToolDef<V, Out>;
+  viewer: Viewer;
+  state: DemoState;
+  children: ReactNode;
+}) {
+  const [defaults] = useState(() => tool.defaults);
+  const form = useForm<V>({
+    resolver: tool.resolver,
+    // biome-ignore lint/suspicious/noExplicitAny: kiểu DefaultValues sâu của thư viện
+    defaultValues: defaults as any,
+    mode: "onTouched",
+  });
+  const run = useToolRun<V, Out>({
+    viewer,
+    state,
+    defaults,
+    generate: tool.generate,
+    sample: tool.sample,
+  });
+  const clearDraft = useDraft(tool.key, form, defaults);
+
+  // Đổi màn thì đưa tiêu điểm về tiêu đề, để trình đọc màn hình biết.
+  const root = useRef<HTMLDivElement>(null);
+  const view =
+    run.state.step === "running" || run.state.step === "result" ? run.state.step : "form";
+  const shown = useRef(view);
+  useEffect(() => {
+    if (shown.current === view) return;
+    shown.current = view;
+    root.current?.querySelector<HTMLElement>("h1")?.focus();
+  }, [view]);
+
+  const shell = { tool, form, run, isGuest: viewer.kind === "guest", clearDraft };
+  return (
+    <ShellContext value={shell as unknown as Shell}>
+      <div ref={root}>
+        <Wrap>
+          <Breadcrumb trail={tool.trail} />
+          {view === "running" && <ToolRunning title={tool.runningTitle} onCancel={run.back} />}
+          {children}
+        </Wrap>
+      </div>
+    </ShellContext>
+  );
+}
+
+ToolShell.Form = ToolFormView;
+ToolShell.Result = ToolResultView;
