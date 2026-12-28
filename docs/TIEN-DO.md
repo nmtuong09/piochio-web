@@ -15,7 +15,7 @@ Chưa làm, đúng kế hoạch: kiểm thử database bằng Testcontainers (G2
 
 Chưa kiểm: máy khác, macOS, Linux; Safari và điện thoại thật.
 
-## G1. Dựng giao diện mẫu với dữ liệu giả (28/12/2026): chờ duyệt (điểm DỪNG)
+## G1. Dựng giao diện mẫu với dữ liệu giả (28/12/2026): đã duyệt
 
 | Việc                                               | Trạng thái | Cách đã kiểm                                       |
 | -------------------------------------------------- | ---------- | -------------------------------------------------- |
@@ -32,6 +32,24 @@ Chưa làm: nút "Mở tab mới" cho game link ngoài (dữ liệu giả chưa 
 
 Mọi thứ người dùng gửi (bình luận, đánh giá, báo cáo, nhu cầu, mục, bài) chỉ giữ trong trình duyệt, tải lại là mất. AI là giả.
 
+## G2. Chợ chạy thật (28/12/2026): xong
+
+| Việc                                                             | Trạng thái | Cách đã kiểm                                                                       |
+| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
+| G2.1 Schema Drizzle, migration, dữ liệu mẫu                      | Xong       | Kiểm thử so `pg_dump` với `schema.sql`: chỉ khác cột `beta_subject`                |
+| G2.8 `UnitOfWork`, `defineRoute`, `Result`, `Clock`, `recordUse` | Xong       | Kiểm thử trên PostgreSQL thật và kiểm thử khung API                                |
+| G2.2 Danh sách, lọc, tìm, sắp xếp, phân trang                    | Xong       | FR-CHO-01, 02, 03, 08                                                              |
+| G2.3 Chi tiết, tải học liệu, mục đã ẩn                           | Xong       | `pnpm verify:g2`                                                                   |
+| G2.4 `app-host` (Rust)                                           | Xong       | 13 kiểm thử `cargo test`; ứng dụng thử bị chặn cả trong khung lẫn khi mở thẳng     |
+| G2.9 Khung chạy ứng dụng                                         | Xong       | `pnpm verify:g2`. Khung lỗi sau 10 giây chưa thử tự động                           |
+| G2.5 Đếm lượt                                                    | Xong       | Bấm 3 lần tính 1; hôm sau tính thêm 1 (kiểm thử với đồng hồ giả)                   |
+| G2.6 Phòng thí nghiệm đọc bảng `experiments`                     | Xong       | Ẩn hết mục thí nghiệm thì biến mất khỏi `/cong-cu` và trang chủ                    |
+| G2.7 Đua thuyền một file HTML                                    | Xong       | Chơi hết bằng bàn phím; ảnh thay thế khi tắt WebGL (`games/dua-thuyen/verify.mjs`) |
+
+Chưa kiểm: điện thoại thật, Safari; kho S3 (chưa làm); game link ngoài (chưa có mục mẫu); khung lỗi sau 10 giây và "Mở tab mới" chỉ mới đọc mã.
+
+Vẫn là dữ liệu giả: blog, khu của nhóm, tài khoản, bình luận, đánh giá, AI, đăng nhập.
+
 ## Kế tiếp
 
-Chờ người giao việc so với bản mẫu và duyệt. Sau đó G2: database và dữ liệu thật.
+G3: đăng nhập cho thành viên nhóm, tải file, tạo, đăng và ẩn mục; `worker` gửi email. GA (game và asset 3D) làm song song được.

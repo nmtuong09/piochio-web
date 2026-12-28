@@ -16,6 +16,9 @@ pnpm install
 pnpm env:setup   # tạo .env từ .env.example, tự sinh mật khẩu và khóa
 pnpm db:up       # PostgreSQL 18 trong Docker, cổng 5434
 pnpm db:setup    # tạo ba tài khoản database
+pnpm db:migrate  # tạo bảng
+pnpm db:seed     # nạp dữ liệu mẫu
+pnpm apps:up     # dịch vụ app-host, cổng 4000 (lần đầu build Rust hơi lâu)
 pnpm dev         # http://localhost:3000
 ```
 
@@ -24,16 +27,19 @@ Chỉ có khi chạy `pnpm dev`:
 - <http://localhost:3000/dev/man-hinh>: 76 màn và trạng thái, bấm là mở đúng màn, đúng vai.
 - <http://localhost:3000/dev/ui>: các thành phần dùng chung.
 
-Đang dùng dữ liệu giả, chưa cần database để xem giao diện ngoài biến trong `.env`.
+Chợ, trang chủ và phòng thí nghiệm đọc database. Blog, khu của nhóm, tài khoản, bình luận và AI vẫn là dữ liệu giả.
+
+`app-host` phải mở ở `APPS_ORIGIN` (mặc định `http://127.0.0.1:4000`), khác tên máy với trang chính.
 
 So với bản mẫu (cần repo tài liệu ở `../piochio`, và một lần `pnpm exec playwright install chromium`), khi `pnpm dev` đang chạy:
 
 ```sh
 pnpm shots   # ảnh ghép trong docs/man-hinh/, không đưa vào git
 pnpm flows   # đi bảy luồng ở 360px bằng bàn phím
+pnpm verify:g2  # đi các điều kiện nghiệm thu của G2
 ```
 
-Cổng 5434 đã có người dùng thì đổi `DB_PORT` và cổng trong ba địa chỉ database ở `.env`, rồi chạy lại `pnpm db:up` và `pnpm db:setup`.
+Cổng 5434 đã có chương trình khác dùng thì đổi `DB_PORT` và cổng trong ba địa chỉ database ở `.env`, rồi chạy lại `pnpm db:up` và `pnpm db:setup`.
 
 Thiếu hoặc sai biến trong `.env` thì ứng dụng không khởi động và in ra tên biến.
 
@@ -51,17 +57,17 @@ pnpm start
 ## Kiểm tra trước khi commit
 
 ```sh
-pnpm check   # kiểu, lint, luật phụ thuộc, màu lạc, kiểm thử, build
+pnpm check   # kiểu, lint, luật phụ thuộc, màu lạc, kiểm thử, cargo test, build (cần Docker)
 pnpm format  # tự sửa định dạng
 ```
 
 ## Dữ liệu mẫu
 
-Chưa có. Lệnh `pnpm db:seed` làm ở G2.1.
+`pnpm db:seed` xóa mục, bài, nhu cầu, thành viên và giáo viên mẫu rồi nạp lại. Mọi tên bắt đầu bằng "[Mẫu]", email dùng `@example.com`. Chỉ chạy được với database trên máy.
 
 ## Thêm thành viên nhóm
 
-Chưa làm được: bảng `members` có từ G2.1, đăng nhập có từ G3.1. Khi đó mục này ghi lệnh thêm. Email thành viên không đưa vào git.
+Chưa dùng được: đăng nhập có từ G3.1, khi đó mục này ghi lệnh thêm. Email thành viên không đưa vào git.
 
 ## Cấu trúc
 
@@ -72,6 +78,6 @@ Chưa làm được: bảng `members` có từ G2.1, đăng nhập có từ G3.1
 | `packages/contracts`                   | Zod schema, kiểu dùng chung                        |
 | `packages/core`                        | Quy tắc nghiệp vụ, không import thư viện ngoài Zod |
 | `packages/adapters`                    | Database, kho file, email, AI                      |
-| `services/app-host`                    | Dịch vụ Rust trả file game (G2.4)                  |
+| `services/app-host`                    | Dịch vụ Rust trả file game                         |
 | `games`, `assets`, `packages/game-kit` | Game và model 3D (GA)                              |
 | `scripts`                              | Lệnh cài đặt và kiểm tra                           |

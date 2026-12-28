@@ -34,10 +34,21 @@
 - 28/12 G1: Kiểm bảy luồng bằng `scripts/thu-luong.ts` (`pnpm flows`), chưa dựng bộ Playwright đầy đủ.
 - 28/12 G1: Sửa khác bản mẫu cho đạt trợ năng: chữ nhỏ trên bảng đen sáng hơn; thêm tiêu đề cấp 2 ẩn trước các lưới thẻ.
 - 28/12 G1: Chợ chia 12 mục một trang theo kế hoạch (bản mẫu 9).
+- 28/12 G2: `items.beta_subject` là cột thêm duy nhất so với `schema.sql` (nhãn "Bản thử" đã duyệt).
+- 28/12 G2: Không dùng bộ chạy migration của Drizzle vì nó đòi quyền tạo schema; `migrate.ts` tự chạy các file SQL, ghi vào `public.migrations`. Phần Drizzle không tả được (`unlogged`, `deferrable`, `include`, view, quyền) viết tay ở cuối migration đầu.
+- 28/12 G2: Bản chép `schema.sql` và `quyen.sql` nằm trong `packages/adapters/src/db/` để kiểm thử so được mà không cần repo tài liệu.
+- 28/12 G2: Kiểm thử database dùng Testcontainers với `postgres:18`, tắt container dọn dẹp (Ryuk) để khỏi tải thêm image. `pnpm check` cần Docker.
+- 28/12 G2: Hình vẽ, ảnh và kiểu game của mục mẫu lấy theo `slug` từ `apps/web/src/mock`; database chỉ giữ ảnh tải lên (G3). Mục ngoài dữ liệu mẫu hiện hình chung.
+- 28/12 G2: Game mẫu khác Đua thuyền để `launch_kind = 'builtin'`, chạy bằng trình chơi giả của G1 cho tới GA.
+- 28/12 G2: Dữ liệu mẫu có 14 mục Đã đăng: 12 theo kế hoạch, thêm `cho-ban-an` và phòng thí nghiệm địa hình vì `/dev/man-hinh` trỏ tới. Lệnh nạp chỉ chạy với database trên máy và không đè mục không có tiền tố "[Mẫu]".
+- 28/12 G2: Chưa dùng `use cache` cho chợ: chưa có đường ghi nào từ web để xóa nhãn. Làm cùng `revalidateTag` ở G3.3.
+- 28/12 G2: Giới hạn "Báo cho nhóm": 5 lần một giờ mỗi `browser_id`, thêm trần chung 60 lần một giờ vì bỏ cookie là có mã mới.
+- 28/12 G2: `app-host` và web mới đọc kho file trên máy; S3 làm khi có nơi đặt máy chủ.
+- 28/12 G2: Thêm biến `APP_HOST_DB_PASSWORD` (cho `compose.yaml`) và `DATA_DIR`. `pnpm env:setup` tự thêm biến đầu vào `.env` cũ.
+- 28/12 G2: Công tắc `LESSON_PLANNER`, `EXAM_BUILDER`, `GAME_WORKSHOP`, `VIDEO_MAKER` chưa ẩn mục nào; làm ở G9 cùng API, để giao diện đã duyệt còn xem được.
+- 28/12 G2: Mục không tìm thấy vẫn có thể trả mã 200 do trang truyền dần; nội dung là trang "không tìm thấy". Xem lại ở G5.3.
 
 ## Để ý ở giai đoạn sau
 
-- G2.1: `quyen.sql` không cho `piochio_migrate` tạo schema mới, nên bảng theo dõi migration của Drizzle phải đặt ở `public`.
-- G2: mục game dùng link ngoài cần nút "Mở tab mới" (dữ liệu giả chưa có mục nào như vậy).
 - G2.1: nhãn "Bản thử" đã duyệt, nhưng biểu mẫu mục của nhóm trong bản mẫu chưa có ô nhập tên bộ môn chưa soát.
 - G3, G4: mục gọi AI cần ô xác nhận đã nối máy chủ (kế hoạch 6.3); bản mẫu chưa có ô và câu chữ.

@@ -1,7 +1,6 @@
 import { AREAS, PURPOSES, SUBJECTS } from "@piochio/contracts";
-import type { Item } from "@/mock";
 import { Button } from "@/ui/button";
-import { type Filters, topicGroups } from "./filters";
+import { type Facet, type Filters, topicGroups } from "./filters";
 
 function Group({
   legend,
@@ -43,17 +42,17 @@ function Group({
 }
 
 export function FilterPanel({
-  items,
+  facets,
   filters,
   found,
 }: {
-  items: Item[];
+  facets: Facet[];
   filters: Filters;
   found: number;
 }) {
   const { showSubjects, showAreas } = topicGroups(filters.cap);
   const count = (field: "subjects" | "areas" | "purposes") => (code: string) =>
-    items.filter((item) => (item[field] as string[]).includes(code)).length;
+    facets.filter((item) => item[field].includes(code)).length;
   return (
     <aside className="loc" id="loc" aria-label="Bộ lọc">
       <div className="hang giua daumo">

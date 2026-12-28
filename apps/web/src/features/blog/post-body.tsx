@@ -1,6 +1,6 @@
 import { gradeTheme } from "@piochio/contracts";
 import { Art } from "@/art/art";
-import type { Item, Post } from "@/mock";
+import type { Item, Post } from "@/data/types";
 import { LinkButton } from "@/ui/button";
 import { VideoBlock } from "./video-block";
 

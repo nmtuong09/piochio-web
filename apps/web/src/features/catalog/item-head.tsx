@@ -1,5 +1,5 @@
 import { GRADES, gradeTheme, PUBLISH_STATUSES, PURPOSES } from "@piochio/contracts";
-import type { Item } from "@/mock";
+import type { Item } from "@/data/types";
 import { Breadcrumb, Wrap } from "@/ui/layout";
 import { ShareButton } from "@/ui/share-button";
 import { ItemAction } from "./item-action";
@@ -64,6 +64,7 @@ export function ItemHead({ item }: { item: Item }) {
         <Breadcrumb trail={trail(item)} />
         <div className="ct">
           <ItemGallery
+            use={{ id: item.id, slug: item.slug }}
             art={item.art}
             title={item.title}
             images={item.images}

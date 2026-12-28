@@ -1,72 +1,17 @@
 /**
- * Dữ liệu giả lấy từ bản mẫu, dùng tới khi có database (G2).
- * Các phần khác của trang chỉ đọc qua các hàm ở đây.
+ * Dữ liệu giả lấy từ bản mẫu. Chợ đã đọc database (G2); blog, khu nhóm và tài khoản còn dùng ở đây.
+ * Hình vẽ của mục mẫu cũng lấy từ đây vì database chỉ giữ ảnh tải lên.
  */
-import type {
-  Area,
-  Grade,
-  PostCategory,
-  PublishStatus,
-  Purpose,
-  Subject,
-} from "@piochio/contracts";
+import type { Experiment, Item, Post } from "@/data/types";
 import experimentData from "./experiments.json";
 import itemData from "./items.json";
 import postData from "./posts.json";
 
-export type Item = {
-  slug: string;
-  title: string;
-  type: "app" | "material" | "livestream";
-  appGroup: "game" | "lab" | "ai_tool" | null;
-  toolKey: "lesson" | "exam" | "game-workshop" | "video" | null;
-  art: string;
-  images: string[];
-  summary: string;
-  description: string[];
-  grades: Grade[];
-  subjects: Subject[];
-  areas: Area[];
-  purposes: Purpose[];
-  useCount: number;
-  publishedAt: string;
-  status: PublishStatus;
-  hasAiContent: boolean;
-  callsAi: boolean;
-  betaSubject: string | null;
-  player: "thuyen" | "hinh" | "quay" | "quiz" | "anh" | null;
-  quiz: "ps" | "van" | "anh" | "su" | null;
-  photo: string | null;
-  file: { kind: string; size: string } | null;
-  guide: string | null;
-};
+export type { Experiment, Item, Post };
 
-export type Post = {
-  slug: string;
-  title: string;
-  category: PostCategory;
-  art: string;
-  publishedAt: string;
-  summary: string;
-  items: string[];
-  hasVideo: boolean;
-  hasAiContent: boolean;
-  status: PublishStatus;
-  body: string[];
-};
-
-export type Experiment = {
-  id: number;
-  subject: Subject;
-  item: string;
-  name: string;
-  question: string;
-  adjustable: string;
-  art: string;
-  photo: string | null;
-};
-
-export const allItems = itemData as Item[];
+export const allItems = (itemData as Omit<Item, "id" | "launch">[]).map(
+  (item): Item => ({ ...item, id: item.slug, launch: { kind: "builtin" } }),
+);
 export const allPosts = postData as Post[];
 
 export const findItem = (slug: string) => allItems.find((item) => item.slug === slug);
@@ -78,9 +23,23 @@ export const publishedPosts = () =>
   allPosts
     .filter((post) => post.status === "published")
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+type MockExperiment = Pick<
+  Experiment,
+  "subject" | "item" | "name" | "question" | "adjustable" | "art" | "photo"
+> & { id: number };
+
+export const allExperiments = (experimentData as MockExperiment[]).map((experiment): Experiment => {
+  const item = findItem(experiment.item);
+  return {
+    ...experiment,
+    id: String(experiment.id),
+    slug: String(experiment.id),
+    itemId: experiment.item,
+    grades: item?.grades ?? [],
+    isTrial: item?.betaSubject != null,
+  };
+});
 export const publishedExperiments = () =>
-  (experimentData as Experiment[]).filter(
-    (experiment) => findItem(experiment.item)?.status === "published",
-  );
+  allExperiments.filter((experiment) => findItem(experiment.item)?.status === "published");
 /** 2026-12-22 → 22/12/2026. */
 export const formatDate = (iso: string) => iso.split("-").reverse().join("/");

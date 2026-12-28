@@ -2,45 +2,35 @@
 
 import { GRADES, gradeTheme, SUBJECTS } from "@piochio/contracts";
 import { useEffect } from "react";
-import { type Experiment, findItem } from "@/mock";
+import type { Experiment } from "@/data/types";
+import { recordUse } from "@/lib/record-use";
 import { ExperimentCard } from "@/ui/cards";
-
-/** Bấm thẻ thì ghi mục đã dùng (lượt dùng thật đếm ở máy chủ, từ G2). */
-function markUsed(slug: string) {
-  try {
-    localStorage.setItem(`piochio:used:${slug}`, "1");
-  } catch {}
-}
 
 export function ExperimentGrid({ experiments }: { experiments: Experiment[] }) {
   return (
     <div className="luoi">
-      {experiments.map((experiment) => {
-        const item = findItem(experiment.item);
-        if (!item) return null;
-        return (
-          // Liên kết trong thẻ lo bàn phím; ở đây chỉ nghe thêm cú bấm.
-          // biome-ignore lint/a11y/noStaticElementInteractions: xem trên
-          // biome-ignore lint/a11y/useKeyWithClickEvents: xem trên
-          <div
-            key={experiment.id}
-            style={{ display: "contents" }}
-            onClick={() => markUsed(item.slug)}
-          >
-            <ExperimentCard
-              href={`/cho/${item.slug}/mo?tn=${experiment.id}`}
-              theme={experiment.subject || gradeTheme(item.grades)}
-              art={experiment.art}
-              subject={SUBJECTS[experiment.subject]}
-              question={experiment.question}
-              name={experiment.name}
-              adjustable={experiment.adjustable}
-              grades={item.grades.map((grade) => GRADES[grade]).join(", ")}
-              isTrial={item.betaSubject !== null}
-            />
-          </div>
-        );
-      })}
+      {experiments.map((experiment) => (
+        // Liên kết trong thẻ lo bàn phím; ở đây chỉ nghe thêm cú bấm.
+        // biome-ignore lint/a11y/noStaticElementInteractions: xem trên
+        // biome-ignore lint/a11y/useKeyWithClickEvents: xem trên
+        <div
+          key={experiment.id}
+          style={{ display: "contents" }}
+          onClick={() => recordUse({ id: experiment.itemId, slug: experiment.item })}
+        >
+          <ExperimentCard
+            href={`/cho/${experiment.item}/mo?tn=${experiment.slug}`}
+            theme={experiment.subject || gradeTheme(experiment.grades)}
+            art={experiment.art}
+            subject={SUBJECTS[experiment.subject]}
+            question={experiment.question}
+            name={experiment.name}
+            adjustable={experiment.adjustable}
+            grades={experiment.grades.map((grade) => GRADES[grade]).join(", ")}
+            isTrial={experiment.isTrial}
+          />
+        </div>
+      ))}
     </div>
   );
 }
@@ -51,8 +41,12 @@ export function ScrollToLab({ active }: { active: boolean }) {
   useEffect(() => {
     if (!active) return;
     const section = document.getElementById("phan-tn");
-    section?.scrollIntoView();
-    section?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+    if (!section) return;
+    // Người dùng đã đứng ở trong phần này (hoặc phía dưới) trước khi trang chạy xong: không giật focus đi.
+    const at = section.compareDocumentPosition(document.activeElement ?? document.body);
+    if (at & Node.DOCUMENT_POSITION_FOLLOWING) return;
+    section.scrollIntoView();
+    section.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   }, []);
   return null;
 }

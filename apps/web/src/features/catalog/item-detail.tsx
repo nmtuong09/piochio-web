@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Experiment, Item, Post } from "@/mock";
+import type { Experiment, Item, Post } from "@/data/types";
 import { LinkButton } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Wrap } from "@/ui/layout";
@@ -46,7 +46,7 @@ export function ItemDetail({
 }: {
   item: Item;
   experiments: Experiment[];
-  guide: Post | undefined;
+  guide: Pick<Post, "slug" | "title"> | undefined;
   related: Item[];
   reviews: ReactNode;
 }) {

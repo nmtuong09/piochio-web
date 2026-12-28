@@ -1,0 +1,149 @@
+/**
+ * Khung chung của mọi API (thiết kế kiến trúc mục 6): kiểm Origin, đọc phiên, kiểm vai,
+ * giới hạn tần suất, kiểm dữ liệu, gọi use case, đổi Result thành HTTP, ghi nhật ký.
+ */
+import { randomUUID } from "node:crypto";
+import type { Actor, Result } from "@piochio/core";
+import type { z } from "zod";
+
+export type ApiError = {
+  code:
+    | "INVALID"
+    | "UNAUTHENTICATED"
+    | "FORBIDDEN"
+    | "NOT_FOUND"
+    | "CONFLICT"
+    | "RATE_LIMITED"
+    | "INTERNAL";
+  fields?: string[];
+  retryAt?: Date;
+};
+
+const ERRORS: Record<ApiError["code"], [number, string]> = {
+  INVALID: [422, "Dữ liệu chưa đúng. Thầy cô xem lại các ô đã nhập."],
+  UNAUTHENTICATED: [401, "Thầy cô đăng nhập để làm việc này."],
+  FORBIDDEN: [403, "Tài khoản này không làm được việc này."],
+  NOT_FOUND: [404, "Không tìm thấy. Thầy cô tải lại trang."],
+  CONFLICT: [409, "Có người vừa sửa. Tải lại để xem bản mới."],
+  RATE_LIMITED: [429, "Thầy cô gửi hơi nhiều. Đợi một lúc rồi thử lại."],
+  INTERNAL: [500, "Trang đang có lỗi. Thầy cô thử lại sau ít phút."],
+};
+
+export const BROWSER_COOKIE = "piochio_bid";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type RateLimit = { key: string; max: number; windowSeconds: number; total: number };
+
+export type RouteDeps = {
+  appOrigin: string;
+  actorOf(cookies: Map<string, string>): Actor;
+  hit(
+    key: string,
+    max: number,
+    windowSeconds: number,
+  ): Promise<{ allowed: true } | { allowed: false; retryAt: Date }>;
+  log(entry: Record<string, string | number>): void;
+};
+
+type Context<P, B> = { actor: Actor; params: P; body: B; browserId: string };
+
+export type RouteSpec<P, B> = {
+  /** Đường dẫn mẫu, để ghi nhật ký (không ghi mã thật). */
+  path: string;
+  params?: z.ZodType<P>;
+  body?: z.ZodType<B>;
+  actor?: "anyone" | "member";
+  rateLimit?: RateLimit;
+  handler(context: Context<P, B>): Promise<Result<unknown, ApiError> | Response>;
+};
+
+function readCookies(header: string | null) {
+  const pairs = (header ?? "").split(";").flatMap((part): [string, string][] => {
+    const at = part.indexOf("=");
+    return at < 0 ? [] : [[part.slice(0, at).trim(), part.slice(at + 1).trim()]];
+  });
+  return new Map(pairs);
+}
+
+export const createRoute =
+  (deps: () => RouteDeps) =>
+  <P = undefined, B = undefined>(spec: RouteSpec<P, B>) =>
+  async (request: Request, route: { params: Promise<unknown> }): Promise<Response> => {
+    const started = Date.now();
+    const requestId = randomUUID();
+    let role = "guest";
+    const finish = (response: Response) => {
+      response.headers.set("X-Request-Id", requestId);
+      deps().log({
+        requestId,
+        path: spec.path,
+        status: response.status,
+        ms: Date.now() - started,
+        role,
+      });
+      return response;
+    };
+    const fail = (error: ApiError) => {
+      const [status, message] = ERRORS[error.code];
+      return finish(Response.json({ ...error, message, requestId }, { status }));
+    };
+
+    try {
+      const { appOrigin, actorOf, hit } = deps();
+      const reads = request.method === "GET" || request.method === "HEAD";
+      if (!reads && request.headers.get("origin") !== appOrigin) return fail({ code: "FORBIDDEN" });
+
+      const cookies = readCookies(request.headers.get("cookie"));
+      const actor = actorOf(cookies);
+      role = actor.kind;
+      if (spec.actor === "member" && actor.kind !== "member") return fail({ code: "NOT_FOUND" });
+
+      const known = cookies.get(BROWSER_COOKIE);
+      const browserId = known && UUID.test(known) ? known.toLowerCase() : randomUUID();
+
+      if (spec.rateLimit) {
+        const { key, max, windowSeconds, total } = spec.rateLimit;
+        // Trình duyệt bỏ cookie thì có mã mới mỗi lần, nên có thêm trần chung.
+        for (const [bucket, limit] of [
+          [`${key}:${browserId}`, max],
+          [`${key}:*`, total],
+        ] as const) {
+          const result = await hit(bucket, limit, windowSeconds);
+          if (!result.allowed) return fail({ code: "RATE_LIMITED", retryAt: result.retryAt });
+        }
+      }
+
+      const params = spec.params?.safeParse(await route.params);
+      if (params && !params.success) return fail({ code: "NOT_FOUND" });
+      const body = spec.body?.safeParse(await request.json().catch(() => undefined));
+      if (body && !body.success) {
+        return fail({ code: "INVALID", fields: body.error.issues.map((i) => i.path.join(".")) });
+      }
+
+      const outcome = await spec.handler({
+        actor,
+        params: params?.data as P,
+        body: body?.data as B,
+        browserId,
+      });
+      if (!(outcome instanceof Response) && !outcome.ok) return fail(outcome.error);
+      const response = outcome instanceof Response ? outcome : Response.json(outcome.value);
+      // Mã trình duyệt ngẫu nhiên, 12 tháng. Thành viên nhóm không bị ghi gì.
+      if (!reads && known !== browserId && actor.kind !== "member") {
+        const secure = appOrigin.startsWith("https:") ? "; Secure" : "";
+        response.headers.append(
+          "Set-Cookie",
+          `${BROWSER_COOKIE}=${browserId}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${secure}`,
+        );
+      }
+      return finish(response);
+    } catch (error) {
+      // Chỉ ghi loại lỗi: thông báo lỗi database có thể kèm dữ liệu người dùng.
+      deps().log({
+        requestId,
+        path: spec.path,
+        error: error instanceof Error ? error.name : "unknown",
+      });
+      return fail({ code: "INTERNAL" });
+    }
+  };

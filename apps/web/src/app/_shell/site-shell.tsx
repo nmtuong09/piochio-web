@@ -1,21 +1,27 @@
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { getViewer } from "@/app/viewer";
 import { readPublicEnv } from "@/env";
-import { publishedItems } from "@/mock";
+import { getToolItems } from "@/server/catalog";
 import { Footer } from "@/ui/footer";
 import { Header } from "@/ui/header";
 import { Toaster } from "@/ui/toast";
 
-// Dữ liệu giả luôn có công cụ AI đã đăng.
-const showAiTools = true;
-const aiPaths = publishedItems()
-  .filter((item) => item.appGroup === "ai_tool" || item.appGroup === "lab")
-  .map((item) => `/cho/${item.slug}`);
+/** Đường dẫn các mục thuộc Công cụ AI. Lỗi database thì đầu trang vẫn hiện. */
+async function toolPaths() {
+  await connection();
+  try {
+    return (await getToolItems()).map((item) => `/cho/${item.slug}`);
+  } catch {
+    return [];
+  }
+}
 
 /** Đầu trang, nội dung, chân trang của khu công khai. */
 export async function SiteShell({ children }: { children: ReactNode }) {
   const { CONTACT_EMAIL } = readPublicEnv();
   const viewer = await getViewer();
+  const aiPaths = await toolPaths();
   return (
     <>
       <a
@@ -24,7 +30,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       >
         Tới nội dung chính
       </a>
-      <Header viewer={viewer} showAiTools={showAiTools} aiPaths={aiPaths} />
+      <Header viewer={viewer} showAiTools={aiPaths.length > 0} aiPaths={aiPaths} />
       <main id="noi-dung">{children}</main>
       <Footer contactEmail={CONTACT_EMAIL} showTeamLink={viewer.kind !== "member"} />
       <Toaster />

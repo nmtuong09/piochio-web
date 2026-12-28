@@ -1,9 +1,18 @@
 /** Đọc và ghi bộ lọc chợ trên địa chỉ: `?q=&cap=thcs&mon=toan&loai=tro-choi&muc-dich=on&sap=moi&trang=2`. */
 import { AREAS, GRADES, PURPOSES, SUBJECTS } from "@piochio/contracts";
-import type { Item } from "@/mock";
-import { itemKind, KINDS, type Kind } from "./item-view";
+import { KINDS, type Kind } from "./item-view";
 
 export const PAGE_SIZE = 12;
+
+/** Phần của một mục đủ để đếm ở từng lựa chọn lọc. */
+export type Facet = {
+  type: string;
+  appGroup: string | null;
+  grades: string[];
+  subjects: string[];
+  areas: string[];
+  purposes: string[];
+};
 
 export type Filters = {
   q: string;
@@ -51,47 +60,6 @@ export function marketHref(filters: Partial<Filters>): string {
   if (filters.trang && filters.trang > 1) query.set("trang", String(filters.trang));
   const text = query.toString().replaceAll("%2C", ",");
   return text ? `/cho?${text}` : "/cho";
-}
-
-/** Bỏ dấu để tìm "phan so" ra "phân số". */
-export const plain = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-
-export const isQueryTooShort = (q: string) => q.length > 0 && plain(q).length < 2;
-
-export function filterItems(items: Item[], filters: Filters): Item[] {
-  const words = plain(filters.q).length > 1 ? plain(filters.q).split(" ") : [];
-  const any = <T>(wanted: string[], has: (code: string) => T) =>
-    wanted.length === 0 || wanted.some(has);
-  return items
-    .filter((item) => {
-      const text = plain(`${item.title} ${item.summary}`);
-      const topics: string[] = [...item.subjects, ...item.areas];
-      return (
-        words.every((word) => text.includes(word)) &&
-        any(filters.cap, (code) => (item.grades as string[]).includes(code)) &&
-        any(filters.mon, (code) => topics.includes(code)) &&
-        any(filters.mucDich, (code) => (item.purposes as string[]).includes(code)) &&
-        (!filters.loai || itemKind(item) === filters.loai)
-      );
-    })
-    .sort((a, b) =>
-      filters.sap === "moi"
-        ? b.publishedAt.localeCompare(a.publishedAt)
-        : b.useCount - a.useCount || b.publishedAt.localeCompare(a.publishedAt),
-    );
-}
-
-export function paginate<T>(list: T[], page: number) {
-  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
-  const current = Math.min(page, pages);
-  return { pages, current, rows: list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE) };
 }
 
 /** Chỉ chọn Mầm non thì ẩn Môn; chọn cấp khác thì ẩn Lĩnh vực; không chọn hoặc cả hai thì hiện đủ. */

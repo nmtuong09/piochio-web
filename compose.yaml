@@ -1,4 +1,4 @@
-# Chỉ để chạy trên máy. app-host được thêm ở G2.4.
+# Chỉ để chạy trên máy.
 name: piochio
 services:
   db:
@@ -17,5 +17,21 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  # Trả file HTML của ứng dụng từ tên máy khác trang chính (NFR-06).
+  app-host:
+    build: services/app-host
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_HOST_DATABASE_URL: postgres://piochio_app_host:${APP_HOST_DB_PASSWORD:?Thiếu APP_HOST_DB_PASSWORD, chạy pnpm env:setup}@db:5432/piochio
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      PREVIEW_SECRET: ${PREVIEW_SECRET:?Thiếu PREVIEW_SECRET, chạy pnpm env:setup}
+      STORAGE_DIR: /files
+    volumes:
+      - ./.data/files:/files:ro
+    ports:
+      - "127.0.0.1:4000:4000"
+    restart: unless-stopped
 volumes:
   db: {}

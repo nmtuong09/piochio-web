@@ -1,4 +1,4 @@
-import type { Item } from "@/mock";
+import type { Item } from "@/data/types";
 import { ItemCard } from "@/ui/cards";
 import { toItemCard } from "./item-view";
 

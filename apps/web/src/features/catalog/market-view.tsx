@@ -1,13 +1,14 @@
 import { AREAS, GRADES, type Grade, gradeTheme, PURPOSES, SUBJECTS } from "@piochio/contracts";
+import { isQueryTooShort } from "@piochio/core";
 import Link from "next/link";
 import { Audience, GradeFace, GradeFriends } from "@/art/figures";
 import { Icon } from "@/art/icon";
-import type { Item } from "@/mock";
+import type { Item } from "@/data/types";
 import { Button } from "@/ui/button";
 import { Wrap } from "@/ui/layout";
 import { FilterPanel } from "./filter-panel";
 import { FilterScope } from "./filter-scope";
-import { type Filters, filterItems, isQueryTooShort, marketHref } from "./filters";
+import { type Facet, type Filters, marketHref } from "./filters";
 import { itemKind, KINDS } from "./item-view";
 import { type ListState, MarketResults } from "./market-results";
 
@@ -29,27 +30,34 @@ function chosenTags(filters: Filters) {
 }
 
 export function MarketView({
-  items,
+  rows,
+  total,
+  pages,
+  current,
+  facets,
   filters,
   state,
 }: {
-  items: Item[];
+  rows: Item[];
+  total: number;
+  pages: number;
+  current: number;
+  facets: Facet[];
   filters: Filters;
   state: ListState;
 }) {
-  const found = filterItems(items, filters);
   const only = filters.cap.length === 1 ? (filters.cap[0] as Grade) : null;
   const tags = chosenTags(filters);
   const kinds = [
-    { code: "" as const, label: "Tất cả", total: items.length },
+    { code: "" as const, label: "Tất cả", total: facets.length },
     ...Object.entries(KINDS).map(([code, label]) => ({
       code: code as keyof typeof KINDS,
       label,
-      total: items.filter((item) => itemKind(item) === code).length,
+      total: facets.filter((item) => itemKind(item) === code).length,
     })),
   ].filter((kind) => kind.total > 0);
   const grades = (Object.keys(GRADES) as Grade[])
-    .map((code) => ({ code, total: items.filter((item) => item.grades.includes(code)).length }))
+    .map((code) => ({ code, total: facets.filter((item) => item.grades.includes(code)).length }))
     .filter((grade) => grade.total > 0);
 
   return (
@@ -100,7 +108,7 @@ export function MarketView({
           ))}
         </fieldset>
         <div className="cho">
-          <FilterPanel items={items} filters={filters} found={found.length} />
+          <FilterPanel facets={facets} filters={filters} found={total} />
           <div>
             <search>
               <form className="timkiem" action="/cho" method="get">
@@ -138,7 +146,7 @@ export function MarketView({
             <div className="thanhcho">
               <div className="dachon">
                 <span className="dam" role="status">
-                  {state ? "" : `${found.length} mục`}
+                  {state ? "" : `${total} mục`}
                 </span>
                 {tags.map((tag) => (
                   <Link
@@ -170,7 +178,14 @@ export function MarketView({
                 </label>
               </div>
             </div>
-            <MarketResults found={found} filters={filters} state={state} />
+            <MarketResults
+              rows={rows}
+              total={total}
+              pages={pages}
+              current={current}
+              filters={filters}
+              state={state}
+            />
           </div>
         </div>
       </Wrap>

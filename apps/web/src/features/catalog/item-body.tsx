@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { Experiment, Item, Post } from "@/mock";
+import type { Experiment, Item, Post } from "@/data/types";
+import { UseLink } from "@/lib/use-link";
 
 function betaText(item: Item) {
   if (item.toolKey === "video") {
@@ -15,7 +16,7 @@ export function ItemBody({
 }: {
   item: Item;
   experiments: Experiment[];
-  guide: Post | undefined;
+  guide: Pick<Post, "slug" | "title"> | undefined;
 }) {
   return (
     <>
@@ -40,7 +41,9 @@ export function ItemBody({
           <ul className="dstn">
             {experiments.map((experiment) => (
               <li key={experiment.id}>
-                <Link href={`/cho/${item.slug}/mo?tn=${experiment.id}`}>{experiment.name}</Link>
+                <UseLink use={item} href={`/cho/${item.slug}/mo?tn=${experiment.slug}`}>
+                  {experiment.name}
+                </UseLink>
                 <span>{experiment.question}</span>
               </li>
             ))}

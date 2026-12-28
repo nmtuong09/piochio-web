@@ -24,6 +24,8 @@ export const publicEnvSchema = z.object({ CONTACT_EMAIL: contactEmail });
 
 const shared = {
   DATABASE_URL: databaseUrl,
+  /** Thư mục file và email trên máy, tính từ gốc repo. */
+  DATA_DIR: z.string().default(".data"),
   APP_ORIGIN: origin,
   STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
   EMAIL_DRIVER: z.enum(["outbox", "smtp"]).default("outbox"),

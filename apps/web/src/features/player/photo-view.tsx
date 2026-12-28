@@ -1,11 +1,20 @@
 import Link from "next/link";
 import { Art } from "@/art/art";
-import { type Experiment, findItem, type Item } from "@/mock";
+import type { Experiment, Item } from "@/data/types";
+import { findItem } from "@/mock";
 
 const WORKSHOP = ["cho-ban-an", "goi-ban-len-thuyen", "nhay-tung-o"];
 
 /** Sản phẩm thật chạy ở giai đoạn sau: tạm hiện ảnh chụp, hoặc ba trò của Xưởng game. */
-export function PhotoView({ item, experiment }: { item: Item; experiment?: Experiment }) {
+export function PhotoView({
+  item,
+  experiment,
+  playable,
+}: {
+  item: Item;
+  experiment?: Experiment;
+  playable: string[];
+}) {
   if (item.toolKey === "game-workshop") {
     return (
       <div className="san sanh">
@@ -13,12 +22,22 @@ export function PhotoView({ item, experiment }: { item: Item; experiment?: Exper
           <h2>Đếm 5 quả táo cùng siêu nhân</h2>
           <p>Ba trò cùng luyện đếm, mỗi trò một cách chơi</p>
           <div>
-            {WORKSHOP.flatMap((slug) => findItem(slug) ?? []).map((game) => (
-              <Link key={game.slug} href={`/cho/${game.slug}/mo`}>
-                <Art name={game.photo ?? game.art} />
-                <b>{game.title}</b>
-              </Link>
-            ))}
+            {WORKSHOP.flatMap((slug) => findItem(slug) ?? []).map((game) => {
+              const tile = (
+                <>
+                  <Art name={game.photo ?? game.art} />
+                  <b>{game.title}</b>
+                </>
+              );
+              // Trò chưa đăng thì vẫn thấy ảnh nhưng không mở được.
+              return playable.includes(game.slug) ? (
+                <Link key={game.slug} href={`/cho/${game.slug}/mo`}>
+                  {tile}
+                </Link>
+              ) : (
+                <div key={game.slug}>{tile}</div>
+              );
+            })}
           </div>
           <Art name="x-nhanvat" />
         </div>

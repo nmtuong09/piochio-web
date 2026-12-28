@@ -11,6 +11,9 @@ import { Breadcrumb, Wrap } from "@/ui/layout";
 import { CardSkeletonGrid } from "@/ui/skeleton";
 import { Samples } from "./samples";
 
+// Đầu trang đọc cookie và database nên trang chờ server.
+export const instant = false;
+
 export const metadata: Metadata = { title: "Thành phần" };
 
 export default function UiPage() {

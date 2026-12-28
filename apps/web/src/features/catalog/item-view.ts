@@ -1,11 +1,11 @@
 import { AREAS, GRADES, gradeTheme, SUBJECTS } from "@piochio/contracts";
-import type { Item } from "@/mock";
+import type { Item } from "@/data/types";
 import type { ItemCardData } from "@/ui/cards";
 
 export const KINDS = { "tro-choi": "Trò chơi", "cong-cu": "Công cụ AI", "hoc-lieu": "Học liệu" };
 export type Kind = keyof typeof KINDS;
 
-export function itemKind(item: Item): Kind {
+export function itemKind(item: { type: string; appGroup: string | null }): Kind {
   if (item.appGroup === "lab" || item.appGroup === "ai_tool") return "cong-cu";
   return item.type === "material" ? "hoc-lieu" : "tro-choi";
 }

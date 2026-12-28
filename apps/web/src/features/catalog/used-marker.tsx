@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { markUsed } from "./mark-used";
+import { markUsed } from "@/lib/record-use";
 
 export function UsedMarker({ slug }: { slug: string }) {
   useEffect(() => markUsed(slug), [slug]);

@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { getViewer } from "@/app/viewer";
 import { PostArticle } from "@/features/blog/post-article";
 import { Comments } from "@/features/community/comments";
-import { findItem, findPost } from "@/mock";
+import { findPost } from "@/mock";
 import { commentsFor } from "@/mock/community-feedback";
+import { getPublishedItems } from "@/server/catalog";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
 export const instant = false;
@@ -27,10 +28,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function PostPage(props: Props) {
   const { post, viewer } = await loadPost(props);
-  const items = post.items
-    .map((slug) => findItem(slug))
-    .filter((item) => item?.status === "published")
-    .filter((item) => item !== undefined);
+  // Nút mở ứng dụng chỉ hiện với mục đang đăng.
+  const items = await getPublishedItems(post.items);
   return (
     <PostArticle post={post} items={items}>
       <Comments

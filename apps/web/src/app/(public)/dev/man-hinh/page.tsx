@@ -4,6 +4,9 @@ import { isProduction } from "@/env";
 import screens from "@/mock/screens.json";
 import { Wrap } from "@/ui/layout";
 
+// Đầu trang đọc cookie và database nên trang chờ server.
+export const instant = false;
+
 export const metadata: Metadata = { title: "Tất cả màn hình" };
 
 export default function ScreensPage() {

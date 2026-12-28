@@ -1,7 +1,7 @@
 import { SUBJECTS, type Subject } from "@piochio/contracts";
 import Link from "next/link";
 import { LabMascot } from "@/art/figures";
-import type { Experiment } from "@/mock";
+import type { Experiment } from "@/data/types";
 import { LinkButton } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Wrap } from "@/ui/layout";

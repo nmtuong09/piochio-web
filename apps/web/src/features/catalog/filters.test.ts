@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { marketItems } from "../../mock";
-import { filterItems, marketHref, paginate, parseFilters, topicGroups } from "./filters";
+import { marketHref, parseFilters, topicGroups } from "./filters";
 
 describe("bộ lọc chợ", () => {
   it("đọc địa chỉ, bỏ mã lạ", () => {
@@ -12,14 +11,6 @@ describe("bộ lọc chợ", () => {
       "/cho?cap=thcs&muc-dich=on&trang=2",
     );
     expect(marketHref({})).toBe("/cho");
-  });
-  it("tìm không dấu", () => {
-    const found = filterItems(marketItems(), parseFilters({ q: "hang dang thuc" }));
-    expect(found.map((item) => item.slug)).toContain("dua-thuyen-hang-dang-thuc");
-  });
-  it("chia 12 mục một trang và không vượt trang cuối", () => {
-    const list = Array.from({ length: 13 }, (_, i) => i);
-    expect(paginate(list, 9)).toEqual({ pages: 2, current: 2, rows: [12] });
   });
   it("ẩn Môn hoặc Lĩnh vực theo cấp", () => {
     expect(topicGroups(["mam-non"])).toEqual({ showSubjects: false, showAreas: true });

@@ -36,8 +36,9 @@ const flows: [string, (page: Page) => Promise<void>][] = [
       await noSideScroll(page);
       await press(page.getByRole("link", { name: "Đua thuyền hằng đẳng thức" }));
       await press(page.getByRole("link", { name: "Chơi ngay" }).first());
-      await press(page.getByRole("button", { name: "x² + 6x + 9" }));
-      await expect(page.getByText("Đúng rồi!")).toBeVisible();
+      const game = page.frameLocator("iframe");
+      await press(game.getByRole("button", { name: "x² + 6x + 9" }));
+      await expect(game.getByText("Đúng rồi!")).toBeVisible();
       await noSideScroll(page);
     },
   ],
@@ -94,7 +95,7 @@ const flows: [string, (page: Page) => Promise<void>][] = [
     async (page) => {
       await open(page, "/cong-cu?phan=tn");
       await press(page.getByRole("link", { name: "Buông tay ra thì vật sẽ thế nào?" }));
-      await expect(page).toHaveURL(/phong-thi-nghiem-luc\/mo\?tn=1/);
+      await expect(page).toHaveURL(/phong-thi-nghiem-luc\/mo\?tn=mat-nghieng/);
       await noSideScroll(page);
       await press(page.getByRole("link", { name: "Quay lại" }));
       await expect(page).toHaveURL(/cong-cu\?phan=tn/);

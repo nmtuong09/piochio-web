@@ -3,7 +3,8 @@ import process from "node:process";
 import { findColorProblems } from "./color-rules.ts";
 
 const files = globSync("{apps/*/src,packages/*/src,games}/**/*.{ts,tsx,css,svg,html}").filter(
-  (file) => !/\.test\.tsx?$/.test(file),
+  // Bỏ kiểm thử và phần sinh ra (file game đã đóng gói, thư viện).
+  (file) => !/\.test\.tsx?$|[\\/](dist|node_modules)[\\/]/.test(file),
 );
 const problems = files.flatMap((file) =>
   findColorProblems(file, readFileSync(file, "utf8")).map(

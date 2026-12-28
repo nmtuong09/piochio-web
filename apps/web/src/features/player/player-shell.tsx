@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
-import { Mascot } from "@/art/figures";
 import { Icon } from "@/art/icon";
 import { LinkButton } from "@/ui/button";
+import { Toaster } from "@/ui/toast";
+import { LoadError } from "./load-error";
 
 export type PlayerState = "tai" | "loi" | undefined;
 
@@ -47,19 +48,7 @@ export function PlayerShell({
   let body = <Fragment key={round}>{children}</Fragment>;
   if (state === "loi" || slow) {
     body = (
-      <div className="san">
-        <div style={{ textAlign: "center" }} role="alert">
-          <div style={{ maxWidth: 180, margin: "0 auto 10px" }}>
-            <Mascot />
-          </div>
-          <h2>Ứng dụng chưa mở được</h2>
-          <p style={{ margin: "8px 0 20px" }}>Thầy cô thử lại, hoặc báo cho nhóm.</p>
-          <div className="hang" style={{ justifyContent: "center" }}>
-            <LinkButton href={selfHref}>Thử lại</LinkButton>
-            {errorReport}
-          </div>
-        </div>
-      </div>
+      <LoadError retry={<LinkButton href={selfHref}>Thử lại</LinkButton>} report={errorReport} />
     );
   } else if (state === "tai") {
     body = (
@@ -96,6 +85,8 @@ export function PlayerShell({
         </button>
         {report}
       </div>
+      {/* Nằm trong khung chơi để vẫn thấy khi toàn màn hình. */}
+      <Toaster />
     </div>
   );
 }

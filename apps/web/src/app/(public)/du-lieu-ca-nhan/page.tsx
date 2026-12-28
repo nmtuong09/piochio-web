@@ -3,6 +3,9 @@ import { readPublicEnv } from "@/env";
 import { Breadcrumb, Wrap } from "@/ui/layout";
 import { DataTable } from "./data-table";
 
+// Đầu trang đọc cookie và database nên trang chờ server.
+export const instant = false;
+
 export const metadata: Metadata = { title: "Dữ liệu cá nhân" };
 
 export default function PrivacyPage() {

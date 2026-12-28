@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { Mascot } from "@/art/figures";
-import { findItem } from "@/mock";
+import type { Item } from "@/data/types";
 import { aiToolCards } from "@/mock/ai-tools";
 import { ToolCard } from "@/ui/cards";
 import { Wrap } from "@/ui/layout";
 
 const LAB_HREF = "/cong-cu?phan=tn#phan-tn";
-const published = () =>
+const published = (items: Item[]) =>
   aiToolCards.flatMap((card) => {
-    const item = findItem(card.slug);
-    return item?.status === "published" ? [{ ...card, item }] : [];
+    const item = items.find((one) => one.slug === card.slug);
+    return item ? [{ ...card, item }] : [];
   });
 
-export const hasAiTools = () => published().length > 0;
+export const hasAiTools = (items: Item[]) => published(items).length > 0;
 
 function Card({ tool }: { tool: ReturnType<typeof published>[number] }) {
   return (
@@ -29,8 +29,8 @@ function Card({ tool }: { tool: ReturnType<typeof published>[number] }) {
 }
 
 /** Đầu trang Công cụ AI và thẻ các công cụ, phòng thí nghiệm đứng thứ ba (D-13). */
-export function ToolHub({ experiments }: { experiments: number }) {
-  const all = published();
+export function ToolHub({ experiments, items }: { experiments: number; items: Item[] }) {
+  const all = published(items);
   const film = all.find((tool) => tool.slug === "lam-phim-ngan");
   const tools = all.filter((tool) => tool !== film);
   const beforeLab = tools.filter((tool) => tool.slug !== "xuong-tro-choi");

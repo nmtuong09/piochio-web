@@ -21,3 +21,29 @@
 h2 > [role="textbox"] {
   display: block;
 }
+/* Khung chạy file HTML hoặc link ngoài: ứng dụng lấp đầy sân chơi. */
+.san.khungapp {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.san.khungapp > iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 460px;
+  border: 0;
+}
+.san.khungapp > .dangmo {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  display: grid;
+  place-items: center;
+  background: var(--color-white);
+}
+.san.khungapp > .ghi {
+  max-width: none;
+  padding: 8px 12px;
+  text-align: center;
+}

@@ -1,21 +1,21 @@
 import Link from "next/link";
 import { Art } from "@/art/art";
 import { LabMascot } from "@/art/figures";
-import { findItem, publishedExperiments } from "@/mock";
 import { aiToolCards } from "@/mock/ai-tools";
+import { getExperiments, getToolItems } from "@/server/catalog";
 import { LinkButton } from "@/ui/button";
 import { ToolCard } from "@/ui/cards";
 import { Wrap } from "@/ui/layout";
 
-const LAB_HIGHLIGHTS = ["phong-thi-nghiem-luc", "phong-thi-nghiem-dia-hinh"];
-
 /** Bốn công cụ theo thứ tự cố định, chỉ hiện cái đã đăng; kèm phòng thí nghiệm. */
-export function AiBand() {
+export async function AiBand() {
+  const [published, allExperiments] = await Promise.all([getToolItems(), getExperiments()]);
   const tools = aiToolCards.flatMap((card) => {
-    const item = findItem(card.slug);
-    return item?.status === "published" ? [{ ...card, item }] : [];
+    const item = published.find((one) => one.slug === card.slug);
+    return item ? [{ ...card, item }] : [];
   });
-  const experiments = publishedExperiments().length;
+  const experiments = allExperiments.length;
+  const labs = published.filter((item) => item.appGroup === "lab").slice(0, 2);
   if (tools.length === 0 && experiments === 0) return null;
   return (
     <section className="khoiCC">
@@ -56,7 +56,7 @@ export function AiBand() {
               <LabMascot />
             </div>
             <div className="haitn">
-              {LAB_HIGHLIGHTS.flatMap((slug) => findItem(slug) ?? []).map((item) => (
+              {labs.map((item) => (
                 <Link key={item.slug} href={`/cho/${item.slug}`}>
                   <div>
                     <Art name={item.art} />

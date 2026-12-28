@@ -1,6 +1,6 @@
 import { POST_CATEGORIES } from "@piochio/contracts";
 import Link from "next/link";
-import type { Post } from "@/mock";
+import type { Post } from "@/data/types";
 import { LinkButton } from "@/ui/button";
 import { PostCard } from "@/ui/cards";
 import { EmptyState } from "@/ui/empty-state";

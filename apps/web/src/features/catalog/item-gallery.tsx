@@ -1,17 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Art } from "@/art/art";
 import { Icon } from "@/art/icon";
+import { UseLink } from "@/lib/use-link";
 
 export function ItemGallery({
+  use,
   art,
   title,
   images,
   openHref,
   openLabel,
 }: {
+  use: { id: string; slug: string };
   art: string;
   title: string;
   images: string[];
@@ -25,11 +27,11 @@ export function ItemGallery({
       <div className="anh">
         <Art name={shown} alt={`Ảnh minh họa ${title}`} />
         {openHref && (
-          <Link href={openHref} aria-label={openLabel}>
+          <UseLink use={use} href={openHref} aria-label={openLabel}>
             <i>
               <Icon name="phat" />
             </i>
-          </Link>
+          </UseLink>
         )}
       </div>
       {images.length >= 2 && (

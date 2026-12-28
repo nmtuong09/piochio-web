@@ -1,0 +1,222 @@
+/** Truy vấn cho các màn hình của chợ. Chỉ trả trường màn hình cần. */
+import { queryWords } from "@piochio/core";
+import {
+  and,
+  arrayOverlaps,
+  asc,
+  count,
+  desc,
+  eq,
+  inArray,
+  like,
+  ne,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
+import type { Db } from "./client.ts";
+import { experiments, files, items, posts } from "./schema/index.ts";
+
+export type MarketKind = "tro-choi" | "cong-cu" | "hoc-lieu";
+
+export type MarketFilter = {
+  q?: string;
+  cap?: string[];
+  /** Môn và lĩnh vực mầm non tính chung một bộ lọc. */
+  mon?: string[];
+  loai?: MarketKind | "";
+  mucDich?: string[];
+  sap?: "" | "moi";
+};
+
+const cardColumns = {
+  id: items.id,
+  slug: items.slug,
+  title: items.title,
+  type: items.type,
+  appGroup: items.appGroup,
+  toolKey: items.aiToolKey,
+  summary: items.summary,
+  grades: items.grades,
+  subjects: items.subjects,
+  areas: items.areas,
+  purposes: items.purposes,
+  useCount: items.useCount,
+  publishedAt: items.publishedAt,
+  status: items.status,
+  hasAiContent: items.hasAiContent,
+  callsAi: items.callsAi,
+  betaSubject: items.betaSubject,
+};
+
+const published = eq(items.status, "published");
+/** Danh sách chợ, bộ lọc, trang chủ và gợi ý không bao giờ chứa livestream. */
+const inMarket = and(published, ne(items.type, "livestream"));
+
+const byKind: Record<MarketKind, SQL> = {
+  "tro-choi": sql`${items.type} <> 'material' and coalesce(${items.appGroup}, 'game') = 'game'`,
+  "cong-cu": sql`${items.appGroup} in ('lab', 'ai_tool')`,
+  "hoc-lieu": sql`${items.type} = 'material'`,
+};
+
+const popular = [desc(items.useCount), desc(items.publishedAt), asc(items.id)];
+const newest = [desc(items.publishedAt), desc(items.useCount), asc(items.id)];
+
+/** `%`, `_` và `\` trong từ khóa là chữ thường. */
+const contains = (word: string) => like(items.searchText, `%${word.replace(/[\\%_]/g, "\\$&")}%`);
+
+function marketWhere({ q = "", cap, mon, loai, mucDich }: MarketFilter) {
+  return and(
+    inMarket,
+    ...queryWords(q).map(contains),
+    cap?.length ? arrayOverlaps(items.grades, cap) : undefined,
+    mon?.length
+      ? or(arrayOverlaps(items.subjects, mon), arrayOverlaps(items.areas, mon))
+      : undefined,
+    loai ? byKind[loai] : undefined,
+    mucDich?.length ? arrayOverlaps(items.purposes, mucDich) : undefined,
+  );
+}
+
+export async function listMarketItems(
+  db: Db,
+  filter: MarketFilter,
+  page: { current: number; size: number },
+) {
+  const where = marketWhere(filter);
+  const [counted] = await db.select({ total: count() }).from(items).where(where);
+  const total = counted?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / page.size));
+  const current = Math.min(Math.max(page.current, 1), pages);
+  const rows = await db
+    .select(cardColumns)
+    .from(items)
+    .where(where)
+    .orderBy(...(filter.sap === "moi" ? newest : popular))
+    .limit(page.size)
+    .offset((current - 1) * page.size);
+  return { rows, total, pages, current };
+}
+
+/** Để đếm số mục ở từng lựa chọn lọc và ở từng cấp học. */
+export const listMarketFacets = (db: Db) =>
+  db
+    .select({
+      type: items.type,
+      appGroup: items.appGroup,
+      grades: items.grades,
+      subjects: items.subjects,
+      areas: items.areas,
+      purposes: items.purposes,
+    })
+    .from(items)
+    .where(inMarket);
+
+/** Ba mục cùng cấp và cùng môn hoặc lĩnh vực, dùng nhiều đứng trước. */
+export function listRelatedItems(
+  db: Db,
+  item: { id: string; grades: string[]; subjects: string[]; areas: string[] },
+) {
+  const topics = [...item.subjects, ...item.areas];
+  if (item.grades.length === 0 || topics.length === 0) return Promise.resolve([]);
+  return db
+    .select(cardColumns)
+    .from(items)
+    .where(
+      and(
+        inMarket,
+        ne(items.id, item.id),
+        arrayOverlaps(items.grades, item.grades),
+        or(arrayOverlaps(items.subjects, topics), arrayOverlaps(items.areas, topics)),
+      ),
+    )
+    .orderBy(...popular)
+    .limit(3);
+}
+
+export const listLivestreamItems = (db: Db) =>
+  db
+    .select(cardColumns)
+    .from(items)
+    .where(and(published, eq(items.type, "livestream")))
+    .orderBy(...popular);
+
+export const listPublishedBySlugs = (db: Db, slugs: string[]) =>
+  db
+    .select(cardColumns)
+    .from(items)
+    .where(and(published, inArray(items.slug, slugs)));
+
+/** Mục thí nghiệm và công cụ AI đã đăng: để tô sáng mục menu và dựng dải trang chủ. */
+export const listToolItems = (db: Db) =>
+  db
+    .select(cardColumns)
+    .from(items)
+    .where(and(published, inArray(items.appGroup, ["lab", "ai_tool"])))
+    .orderBy(...popular);
+
+/** Một mục theo đường dẫn, ở mọi trạng thái. Người gọi quyết định ai được xem. */
+export async function findItemBySlug(db: Db, slug: string) {
+  const [row] = await db
+    .select({
+      ...cardColumns,
+      description: items.description,
+      launchKind: items.launchKind,
+      launchUrl: items.launchUrl,
+      fileId: items.fileId,
+      fileMime: files.mime,
+      fileSize: files.sizeBytes,
+      guideSlug: posts.slug,
+      guideTitle: posts.title,
+      guideStatus: posts.status,
+    })
+    .from(items)
+    .leftJoin(files, eq(files.id, items.fileId))
+    .leftJoin(posts, eq(posts.id, items.guidePostId))
+    .where(eq(items.slug, slug));
+  return row;
+}
+
+/** Thí nghiệm của các mục đã đăng. */
+export const listExperiments = (db: Db) =>
+  db
+    .select({
+      id: experiments.id,
+      slug: experiments.slug,
+      name: experiments.name,
+      subject: experiments.subject,
+      question: experiments.question,
+      adjustable: experiments.adjustable,
+      itemSlug: items.slug,
+      itemId: items.id,
+      grades: items.grades,
+      betaSubject: items.betaSubject,
+    })
+    .from(experiments)
+    .innerJoin(items, eq(items.id, experiments.itemId))
+    .where(published)
+    .orderBy(asc(items.publishedAt), asc(items.slug), asc(experiments.position));
+
+/** Học liệu để tải. Trạng thái trả kèm để người gọi kiểm quyền. */
+export async function findDownload(db: Db, itemId: string) {
+  const [row] = await db
+    .select({
+      slug: items.slug,
+      status: items.status,
+      storageKey: files.storageKey,
+      mime: files.mime,
+      originalName: files.originalName,
+    })
+    .from(items)
+    .innerJoin(files, eq(files.id, items.fileId))
+    .where(and(eq(items.id, itemId), eq(items.type, "material")));
+  return row;
+}
+
+export async function findItemTitle(db: Db, itemId: string) {
+  const [row] = await db
+    .select({ title: items.title, slug: items.slug, status: items.status })
+    .from(items)
+    .where(eq(items.id, itemId));
+  return row;
+}

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { readPublicEnv } from "@/env";
 import { Breadcrumb, Wrap } from "@/ui/layout";
 
+// Đầu trang đọc cookie và database nên trang chờ server.
+export const instant = false;
+
 export const metadata: Metadata = { title: "Giới thiệu Piochio" };
 
 export default function AboutPage() {

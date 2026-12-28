@@ -1,8 +1,8 @@
 import { GRADES, type Grade, gradeTheme } from "@piochio/contracts";
 import Link from "next/link";
 import { GradeScene, HeroScene } from "@/art/figures";
+import type { Item } from "@/data/types";
 import { ItemGrid } from "@/features/catalog/item-grid";
-import type { Item } from "@/mock";
 import { LinkButton } from "@/ui/button";
 import { Wrap } from "@/ui/layout";
 
@@ -37,11 +37,10 @@ export function Hero() {
   );
 }
 
-export function GradesAndTop({ items }: { items: Item[] }) {
+export function GradesAndTop({ facets, top }: { facets: { grades: string[] }[]; top: Item[] }) {
   const grades = (Object.keys(GRADES) as Grade[])
-    .map((code) => ({ code, total: items.filter((item) => item.grades.includes(code)).length }))
+    .map((code) => ({ code, total: facets.filter((item) => item.grades.includes(code)).length }))
     .filter((grade) => grade.total > 0);
-  const top = [...items].sort((a, b) => b.useCount - a.useCount).slice(0, 6);
   return (
     <Wrap>
       <section className="khoi">

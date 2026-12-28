@@ -1,19 +1,25 @@
 import Link from "next/link";
-import type { Item } from "@/mock";
+import type { Item } from "@/data/types";
 import { LinkButton } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { CardSkeletonGrid } from "@/ui/skeleton";
-import { type Filters, marketHref, paginate } from "./filters";
+import { type Filters, marketHref } from "./filters";
 import { ItemGrid } from "./item-grid";
 
 export type ListState = "tai" | "loi" | "trong" | undefined;
 
 export function MarketResults({
-  found,
+  rows,
+  total,
+  pages,
+  current,
   filters,
   state,
 }: {
-  found: Item[];
+  rows: Item[];
+  total: number;
+  pages: number;
+  current: number;
   filters: Filters;
   state: ListState;
 }) {
@@ -35,7 +41,7 @@ export function MarketResults({
       </EmptyState>
     );
   }
-  if (found.length === 0) {
+  if (total === 0) {
     return (
       <EmptyState
         title="Chưa có mục nào khớp"
@@ -48,7 +54,6 @@ export function MarketResults({
       </EmptyState>
     );
   }
-  const { rows, pages, current } = paginate(found, filters.trang);
   return (
     <>
       <h2 className="sr">Danh sách mục</h2>

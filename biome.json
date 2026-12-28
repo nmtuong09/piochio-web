@@ -24,7 +24,7 @@
   },
   "overrides": [
     {
-      "includes": ["apps/*/src/env.ts", "scripts/**"],
+      "includes": ["apps/*/src/env.ts", "scripts/**", "packages/adapters/src/test/postgres.ts"],
       "linter": {
         "rules": {
           "style": {
