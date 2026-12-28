@@ -1,4 +1,4 @@
-import { countUnseenNeeds } from "@piochio/adapters";
+import { countOpenReports, countUnseenNeeds } from "@piochio/adapters";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getViewer } from "@/app/viewer";
@@ -31,7 +31,10 @@ export default async function TeamLayout({ children }: { children: ReactNode }) 
         {viewer.needsTerms && <TermsBanner />}
         <Wrap>
           <div className="nh">
-            <TeamNav unseenNeeds={await countUnseenNeeds(server().db)} />
+            <TeamNav
+              unseenNeeds={await countUnseenNeeds(server().db)}
+              openReports={await countOpenReports(server().db)}
+            />
             <div>{children}</div>
           </div>
         </Wrap>

@@ -2,15 +2,15 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { reportDecisionSchema } from "@piochio/contracts";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import type { Decision } from "@/mock/team";
+import { send } from "@/lib/send";
 import { Button } from "@/ui/button";
 import { Dialog } from "@/ui/dialog";
 import { TextArea } from "@/ui/field";
 import { showToast } from "@/ui/toast";
-import { decideReport } from "./store";
 
-export type Pending = { id: number; decision: Decision };
+export type Pending = { id: string; decision: "hidden" | "kept" };
 
 function DecisionForm({ pending, onClose }: { pending: Pending; onClose: () => void }) {
   const form = useForm({
@@ -18,10 +18,15 @@ function DecisionForm({ pending, onClose }: { pending: Pending; onClose: () => v
     mode: "onTouched",
     defaultValues: { reason: "" },
   });
-  const submit = form.handleSubmit(({ reason }) => {
-    decideReport(pending.id, pending.decision, reason);
+  const router = useRouter();
+  const submit = form.handleSubmit(async ({ reason }) => {
+    const sent = await send("POST", `/api/team/reports/${pending.id}/decide`, {
+      decision: pending.decision,
+      reason,
+    });
     onClose();
-    showToast("Đã ghi quyết định");
+    showToast(sent.ok ? "Đã ghi quyết định" : sent.message);
+    router.refresh();
   });
   return (
     <form onSubmit={submit} noValidate style={{ marginTop: 12 }}>
@@ -32,7 +37,9 @@ function DecisionForm({ pending, onClose }: { pending: Pending; onClose: () => v
         {...form.register("reason")}
       />
       <div className="hang" style={{ margin: 0 }}>
-        <Button type="submit">{pending.decision === "Đã ẩn" ? "Ẩn nội dung" : "Giữ nguyên"}</Button>
+        <Button type="submit" disabled={form.formState.isSubmitting}>
+          {pending.decision === "hidden" ? "Ẩn nội dung" : "Giữ nguyên"}
+        </Button>
         <Button variant="text" onClick={onClose}>
           Đóng
         </Button>
@@ -48,7 +55,7 @@ export function DecisionDialog({
   pending: Pending | null;
   onClose: () => void;
 }) {
-  const title = pending?.decision === "Đã ẩn" ? "Ẩn nội dung này?" : "Giữ nguyên nội dung?";
+  const title = pending?.decision === "hidden" ? "Ẩn nội dung này?" : "Giữ nguyên nội dung?";
   return (
     <Dialog open={pending !== null} onClose={onClose} title={title}>
       {pending && <DecisionForm pending={pending} onClose={onClose} />}

@@ -47,6 +47,7 @@ pnpm verify:g4  # của G4
 pnpm verify:g5  # của G5
 pnpm verify:g7  # của G7: tài khoản giáo viên
 pnpm verify:g6  # trường hợp đặc biệt còn lại; tạm ẩn dữ liệu mẫu, đừng chạy cùng script khác
+pnpm verify:g10 # của G10; cần `pnpm worker` đang chạy
 pnpm verify:g9  # của G9; cần `pnpm worker` đang chạy và ba công tắc công cụ đang bật
 ```
 
@@ -82,7 +83,13 @@ pnpm format  # tự sửa định dạng
 pnpm member:add email@cua.ho "Tên hiển thị"
 ```
 
-Email thành viên nằm trong database, không đưa vào git. Gỡ một người là xóa dòng của họ trong bảng `members`.
+Email thành viên nằm trong database, không đưa vào git. Gỡ một người là xóa dòng của họ trong bảng `members`; người còn tên trong lịch trực (`duty_weeks`) thì xóa các dòng trực đó trước.
+
+Phân công người trực báo cáo mỗi tuần (ngày là thứ Hai):
+
+```sh
+pnpm duty:set 2027-01-04 email@cua.ho
+```
 
 Đăng nhập Google cần `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trong `.env`; đường dẫn trả về khai ở Google là `<APP_ORIGIN>/api/auth/callback/google`.
 

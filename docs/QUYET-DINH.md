@@ -107,6 +107,12 @@
 - 28/12 G9: Trang làm phim mở lại thì hiện phim mới nhất của tài khoản; bỏ các màn xem thử `?b=` của làm phim.
 - 28/12 G9: Đề và giáo án: máy chủ dựng file Word từ nội dung trang gửi lên, không lưu nội dung.
 - 28/12 G9: Thêm thư viện `docx` (MIT) để dựng file Word; `apps/worker` khai thêm `@piochio/core`.
+- 28/12 G10: Xóa bình luận là đánh dấu đã xóa, không xóa dòng, để báo cáo đang chờ vẫn đọc được chữ.
+- 28/12 G10: Bình luận đã ẩn không gửi chữ xuống trình duyệt, kể cả với thành viên nhóm.
+- 28/12 G10: Báo cáo lại cùng một nội dung thì trả lời như đã gửi, không tạo dòng mới.
+- 28/12 G10: Email nhắc quá 48 giờ gửi người trực tuần; chưa phân công thì gửi `TEAM_EMAIL`.
+- 28/12 G10: Bình luận và đánh giá hiện tên tài khoản, như bản mẫu. Không đòi xác nhận giáo viên (BR-10 chỉ nói về AI).
+- 28/12 G10: Giới hạn gửi: 20 bình luận và 30 đánh giá một giờ mỗi trình duyệt.
 
 ## Để ý ở giai đoạn sau
 

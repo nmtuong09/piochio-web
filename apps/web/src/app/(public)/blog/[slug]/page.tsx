@@ -1,12 +1,12 @@
 import { canSeePost } from "@piochio/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getViewer } from "@/app/viewer";
+import { getActor, getViewer } from "@/app/viewer";
 import { PostArticle } from "@/features/blog/post-article";
 import { Comments } from "@/features/community/comments";
-import { commentsFor } from "@/mock/community-feedback";
 import { getPost } from "@/server/blog";
 import { getPublishedItems } from "@/server/catalog";
+import { commentViews } from "@/server/community-views";
 import { shareMeta } from "@/server/share-meta";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
@@ -35,11 +35,14 @@ export default async function PostPage({ params }: Props) {
   const items = await getPublishedItems(post.items);
   return (
     <PostArticle post={post} items={items}>
-      <Comments
-        key={`${post.slug}-${viewer.kind}`}
-        initial={commentsFor(post.slug)}
-        viewer={viewer}
-      />
+      {/* Bài chưa đăng thì chưa có chỗ bình luận. */}
+      {post.status === "published" && (
+        <Comments
+          postId={post.id}
+          comments={await commentViews(post.id, await getActor())}
+          viewer={viewer}
+        />
+      )}
     </PostArticle>
   );
 }

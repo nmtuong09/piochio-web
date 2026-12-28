@@ -1,10 +1,11 @@
 import { canSeeItem } from "@piochio/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getViewer } from "@/app/viewer";
+import { getActor, getViewer } from "@/app/viewer";
 import { HiddenItem, ItemDetail } from "@/features/catalog/item-detail";
 import { ItemReviews } from "@/features/community/item-reviews";
 import { getItem, getItemExperiments, getRelated } from "@/server/catalog";
+import { reviewViews } from "@/server/community-views";
 import { shareMeta } from "@/server/share-meta";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
@@ -35,6 +36,8 @@ export default async function ItemPage({ params }: Props) {
       related={related}
       reviews={
         <ItemReviews
+          {...(await reviewViews(item.id, await getActor()))}
+          itemId={item.id}
           slug={slug}
           itemTitle={item.title}
           isApp={item.type !== "material"}

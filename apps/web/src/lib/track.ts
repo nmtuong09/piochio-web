@@ -5,6 +5,7 @@
 export type TrackEvent = {
   blog_read: { post_id: string };
   sign_up: Record<string, never>;
+  comment_create: { post_id: string };
   item_try: { item_id: string };
   item_download: { item_id: string };
   blog_open_item: { post_id: string; item_id: string };

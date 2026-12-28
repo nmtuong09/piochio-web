@@ -96,7 +96,14 @@ const flows: [string, (page: Page) => Promise<void>][] = [
       await expect(page.getByText("Đã gửi báo cáo. Nhóm sẽ xử lý trong 48 giờ.")).toBeVisible();
       await open(page, "/nhom/bao-cao", "nhom");
       await noSideScroll(page);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await press(page.getByRole("button", { name: "Giữ nguyên" }).first());
+      await page.getByRole("dialog").getByLabel("Lý do").fill("Đã soát lại");
+      await press(page.getByRole("dialog").getByRole("button", { name: "Giữ nguyên" }));
+      await expect(page.getByText("Đã soát lại").first()).toBeVisible();
+      // Xóa để lần chạy sau lại có báo cáo mới.
+      await sql(
+        `delete from reports where user_id in (select id from users where email like '%@example.com')`,
+      );
     },
   ],
   [

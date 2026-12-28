@@ -2,7 +2,9 @@
 
 import type { RatingInput } from "@piochio/contracts";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { send } from "@/lib/send";
 import { Button } from "@/ui/button";
 import { showToast } from "@/ui/toast";
 import type { Viewer } from "@/ui/viewer";
@@ -15,21 +17,28 @@ const RatingForm = dynamic(() => import("./rating-form").then((m) => m.RatingFor
 
 /** Nút "Viết đánh giá": giáo viên phải dùng mục rồi mới chấm được. */
 export function RatingButton({
+  itemId,
   slug,
   itemTitle,
   isApp,
   viewer,
-  onSend,
+  used: recorded,
+  mine,
 }: {
+  itemId: string;
   slug: string;
   itemTitle: string;
   isApp: boolean;
   viewer: Viewer;
-  onSend: (rating: RatingInput) => void;
+  /** Máy chủ đã ghi tài khoản này dùng mục. */
+  used: boolean;
+  mine?: RatingInput | undefined;
 }) {
   const [open, setOpen] = useState(false);
-  const used = useHasUsed(slug);
-  const locked = viewer.kind === "teacher" && !used;
+  // Vừa bấm tải ngay tại trang thì máy chủ chưa dựng lại trang: tin dấu ở trình duyệt.
+  const justUsed = useHasUsed(slug);
+  const locked = viewer.kind === "teacher" && !recorded && !justUsed;
+  const router = useRouter();
   const close = () => setOpen(false);
   if (viewer.kind === "member") {
     return <p className="phu">Thành viên nhóm không chấm sao cho mục của nhóm.</p>;
@@ -37,7 +46,7 @@ export function RatingButton({
   return (
     <>
       <Button variant="outline" disabled={locked} onClick={() => setOpen(true)}>
-        Viết đánh giá
+        {mine ? "Sửa đánh giá" : "Viết đánh giá"}
       </Button>
       {locked && (
         <p className="phu nho" style={{ marginTop: 8 }}>
@@ -50,10 +59,13 @@ export function RatingButton({
         <BodyDialog open={open} onClose={close} title="Đánh giá">
           <p>{itemTitle}</p>
           <RatingForm
-            onSend={(rating) => {
-              onSend(rating);
+            initial={mine}
+            onSend={async (rating) => {
+              const sent = await send("PUT", `/api/items/${itemId}/rating`, rating);
+              if (!sent.ok) return showToast(sent.message);
               close();
               showToast("Đã gửi đánh giá");
+              router.refresh();
             }}
           />
         </BodyDialog>

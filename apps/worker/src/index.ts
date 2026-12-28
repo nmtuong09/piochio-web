@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import {
   CRONS,
+  communityUnitOfWork,
   createDb,
   deleteExpired,
   expireAiReservations,
@@ -15,7 +16,7 @@ import {
   startQueue,
   videoUnitOfWork,
 } from "@piochio/adapters";
-import { renderVideo, writeStoryboard } from "@piochio/core";
+import { remindReports, renderVideo, writeStoryboard } from "@piochio/core";
 import { readEnv } from "./env.ts";
 
 async function main() {
@@ -57,8 +58,15 @@ async function main() {
     await expireAiReservations(db);
     await failStuckVideos(db);
   });
-  // Nhắc báo cáo quá 48 giờ làm cùng phần báo cáo (G10.2).
-  await queue.work("cron.hourly", async () => {});
+  const reports = {
+    uow: communityUnitOfWork(db, async () => queue),
+    clock: { now: () => new Date() },
+    teamEmail: env.TEAM_EMAIL,
+    appOrigin: env.APP_ORIGIN,
+  };
+  await queue.work("cron.hourly", async () => {
+    await remindReports(reports)();
+  });
   await queue.work("cron.daily", async () => deleteExpired(db, files));
   for (const [name, cron] of Object.entries(CRONS)) {
     await queue.schedule(name, cron, {}, { tz: "Asia/Ho_Chi_Minh" });

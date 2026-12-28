@@ -5,10 +5,17 @@ import { type RatingInput, ratingSchema } from "@piochio/contracts";
 import { useController, useForm } from "react-hook-form";
 import { Button } from "@/ui/button";
 
-export function RatingForm({ onSend }: { onSend: (rating: RatingInput) => void }) {
+export function RatingForm({
+  initial,
+  onSend,
+}: {
+  /** Đánh giá đã gửi trước đó, để sửa. */
+  initial?: RatingInput | undefined;
+  onSend: (rating: RatingInput) => Promise<void>;
+}) {
   const { register, control, handleSubmit } = useForm<RatingInput>({
     resolver: zodResolver(ratingSchema),
-    defaultValues: { text: "" },
+    defaultValues: initial ?? { text: "" },
   });
   const { field, fieldState } = useController({ control, name: "stars" });
   return (

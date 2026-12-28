@@ -14,22 +14,22 @@ export function CommentForm({
 }: {
   initial?: string;
   editing?: boolean;
-  onSend: (text: string) => void;
+  /** Trả `false` là chưa gửi được: giữ nguyên chữ. */
+  onSend: (text: string) => Promise<boolean>;
 }) {
   const id = useId();
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<CommentInput>({
     resolver: zodResolver(commentSchema),
     mode: "onTouched",
     defaultValues: { text: initial },
   });
-  const send = ({ text }: CommentInput) => {
-    onSend(text);
-    reset({ text: editing ? text : "" });
+  const send = async ({ text }: CommentInput) => {
+    if (await onSend(text)) reset({ text: editing ? text : "" });
   };
   const described = [!editing && `${id}-hint`, errors.text && `${id}-error`]
     .filter(Boolean)
@@ -57,7 +57,9 @@ export function CommentForm({
           </p>
         )}
       </div>
-      <Button type="submit">{editing ? "Lưu" : "Gửi bình luận"}</Button>
+      <Button type="submit" aria-busy={isSubmitting} disabled={isSubmitting}>
+        {editing ? "Lưu" : "Gửi bình luận"}
+      </Button>
     </form>
   );
 }

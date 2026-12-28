@@ -1,11 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import type { MockComment } from "@/mock/community-feedback";
 import type { Viewer } from "@/ui/viewer";
 import { BodyDialog } from "./body-dialog";
 import { CommentForm } from "./comment-form";
 import { ReportLink } from "./report-link";
+
+export type CommentView = {
+  id: string;
+  name: string;
+  /** Trống với bình luận đã ẩn: chữ không gửi xuống trình duyệt. */
+  text: string;
+  date: string;
+  mine: boolean;
+  hidden: boolean;
+};
 
 export function CommentEntry({
   comment,
@@ -14,9 +23,9 @@ export function CommentEntry({
   onDelete,
   onHide,
 }: {
-  comment: MockComment;
+  comment: CommentView;
   viewer: Viewer;
-  onEdit: (text: string) => void;
+  onEdit: (text: string) => Promise<boolean>;
   onDelete: () => void;
   onHide: () => void;
 }) {
@@ -40,9 +49,10 @@ export function CommentEntry({
             <CommentForm
               editing
               initial={comment.text}
-              onSend={(text) => {
-                onEdit(text);
-                setEditing(false);
+              onSend={async (text) => {
+                const saved = await onEdit(text);
+                if (saved) setEditing(false);
+                return saved;
               }}
             />
           </BodyDialog>
@@ -52,7 +62,12 @@ export function CommentEntry({
           Ẩn bình luận
         </button>
       ) : (
-        <ReportLink viewer={viewer} subject={`bình luận của ${comment.name}`} label="Báo cáo" />
+        <ReportLink
+          viewer={viewer}
+          target={{ commentId: comment.id }}
+          subject={`bình luận của ${comment.name}`}
+          label="Báo cáo"
+        />
       )}
     </li>
   );

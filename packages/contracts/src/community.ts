@@ -10,8 +10,23 @@ export const REPORT_REASONS = [
 
 export const reportSchema = z.object({
   reason: z.enum(REPORT_REASONS, { error: "Chọn một lý do." }),
-  note: z.string().trim(),
+  note: z.string().trim().max(1000),
 });
+
+/** Mã lý do lưu trong database, cùng thứ tự với `REPORT_REASONS`. */
+export const REPORT_CODES = ["copyright", "wrong_knowledge", "not_for_children", "broken"] as const;
+export type ReportCode = (typeof REPORT_CODES)[number];
+export const REPORT_LABELS = Object.fromEntries(
+  REPORT_CODES.map((code, i) => [code, REPORT_REASONS[i]]),
+) as Record<ReportCode, (typeof REPORT_REASONS)[number]>;
+
+/** Báo cáo một mục hoặc một bình luận, đúng một trong hai. */
+export const reportRequest = reportSchema
+  .extend({ itemId: z.uuid().optional(), commentId: z.uuid().optional() })
+  .refine((body) => Boolean(body.itemId) !== Boolean(body.commentId), {
+    path: ["itemId"],
+    message: "Cần đúng một nội dung để báo cáo.",
+  });
 
 export const ratingSchema = z.object({
   stars: z.number({ error: "Chọn số sao." }).int().min(1, "Chọn số sao.").max(5),
@@ -27,6 +42,11 @@ export const commentSchema = z.object({
     .min(1, "Thầy cô chưa viết gì.")
     .max(1000)
     .refine((text) => !LINK.test(text), "Bình luận không nhận link. Thầy cô bỏ link rồi gửi lại."),
+});
+
+export const decisionInput = z.object({
+  decision: z.enum(["hidden", "kept"]),
+  reason: z.string().trim().min(1, "Ghi lý do, để người trực sau hiểu.").max(1000),
 });
 
 export type ReportInput = z.infer<typeof reportSchema>;

@@ -1,25 +1,40 @@
 "use client";
 
-import { useState } from "react";
-import type { MockComment } from "@/mock/community-feedback";
+import { useRouter } from "next/navigation";
+import { send } from "@/lib/send";
+import { track } from "@/lib/track";
 import { LoginLink } from "@/ui/login-link";
 import { showToast } from "@/ui/toast";
 import type { Viewer } from "@/ui/viewer";
-import { CommentEntry } from "./comment-entry";
+import { CommentEntry, type CommentView } from "./comment-entry";
 import { CommentForm } from "./comment-form";
 
 /** Khối bình luận dưới bài viết. */
-export function Comments({ initial, viewer }: { initial: MockComment[]; viewer: Viewer }) {
-  const [comments, setComments] = useState(initial);
+export function Comments({
+  postId,
+  comments,
+  viewer,
+}: {
+  postId: string;
+  comments: CommentView[];
+  viewer: Viewer;
+}) {
+  const router = useRouter();
   const visible = comments.filter((comment) => !comment.hidden).length;
-  const change = (id: number, patch: Partial<MockComment>, message: string) => {
-    setComments((list) => list.map((c) => (c.id === id ? { ...c, ...patch } : c)));
-    showToast(message);
+  const change = async (work: ReturnType<typeof send>, message: string) => {
+    const sent = await work;
+    showToast(sent.ok ? message : sent.message);
+    // Lỗi cũng đọc lại: bình luận có thể đã bị ẩn hoặc xóa ở máy khác.
+    router.refresh();
+    return sent.ok;
   };
-  const add = (text: string) => {
-    const name = viewer.kind === "member" ? "Lê Mai [mẫu]" : "Cô Hạnh [mẫu]";
-    setComments((list) => [{ id: Date.now(), name, text, date: "Vừa xong", mine: true }, ...list]);
-    showToast("Đã gửi bình luận");
+  const add = async (text: string) => {
+    const sent = await change(
+      send("POST", `/api/posts/${postId}/comments`, { text }),
+      "Đã gửi bình luận",
+    );
+    if (sent) track("comment_create", { post_id: postId });
+    return sent;
   };
   return (
     <section style={{ marginTop: 48 }}>
@@ -38,12 +53,15 @@ export function Comments({ initial, viewer }: { initial: MockComment[]; viewer: 
             key={comment.id}
             comment={comment}
             viewer={viewer}
-            onEdit={(text) => change(comment.id, { text }, "Đã lưu")}
-            onDelete={() => {
-              setComments((list) => list.filter((c) => c.id !== comment.id));
-              showToast("Đã xóa bình luận");
-            }}
-            onHide={() => change(comment.id, { hidden: true }, "Đã ẩn bình luận")}
+            onEdit={(text) =>
+              change(send("PATCH", `/api/comments/${comment.id}`, { text }), "Đã lưu")
+            }
+            onDelete={() =>
+              change(send("DELETE", `/api/comments/${comment.id}`), "Đã xóa bình luận")
+            }
+            onHide={() =>
+              change(send("POST", `/api/team/comments/${comment.id}/hide`), "Đã ẩn bình luận")
+            }
           />
         ))}
         {comments.length === 0 && (

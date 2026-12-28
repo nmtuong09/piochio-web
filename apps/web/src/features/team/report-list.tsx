@@ -2,49 +2,62 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { type Decision, ON_CALL, type Report } from "@/mock/team";
 import { Button } from "@/ui/button";
 import { DecisionDialog, type Pending } from "./decision-dialog";
-import { useTeam } from "./store";
 
-const LIMIT = 48;
-const isLate = (report: Report) => !report.decision && report.hours > LIMIT;
+export type ReportRow = {
+  id: string;
+  target: string;
+  href: string;
+  reason: string;
+  urgent: boolean;
+  note: string;
+  receivedAt: string;
+  late: boolean;
+  /** Số giờ còn lại, hoặc đã quá hạn. */
+  hours: number;
+  decision: "hidden" | "kept" | null;
+  decisionReason: string;
+  decidedBy: string;
+};
 
-function deadline(report: Report) {
+const DECIDED = { hidden: "Đã ẩn", kept: "Giữ nguyên" };
+
+const deadline = (report: ReportRow) => {
   if (report.decision) return report.receivedAt;
-  return report.hours > LIMIT
-    ? `Quá hạn ${report.hours - LIMIT} giờ`
-    : `Còn ${LIMIT - report.hours} giờ`;
-}
+  return report.late ? `Quá hạn ${report.hours} giờ` : `Còn ${report.hours} giờ`;
+};
 
-export function ReportList() {
-  const { reports } = useTeam();
+export function ReportList({
+  reports,
+  onCall,
+}: {
+  reports: ReportRow[];
+  onCall?: string | undefined;
+}) {
   const [pending, setPending] = useState<Pending | null>(null);
-  // Chưa quyết định lên trước, chờ lâu nhất trên cùng (nên quá hạn luôn ở đầu).
-  const sorted = [...reports].sort(
-    (a, b) => Number(Boolean(a.decision)) - Number(Boolean(b.decision)) || b.hours - a.hours,
-  );
-  const ask = (id: number, decision: Decision) => () => setPending({ id, decision });
+  const ask = (id: string, decision: "hidden" | "kept") => () => setPending({ id, decision });
   return (
     <>
       <h1>Báo cáo vi phạm</h1>
       <p className="phu" style={{ margin: "8px 0 20px" }}>
-        Người trực tuần này: {ON_CALL}. Mỗi báo cáo cần quyết định trong 48 giờ từ lúc nhận.
+        {onCall ? `Người trực tuần này: ${onCall}.` : "Tuần này chưa phân công người trực."} Mỗi báo
+        cáo cần quyết định trong 48 giờ từ lúc nhận.
       </p>
       <ul className="viec">
-        {sorted.map((report) => (
-          <li key={report.id} className={isLate(report) ? "tre" : undefined}>
+        {reports.map((report) => (
+          <li key={report.id} className={report.late ? "tre" : undefined}>
             <div className="hang giua">
               <b>
                 {report.reason}
-                {!report.decision && report.reason.includes("trẻ em") && (
+                {!report.decision && report.urgent && (
                   <>
                     {" "}
                     <span className="so">GẤP</span>
                   </>
                 )}
               </b>
-              <span className={`nho ${isLate(report) ? "loi" : "phu"}`}>{deadline(report)}</span>
+              <span className={`nho ${report.late ? "loi" : "phu"}`}>{deadline(report)}</span>
             </div>
             <p style={{ margin: "6px 0" }}>
               <Link href={report.href}>{report.target}</Link>
@@ -52,20 +65,21 @@ export function ReportList() {
             {report.note && <p>{report.note}</p>}
             {report.decision ? (
               <p className="bao x" style={{ margin: "12px 0 0" }}>
-                <b>{report.decision}.</b> {report.decisionReason}
+                <b>{DECIDED[report.decision]}.</b> {report.decisionReason} ({report.decidedBy})
               </p>
             ) : (
               <div className="hang" style={{ marginTop: 12 }}>
-                <Button variant="danger" onClick={ask(report.id, "Đã ẩn")}>
+                <Button variant="danger" onClick={ask(report.id, "hidden")}>
                   Ẩn nội dung
                 </Button>
-                <Button variant="outline" onClick={ask(report.id, "Giữ nguyên")}>
+                <Button variant="outline" onClick={ask(report.id, "kept")}>
                   Giữ nguyên
                 </Button>
               </div>
             )}
           </li>
         ))}
+        {reports.length === 0 && <li className="phu">Chưa có báo cáo nào.</li>}
       </ul>
       <DecisionDialog pending={pending} onClose={() => setPending(null)} />
     </>

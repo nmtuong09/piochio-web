@@ -208,7 +208,7 @@ Chưa làm: trang soạn giáo án, soạn đề vẫn chạy AI giả ngay trê
 
 Thử bằng tay: `pnpm ai-demo:add`, đăng nhập tài khoản nhóm, mở `/cho/ung-dung-thu-ai/mo`.
 
-## G9. Công cụ AI (28/12/2026): xong, chờ duyệt
+## G9. Công cụ AI (28/12/2026): xong, đã duyệt
 
 | Việc                                                                | Trạng thái | Cách đã kiểm                                     |
 | ------------------------------------------------------------------- | ---------- | ------------------------------------------------ |
@@ -221,6 +221,18 @@ Chưa kiểm: công tắc tắt trên trang đang chạy (mới kiểm ở truy 
 
 Muốn xem: đặt `LESSON_PLANNER`, `EXAM_BUILDER`, `VIDEO_MAKER` thành `true` trong `.env`, chạy `pnpm dev` và `pnpm worker`, đăng nhập thử vai giáo viên.
 
+## G10. Bình luận và báo cáo (28/12/2026): xong, chờ duyệt
+
+| Việc                                                                | Trạng thái | Cách đã kiểm                              |
+| ------------------------------------------------------------------- | ---------- | ----------------------------------------- |
+| G10.1 Bình luận: gửi, sửa, xóa, ẩn                                  | Xong       | `community.db.test.ts`, `pnpm verify:g10` |
+| G10.2 Lịch trực, báo cáo, email, danh sách, quyết định, nhắc 48 giờ | Xong       | `community.db.test.ts`, `pnpm verify:g10` |
+| G10.3 Chấm sao                                                      | Xong       | `community.db.test.ts`, `pnpm verify:g10` |
+
+"Xong khi": báo cáo đã mở xem mà chưa quyết định vẫn nằm trong danh sách chưa xong; thành viên nhóm và người chưa dùng thử không chấm sao được.
+
+Chưa kiểm: việc nhắc quá 48 giờ mới kiểm bằng đồng hồ giả, chưa chờ worker chạy theo giờ; email chỉ ghi ra file, chưa gửi thật.
+
 ## Kế tiếp
 
-G10 theo kế hoạch. GA (game và asset 3D) làm song song được.
+GA (game và asset 3D), rồi G11 nghiệm thu toàn trang (G11 cần GA xong).

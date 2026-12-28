@@ -37,7 +37,9 @@
     "ai-demo:add": "node --env-file=.env scripts/them-ung-dung-thu.ts",
     "verify:g8": "node --env-file=.env scripts/thu-g8.ts",
     "verify:g9": "node --env-file=.env scripts/thu-g9.ts",
-    "member:add": "node --env-file=.env scripts/member-add.ts"
+    "verify:g10": "node --env-file=.env scripts/thu-g10.ts",
+    "member:add": "node --env-file=.env scripts/member-add.ts",
+    "duty:set": "node --env-file=.env scripts/duty-set.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
