@@ -1,4 +1,5 @@
 export * from "./catalog/index.ts";
+export * from "./publishing/index.ts";
 export type { Actor } from "./shared/actor.ts";
 export { type Clock, vnDay } from "./shared/clock.ts";
 export { err, ok, type Result } from "./shared/result.ts";

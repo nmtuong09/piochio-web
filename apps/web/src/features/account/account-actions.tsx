@@ -7,15 +7,20 @@ import { Button } from "@/ui/button";
 import { Dialog } from "@/ui/dialog";
 import { showToast } from "@/ui/toast";
 
-/** Đăng xuất giả: xóa nháp trên máy và cookie vai thử. */
+/** Xóa nháp trên máy, đóng phiên, bỏ cả cookie vai thử. */
 function useLeave(roleCookie: string) {
   const router = useRouter();
-  return (message: string) => {
+  return async (message: string) => {
     try {
       for (const key of Object.keys(localStorage)) {
         if (key.startsWith(DRAFT_PREFIX)) localStorage.removeItem(key);
       }
     } catch {}
+    await fetch("/api/auth/sign-out", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    }).catch(() => {});
     // biome-ignore lint/suspicious/noDocumentCookie: cookie vai thử, Cookie Store API chưa đủ trình duyệt
     document.cookie = `${roleCookie}=khach; path=/`;
     router.push("/");

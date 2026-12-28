@@ -5,23 +5,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/ui/button";
 import { showToast } from "@/ui/toast";
-import { itemsWithGuide } from "./records";
 import { markNeedSeen, useTeam } from "./store";
 
-export function NeedList({ grade }: { grade: string }) {
+export function NeedList({
+  grade,
+  noGuide,
+}: {
+  grade: string;
+  /** Mục đã đăng chưa có bài hay video hướng dẫn. */
+  noGuide: { slug: string; title: string }[];
+}) {
   const router = useRouter();
-  const { needs, items } = useTeam();
+  const { needs } = useTeam();
   const label = (GRADES as Record<string, string>)[grade];
   const shown = needs.filter((need) => !label || need.grade === label);
-  const noGuide = items
-    .filter(
-      (item) =>
-        item.status === "published" &&
-        item.values.type !== "material" &&
-        !item.values.guide &&
-        !itemsWithGuide.has(item.slug),
-    )
-    .slice(0, 4);
   return (
     <>
       <div className="hang giua" style={{ marginBottom: 18 }}>
@@ -89,7 +86,7 @@ export function NeedList({ grade }: { grade: string }) {
         <ul className="bl" style={{ padding: 0 }}>
           {noGuide.map((item) => (
             <li key={item.slug} className="hang giua">
-              <span>{item.values.title}</span>
+              <span>{item.title}</span>
               <Link href="/nhom/bai/moi">Viết hướng dẫn</Link>
             </li>
           ))}

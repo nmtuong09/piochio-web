@@ -60,6 +60,23 @@ Bài blog không có vẫn trả mã 200, vì blog còn là dữ liệu giả; l
 
 Vẫn là dữ liệu giả: blog, khu của nhóm, tài khoản, bình luận, đánh giá, AI, đăng nhập.
 
+## G3. Khu của nhóm chạy thật (28/12/2026): xong, chờ duyệt
+
+| Việc                                                    | Trạng thái            | Cách đã kiểm                                                                                                                             |
+| ------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| G3.1 Đăng nhập Google và đăng nhập thử cho thành viên   | Xong, trừ Google thật | Kiểm thử: không lưu IP, loại trình duyệt, ảnh, token; thiếu đồng ý hoặc không phải thành viên thì không tạo tài khoản                    |
+| G3.4 `worker` với pg-boss, hàng đợi email, việc định kỳ | Xong                  | `pnpm verify:g3`: tắt worker, đăng, bật lại thì email vẫn gửi. Kiểm thử việc dọn hằng ngày                                               |
+| G3.2 Tải file, tạo và sửa mục, lưu nháp, xem trước      | Xong                  | Kiểm thử loại file theo nội dung; tạo một game từ đầu tới cuối bằng biểu mẫu                                                             |
+| G3.3 Đăng, ẩn, hiện lại, email người xem lại            | Xong                  | `pnpm verify:g3`: gọi thẳng API thiếu người xem hoặc xác nhận quyền bị từ chối; ẩn thì trình duyệt khác không còn thấy; link trong email |
+
+Xóa email khỏi `members` thì yêu cầu kế tiếp mất quyền ngay (`pnpm verify:g3` và kiểm thử đăng nhập).
+
+Chưa kiểm: đăng nhập Google thật (chưa có khóa); người không biết code tự đăng một game (mới kiểm bằng script đi biểu mẫu); điện thoại thật, Safari.
+
+Chưa làm: gửi email thật qua SMTP (email ghi vào `.data/outbox`, `worker` từ chối chạy với `EMAIL_DRIVER=smtp`); việc hằng giờ còn trống (G10.2); dọn phim (G9); ảnh và ô "đổi được" của thí nghiệm (biểu mẫu đã duyệt không có); đăng mới mục gọi AI (chờ G8).
+
+Vẫn là dữ liệu giả: blog, nhu cầu, báo cáo, tài khoản, bình luận, đánh giá, AI, đăng nhập của giáo viên.
+
 ## Kế tiếp
 
-G3: đăng nhập cho thành viên nhóm, tải file, tạo, đăng và ẩn mục; `worker` gửi email. GA (game và asset 3D) làm song song được.
+G4: blog. GA (game và asset 3D) làm song song được.

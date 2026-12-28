@@ -1,14 +1,14 @@
 "use client";
 
-/** Dữ liệu giả sống ở trình duyệt: lưu, đăng, ẩn chỉ đổi ở đây; tải lại trang là về ban đầu. */
+/** Bài, nhu cầu, báo cáo còn là dữ liệu giả: sống ở trình duyệt: lưu, đăng, ẩn chỉ đổi ở đây; tải lại trang là về ban đầu. */
 import type { PublishStatus } from "@piochio/contracts";
 import { useSyncExternalStore } from "react";
 import { type Decision, type Need, needs, type Report, reports } from "@/mock/team";
-import { seedItems, seedPosts, type TeamItem, type TeamPost } from "./records";
+import { seedPosts, type TeamPost } from "./records";
 
-type State = { items: TeamItem[]; posts: TeamPost[]; needs: Need[]; reports: Report[] };
+type State = { posts: TeamPost[]; needs: Need[]; reports: Report[] };
 
-const initial: State = { items: seedItems(), posts: seedPosts(), needs, reports };
+const initial: State = { posts: seedPosts(), needs, reports };
 let state = initial;
 const listeners = new Set<() => void>();
 
@@ -34,8 +34,6 @@ function upsert<T extends { slug: string }>(list: T[], record: T, previous: stri
     ? list.map((entry) => (entry.slug === previous ? record : entry))
     : [...list, record];
 }
-export const saveItem = (record: TeamItem, previous = record.slug) =>
-  set({ items: upsert(state.items, record, previous) });
 export const savePost = (record: TeamPost, previous = record.slug) =>
   set({ posts: upsert(state.posts, record, previous) });
 
@@ -45,13 +43,12 @@ const withStatus = <T extends { slug: string; status: PublishStatus }>(
   status: PublishStatus,
 ) => list.map((entry) => (entry.slug === slug ? { ...entry, status } : entry));
 
-export const hideItem = (slug: string) => set({ items: withStatus(state.items, slug, "hidden") });
 export const hidePost = (slug: string) => set({ posts: withStatus(state.posts, slug, "hidden") });
 
 export const markNeedSeen = (id: number) =>
   set({ needs: state.needs.map((need) => (need.id === id ? { ...need, seen: true } : need)) });
 
-/** Chọn "Đã ẩn" thì ẩn luôn nội dung bị báo cáo. */
+/** Chọn "Đã ẩn" thì ẩn luôn nội dung bị báo cáo. Báo cáo còn là dữ liệu giả, ẩn thật làm ở G10.2. */
 export function decideReport(id: number, decision: Decision, decisionReason: string) {
   const report = state.reports.find((entry) => entry.id === id);
   if (!report) return;
@@ -63,7 +60,6 @@ export function decideReport(id: number, decision: Decision, decisionReason: str
   const [, area, slug] = report.href.split("/");
   // Báo cáo về bình luận trỏ tới bài viết: không ẩn cả bài.
   if (decision !== "Đã ẩn" || !slug || report.target.startsWith("Bình luận")) return;
-  if (area === "cho") hideItem(slug);
   if (area === "blog") hidePost(slug);
 }
 

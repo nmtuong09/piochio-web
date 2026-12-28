@@ -2,9 +2,9 @@
 
 import { POST_CATEGORIES, type PostFormValues } from "@piochio/contracts";
 import { useController, useFormContext } from "react-hook-form";
+import { allItems } from "@/mock";
 import { BodyEditor } from "./body-editor";
 import { Choices, FileBox, Row } from "./form-bits";
-import { useTeam } from "./store";
 
 const YES_NO = { "1": "Có", "0": "Không" };
 
@@ -12,7 +12,7 @@ const YES_NO = { "1": "Có", "0": "Không" };
 export function PostFields({ version }: { version: number }) {
   const { register, control } = useFormContext<PostFormValues>();
   const body = useController({ control, name: "body" });
-  const items = useTeam().items.filter((item) => item.status !== "hidden");
+  const items = allItems.filter((item) => item.status !== "hidden");
   return (
     <section className="phanf">
       <Row label="Tiêu đề" name="title">
@@ -32,7 +32,7 @@ export function PostFields({ version }: { version: number }) {
             <option value="">Chưa gắn</option>
             {items.map((item) => (
               <option key={item.slug} value={item.slug}>
-                {item.values.title || "Chưa đặt tên"}
+                {item.title || "Chưa đặt tên"}
                 {item.status === "draft" ? " (Nháp)" : ""}
               </option>
             ))}

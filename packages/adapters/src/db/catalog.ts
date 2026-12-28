@@ -48,6 +48,9 @@ const cardColumns = {
   callsAi: items.callsAi,
   betaSubject: items.betaSubject,
   author: items.authorName,
+  imageIds: sql<
+    string[]
+  >`array(select ii.file_id::text from item_images ii where ii.item_id = ${items}.id order by ii.position)`,
 };
 
 const published = eq(items.status, "published");

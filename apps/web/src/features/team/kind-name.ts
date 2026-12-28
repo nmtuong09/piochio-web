@@ -1,5 +1,3 @@
-import type { ItemFormValues } from "@piochio/contracts";
-
 export const TYPE_NAMES = {
   app: "Ứng dụng",
   material: "Học liệu",
@@ -7,8 +5,8 @@ export const TYPE_NAMES = {
 } as const;
 
 /** Tên loại hiện ở cột "Loại". */
-export function kindName({ type, group }: ItemFormValues) {
+export function kindName(type: keyof typeof TYPE_NAMES, group: string | null) {
   if (type !== "app") return TYPE_NAMES[type];
-  if (group === "1") return "Thí nghiệm";
-  return group === "2" ? "Công cụ AI" : "Trò chơi";
+  if (group === "lab") return "Thí nghiệm";
+  return group === "ai_tool" ? "Công cụ AI" : "Trò chơi";
 }

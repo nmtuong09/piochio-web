@@ -3,8 +3,9 @@ import { Art } from "@/art/art";
 import { fakeParam } from "@/dev/fake";
 import { LoginForm } from "@/features/account/login-form";
 import { LoginNotice } from "@/features/account/login-notice";
+import { server } from "@/server/context";
 import { Wrap } from "@/ui/layout";
-import { sampleSignIn } from "./actions";
+import { devSignIn, googleSignIn } from "./actions";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
 export const instant = false;
@@ -14,9 +15,10 @@ export const metadata: Metadata = { title: "Đăng nhập" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tt?: string | string[] }>;
+  searchParams: Promise<{ tt?: string | string[]; loi?: string }>;
 }) {
-  const state = fakeParam((await searchParams).tt);
+  const query = await searchParams;
+  const state = fakeParam(query.tt);
   return (
     <Wrap>
       <div className="dn">
@@ -29,7 +31,11 @@ export default async function LoginPage({
           {state === "nhung" || state === "ngoai" ? (
             <LoginNotice reason={state} />
           ) : (
-            <LoginForm signIn={sampleSignIn} />
+            <LoginForm
+              google={googleSignIn}
+              dev={server().env.DEV_LOGIN ? devSignIn : undefined}
+              failed={Boolean(query.loi)}
+            />
           )}
         </div>
         <div className="tranh">

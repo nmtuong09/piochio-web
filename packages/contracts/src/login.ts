@@ -7,3 +7,6 @@ export const loginSchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+
+/** Đổi điều khoản thì đổi số này, lần đăng nhập sau hỏi đồng ý lại. */
+export const TERMS_VERSION = "nhap-2026-12";

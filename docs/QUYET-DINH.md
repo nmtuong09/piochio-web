@@ -51,8 +51,20 @@
 - 28/12 G2: Trình duyệt gửi các lần đếm lượt nối tiếp nhau, để lần sau có sẵn `browser_id` của lần đầu.
 - 28/12 G2: Khai `sideEffects: false` ở `packages/core` và `packages/contracts` để bớt JavaScript gửi xuống trình duyệt.
 - 28/12 G2: Ảnh hỏng hiện tranh mặc định `public/mau/mac-dinh.svg`.
+- 28/12 G3: Thêm thư viện `sharp` (thiết kế chưa ghi): nén ảnh tải lên, thu về tối đa 1600px và bỏ thông tin vị trí chụp.
+- 28/12 G3: `packages/core` khai thêm lib `DOM` để dùng `URL`, `TextDecoder`; vẫn không import thư viện ngoài Zod.
+- 28/12 G3: Đăng mục đòi đủ trường theo "Dữ liệu phải nộp": nội dung AI, có gọi AI, tên tác giả hoặc nguồn; phòng thí nghiệm cần ít nhất một thí nghiệm. Đã sửa kiểm thử cũ theo, vì luật trước thiếu.
+- 28/12 G3: Ảnh chỉ bắt buộc với mục chưa từng đăng hoặc đã từng có ảnh tải lên, để mục mẫu (dùng tranh vẽ) còn sửa và đăng lại được.
+- 28/12 G3: Vai thành viên là phiên đăng nhập thật cộng bảng `members`. Cookie `piochio_dev_role` chỉ còn giả vai giáo viên tới G7. `/dev/vao?vai=nhom` đăng nhập thật bằng tài khoản mẫu.
+- 28/12 G3: Thêm nút "Đăng nhập thử bằng tài khoản mẫu" ở trang đăng nhập, chỉ hiện khi `DEV_LOGIN` bật.
+- 28/12 G3: Gửi email qua SMTP làm khi triển khai; bây giờ chỉ ghi vào `outbox`.
+- 28/12 G3: Chưa dùng `use cache` và `revalidateTag` (hẹn trước ở G2): trang chợ đọc thẳng database nên ẩn mục có tác dụng ngay. Thêm cache khi đo thấy cần.
+- 28/12 G3: Hỏi lại điều khoản khi đổi phiên bản (`/api/account/consent`) làm ở G7 cùng tài khoản giáo viên.
+- 28/12 G3: Quyết định về báo cáo không còn ẩn mục ở giao diện giả; nối thật ở G10.2.
 
 ## Để ý ở giai đoạn sau
 
 - G2.1: nhãn "Bản thử" đã duyệt, nhưng biểu mẫu mục của nhóm trong bản mẫu chưa có ô nhập tên bộ môn chưa soát.
 - G3, G4: mục gọi AI cần ô xác nhận đã nối máy chủ (kế hoạch 6.3); bản mẫu chưa có ô và câu chữ.
+- G3.2: ô "Bản thử" trong biểu mẫu mục vẫn chưa có (bản mẫu không có ô).
+- G7: biểu mẫu thí nghiệm chưa thu ảnh và ô "đổi được".

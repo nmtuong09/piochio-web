@@ -9,7 +9,8 @@ const PHOTOS: Record<string, string> = photos;
 
 /** Tranh của một mục: ảnh chụp nếu có, không thì tranh vẽ. */
 export function Art({ name, alt = "" }: { name: string; alt?: string }) {
-  const src = PHOTOS[name];
+  // Ảnh tải lên đi thẳng bằng đường dẫn.
+  const src = name.startsWith("/") ? name : PHOTOS[name];
   if (src) return <Photo key={src} src={src} alt={alt} />;
   const markup = tranhSvg(name, "").replace(' aria-hidden="true"', "");
   return alt ? (

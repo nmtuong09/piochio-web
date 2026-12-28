@@ -27,8 +27,10 @@
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm deps && pnpm colors && pnpm test && pnpm test:app-host && pnpm build",
     "shots": "node scripts/chup-man-hinh.ts",
-    "flows": "node scripts/thu-luong.ts",
-    "verify:g2": "node --env-file=.env scripts/thu-g2.ts"
+    "flows": "node --env-file=.env scripts/thu-luong.ts",
+    "verify:g2": "node --env-file=.env scripts/thu-g2.ts",
+    "verify:g3": "node --env-file=.env scripts/thu-g3.ts",
+    "member:add": "node --env-file=.env scripts/member-add.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

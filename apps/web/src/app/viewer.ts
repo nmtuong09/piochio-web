@@ -1,25 +1,31 @@
-/**
- * Ai đang xem trang. Chưa có đăng nhập (G3): ngoài bản chạy thật, vai được giả bằng cookie
- * do trang /dev/man-hinh và nút đăng nhập mẫu đặt.
- */
-import { SAMPLE_TEACHERS } from "@piochio/adapters";
-import type { Actor } from "@piochio/core";
-import { cookies } from "next/headers";
-import { isProduction } from "@/env";
+/** Ai đang xem trang. */
+import { cookies, headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { actorFromHeaders } from "@/server/session";
 import type { Viewer } from "@/ui/viewer";
 
-export const DEV_ROLE_COOKIE = "piochio_dev_role";
+/** Một lần đọc phiên cho cả trang. */
+export const getActor = cache(async () => actorFromHeaders(await headers()));
 
-export function actorFromRole(role: string | undefined): Actor {
-  if (isProduction) return { kind: "guest" };
-  if (role === "gv") return { kind: "teacher", userId: SAMPLE_TEACHERS[0].id };
-  if (role === "nhom") return { kind: "member" };
-  return { kind: "guest" };
+/** Trang của khu nhóm: người không phải thành viên nhận 404. */
+export async function requireMember() {
+  const actor = await getActor();
+  if (actor.kind !== "member") notFound();
+  return actor;
 }
 
 export async function getViewer(): Promise<Viewer> {
-  if (isProduction) return { kind: "guest" };
-  const actor = actorFromRole((await cookies()).get(DEV_ROLE_COOKIE)?.value);
+  // Đọc cookie trước để Next biết trang phụ thuộc yêu cầu, không dựng sẵn lúc build.
+  await cookies();
+  let actor: Awaited<ReturnType<typeof getActor>>;
+  try {
+    actor = await getActor();
+  } catch {
+    // Mất database: trang vẫn hiện khung, phần nội dung tự báo lỗi.
+    return { kind: "guest" };
+  }
   if (actor.kind === "teacher") return { kind: "teacher", name: "cô Hạnh", creditsLeft: 4 };
+  if (actor.kind === "member") return { kind: "member" };
   return actor;
 }

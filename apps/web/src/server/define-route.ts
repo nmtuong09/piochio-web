@@ -13,9 +13,12 @@ export type ApiError = {
     | "FORBIDDEN"
     | "NOT_FOUND"
     | "CONFLICT"
+    | "INCOMPLETE"
     | "RATE_LIMITED"
     | "INTERNAL";
   fields?: string[];
+  /** Chỗ còn thiếu khi đăng, để biểu mẫu chỉ đúng ô. */
+  gaps?: { field: string; label: string }[];
   retryAt?: Date;
 };
 
@@ -25,6 +28,7 @@ const ERRORS: Record<ApiError["code"], [number, string]> = {
   FORBIDDEN: [403, "Tài khoản này không làm được việc này."],
   NOT_FOUND: [404, "Không tìm thấy. Thầy cô tải lại trang."],
   CONFLICT: [409, "Có người vừa sửa. Tải lại để xem bản mới."],
+  INCOMPLETE: [422, "Chưa đủ để đăng. Xem phần còn thiếu."],
   RATE_LIMITED: [429, "Thầy cô gửi hơi nhiều. Đợi một lúc rồi thử lại."],
   INTERNAL: [500, "Trang đang có lỗi. Thầy cô thử lại sau ít phút."],
 };
@@ -36,7 +40,7 @@ export type RateLimit = { key: string; max: number; windowSeconds: number; total
 
 export type RouteDeps = {
   appOrigin: string;
-  actorOf(cookies: Map<string, string>): Actor;
+  actorOf(headers: Headers): Promise<Actor> | Actor;
   hit(
     key: string,
     max: number,
@@ -45,7 +49,13 @@ export type RouteDeps = {
   log(entry: Record<string, string | number>): void;
 };
 
-type Context<P, B> = { actor: Actor; params: P; body: B; browserId: string };
+type Context<P, B> = {
+  actor: Actor;
+  params: P;
+  body: B;
+  browserId: string;
+  request: Request;
+};
 
 export type RouteSpec<P, B> = {
   /** Đường dẫn mẫu, để ghi nhật ký (không ghi mã thật). */
@@ -94,18 +104,20 @@ export const createRoute =
       if (!reads && request.headers.get("origin") !== appOrigin) return fail({ code: "FORBIDDEN" });
 
       const cookies = readCookies(request.headers.get("cookie"));
-      const actor = actorOf(cookies);
+      const actor = await actorOf(request.headers);
       role = actor.kind;
       if (spec.actor === "member" && actor.kind !== "member") return fail({ code: "NOT_FOUND" });
 
       const known = cookies.get(BROWSER_COOKIE);
       const browserId = known && UUID.test(known) ? known.toLowerCase() : randomUUID();
 
+      // Thành viên nhóm không có mã trình duyệt, đếm theo tên.
+      const who = actor.kind === "member" ? actor.name : browserId;
       if (spec.rateLimit) {
         const { key, max, windowSeconds, total } = spec.rateLimit;
         // Trình duyệt bỏ cookie thì có mã mới mỗi lần, nên có thêm trần chung.
         for (const [bucket, limit] of [
-          [`${key}:${browserId}`, max],
+          [`${key}:${who}`, max],
           [`${key}:*`, total],
         ] as const) {
           const result = await hit(bucket, limit, windowSeconds);
@@ -125,6 +137,7 @@ export const createRoute =
         params: params?.data as P,
         body: body?.data as B,
         browserId,
+        request,
       });
       if (!(outcome instanceof Response) && !outcome.ok) return fail(outcome.error);
       const response = outcome instanceof Response ? outcome : Response.json(outcome.value);

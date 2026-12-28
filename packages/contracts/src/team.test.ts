@@ -30,7 +30,17 @@ describe("itemGaps", () => {
 
   it("liệt kê chỗ thiếu khi đăng", () => {
     const gaps = itemGaps(empty, { intent: "publish", needsReviewer: true, otherTitles: [] });
-    expect(fields(gaps)).toEqual(["title", "summary", "grades", "purposes", "rights", "reviewer"]);
+    expect(fields(gaps)).toEqual([
+      "title",
+      "summary",
+      "grades",
+      "purposes",
+      "ai",
+      "callsAi",
+      "author",
+      "rights",
+      "reviewer",
+    ]);
   });
 
   it("đòi môn hoặc lĩnh vực theo cấp học, không nhận tự xem lại và tên trùng", () => {
@@ -44,7 +54,16 @@ describe("itemGaps", () => {
 
   it("game livestream không cần cấp học", () => {
     const gaps = itemGaps(
-      { ...empty, type: "livestream", title: "A", summary: "B", rights: true },
+      {
+        ...empty,
+        type: "livestream",
+        title: "A",
+        summary: "B",
+        ai: "0",
+        callsAi: "0",
+        author: "Nhóm Piochio",
+        rights: true,
+      },
       { intent: "publish", needsReviewer: false, otherTitles: [] },
     );
     expect(gaps).toEqual([]);

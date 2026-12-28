@@ -1,11 +1,15 @@
 /**
  * Đi bảy luồng của Phụ lục mục 2 trên trang đang chạy, ở 360px, chỉ bằng bàn phím
- * (tiêu điểm + Enter/Space). Cần `pnpm dev`. Chạy: `pnpm flows`.
+ * (tiêu điểm + Enter/Space). Cần `pnpm db:seed`, `pnpm apps:up` và `pnpm dev`. Chạy: `pnpm flows`.
  */
 import process from "node:process";
 import { chromium, expect, type Locator, type Page } from "@playwright/test";
+import { createDb } from "../packages/adapters/src/index.ts";
+import { htmlGame, PNG, removeTestItems } from "./lib/nhom.ts";
 
 const APP = process.env.APP_ORIGIN ?? "http://localhost:3000";
+const db = createDb(process.env.DATABASE_URL ?? "", { max: 1 });
+const sql = (text: string, values: unknown[] = []) => db.$client.query(text, values);
 
 async function press(target: Locator, key = "Enter") {
   await target.focus();
@@ -45,11 +49,38 @@ const flows: [string, (page: Page) => Promise<void>][] = [
   [
     "2. Thành viên đăng một mục",
     async (page) => {
-      await open(page, "/nhom/muc/moi", "nhom");
-      await noSideScroll(page);
-      await press(page.getByRole("button", { name: /^Đăng/ }).first());
-      await expect(page.getByText("Chưa đăng được, còn thiếu:")).toBeVisible();
-      await press(page.getByRole("button", { name: /^Lưu/ }).first());
+      const title = "[Mẫu] Thử luồng nhóm";
+      await removeTestItems(sql, title);
+      try {
+        await open(page, "/nhom/muc/moi", "nhom");
+        await noSideScroll(page);
+        await press(page.getByRole("button", { name: /^Đăng/ }).first());
+        await expect(page.getByText("Chưa đăng được, còn thiếu:")).toBeVisible();
+        await page.getByRole("textbox", { name: "Tên", exact: true }).fill(title);
+        await page.getByRole("textbox", { name: "Mô tả ngắn" }).fill("Mục thử của luồng 2");
+        for (const name of ["THCS", "Toán", "Ôn tập"]) {
+          await press(page.getByRole("checkbox", { name }), "Space");
+        }
+        for (const group of [/do AI tạo/, /gọi AI/]) {
+          await press(
+            page.getByRole("group", { name: group }).getByRole("radio", { name: "Không" }),
+            "Space",
+          );
+        }
+        await page.locator('input[aria-label="Ảnh minh họa"]').setInputFiles(PNG);
+        await expect(page.getByRole("button", { name: "Bỏ ảnh 1" })).toBeVisible();
+        await page.locator('input[aria-label="File ứng dụng"]').setInputFiles(htmlGame("Luồng 2"));
+        await expect(page.getByText("Đang dùng:")).toBeVisible();
+        await press(page.getByRole("checkbox", { name: /Tôi xác nhận/ }), "Space");
+        await page.getByRole("combobox", { name: "Người đã xem lại" }).selectOption({ index: 2 });
+        await press(page.getByRole("button", { name: "Đăng", exact: true }));
+        await press(page.getByRole("link", { name: title }));
+        await press(page.getByRole("button", { name: "Ẩn khỏi trang" }));
+        await expect(page.getByRole("row", { name: /Thử luồng nhóm.*Đã ẩn/ })).toBeVisible();
+        await noSideScroll(page);
+      } finally {
+        await removeTestItems(sql, title);
+      }
     },
   ],
   [
@@ -138,4 +169,5 @@ for (const [name, run] of flows) {
   await context.close();
 }
 await browser.close();
+await db.$client.end();
 process.exitCode = failed ? 1 : 0;

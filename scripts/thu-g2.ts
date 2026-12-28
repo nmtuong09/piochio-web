@@ -4,10 +4,11 @@
  * Script tạo vài mục tạm trong database rồi xóa, và trả lại trạng thái cũ.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { readdirSync, rmSync } from "node:fs";
+import { rmSync } from "node:fs";
 import process from "node:process";
 import { chromium, expect, type Page } from "@playwright/test";
 import { createDb, localFileStore } from "../packages/adapters/src/index.ts";
+import { emails, startWorker } from "./lib/nhom.ts";
 
 const APP = process.env.APP_ORIGIN ?? "http://localhost:3000";
 const APPS = process.env.APPS_ORIGIN ?? "http://127.0.0.1:4000";
@@ -242,18 +243,17 @@ try {
   });
 
   await check("báo cho nhóm khi chưa đăng nhập: có email trong outbox", async (page) => {
-    const mails = () => {
-      try {
-        return readdirSync(`${data}/outbox`).length;
-      } catch {
-        return 0;
-      }
-    };
-    const before = mails();
-    await open(page, `/cho/${BOAT}/mo`);
-    await page.getByRole("button", { name: "Báo cho nhóm" }).click();
-    await expect(page.getByText("Nhóm đã nhận được. Cảm ơn thầy cô.")).toBeVisible();
-    expect(mails()).toBe(before + 1);
+    // Email đi qua hàng đợi: cần worker.
+    const worker = await startWorker();
+    try {
+      const before = emails(data).length;
+      await open(page, `/cho/${BOAT}/mo`);
+      await page.getByRole("button", { name: "Báo cho nhóm" }).click();
+      await expect(page.getByText("Nhóm đã nhận được. Cảm ơn thầy cô.")).toBeVisible();
+      await expect.poll(() => emails(data).length, { timeout: 20_000 }).toBeGreaterThan(before);
+    } finally {
+      worker.kill();
+    }
   });
 
   await check("mục đã ẩn và bản nháp không lộ", async (page) => {

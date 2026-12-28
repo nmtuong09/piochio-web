@@ -7,15 +7,9 @@ import * as t from "../db/schema/index.ts";
 import type { FileStore } from "../files/local-store.ts";
 import { sampleDocx, samplePdf } from "./files.ts";
 
-import { SAMPLE_PREFIX, SAMPLE_TEACHERS } from "./sample.ts";
+import { SAMPLE_MEMBERS, SAMPLE_PREFIX, SAMPLE_TEACHERS } from "./sample.ts";
 
 export { SAMPLE_PREFIX, SAMPLE_TEACHERS };
-
-const MEMBERS = [
-  { email: "thanhvien1@example.com", name: `${SAMPLE_PREFIX}An` },
-  { email: "thanhvien2@example.com", name: `${SAMPLE_PREFIX}Bình` },
-  { email: "thanhvien3@example.com", name: `${SAMPLE_PREFIX}Chi` },
-];
 
 const NEEDS = [
   { grade: "thcs", subject: "toan", content: "Cần trò chơi ôn hệ phương trình cho lớp 9." },
@@ -122,7 +116,7 @@ export async function seedSample(
     for (const table of [t.items, t.posts, t.needs, t.files, t.members, t.users]) {
       await tx.delete(table);
     }
-    await tx.insert(t.members).values(MEMBERS);
+    await tx.insert(t.members).values(SAMPLE_MEMBERS);
     await tx.insert(t.users).values(
       SAMPLE_TEACHERS.map((teacher) => ({
         ...teacher,

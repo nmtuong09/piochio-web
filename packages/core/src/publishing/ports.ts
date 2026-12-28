@@ -1,0 +1,41 @@
+import type { ExperimentLine } from "@piochio/contracts";
+import type { UnitOfWork } from "../shared/unit-of-work.ts";
+import type { Draft, StoredItem } from "./domain/draft.ts";
+
+export type ItemPatch = Partial<Draft> & {
+  slug?: string;
+  status?: StoredItem["status"];
+  publishedAt?: Date;
+  version: number;
+};
+
+export type PublishingTx = {
+  items: {
+    lock(id: string): Promise<StoredItem | null>;
+    /** Mọi mục khác, để so tên trùng và đường dẫn. */
+    others(id: string | null): Promise<{ title: string; slug: string }[]>;
+    insert(draft: Draft & { slug: string }): Promise<string>;
+    update(id: string, patch: ItemPatch): Promise<void>;
+    setImages(id: string, fileIds: string[]): Promise<void>;
+    setExperiments(id: string, lines: ExperimentLine[]): Promise<void>;
+    /** Dữ liệu đang lưu, viết lại thành giá trị biểu mẫu để kiểm lúc đăng. */
+    formValues(id: string): Promise<import("@piochio/contracts").ItemFormValues>;
+  };
+  files: { kinds(ids: string[]): Promise<Map<string, string>> };
+  members: { names(): Promise<string[]> };
+  publications: {
+    add(entry: { itemId: string; publisher: string; reviewer: string; at: Date }): Promise<string>;
+    addToken(token: { hash: string; publicationId: string; expiresAt: Date }): Promise<void>;
+    /** Link "Tôi chưa xem mục này": khóa dòng, trả mục được gắn. */
+    lockToken(
+      hash: string,
+    ): Promise<{ itemId: string; expiresAt: Date; usedAt: Date | null } | null>;
+    useToken(hash: string, at: Date): Promise<void>;
+  };
+  jobs: { reviewNotice(publicationId: string, token: string): Promise<void> };
+};
+
+export type PublishingUnitOfWork = UnitOfWork<PublishingTx>;
+
+/** `core` không dùng thư viện mã hóa: nơi gọi đưa vào. */
+export type Tokens = { make(): { token: string; hash: string }; hash(token: string): string };

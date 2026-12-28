@@ -1,9 +1,9 @@
 import { findItemAccess } from "@piochio/adapters";
 import { canOpenItem, canSeeItem } from "@piochio/core";
 import { type NextRequest, NextResponse } from "next/server";
-import { actorFromRole, DEV_ROLE_COOKIE } from "@/app/viewer";
 import { HIDDEN_SLUG_HEADER } from "@/lib/hidden-slug";
 import { server } from "@/server/context";
+import { actorFromHeaders } from "@/server/session";
 
 /**
  * Trả mã 404 cho mục không có, còn nháp hoặc đã ẩn. Next gửi mã 200 trước khi trang kịp đọc
@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
   }
   try {
     const item = await findItemAccess(server().db, slug);
-    const actor = actorFromRole(request.cookies.get(DEV_ROLE_COOKIE)?.value);
+    const actor = await actorFromHeaders(request.headers);
     if (!item) return missing();
     if (open) return canOpenItem(item, actor) ? pass() : missing();
     if (item.status === "hidden") {

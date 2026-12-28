@@ -6,7 +6,10 @@ const ORIGIN = "http://localhost:3000";
 let allowed = true;
 const deps: RouteDeps = {
   appOrigin: ORIGIN,
-  actorOf: (cookies) => (cookies.get("vai") === "nhom" ? { kind: "member" } : { kind: "guest" }),
+  actorOf: (headers) =>
+    headers.get("cookie") === "vai=nhom"
+      ? { kind: "member", email: "a@example.com", name: "[Mẫu] An" }
+      : { kind: "guest" },
   hit: async () => (allowed ? { allowed: true } : { allowed: false, retryAt: new Date(0) }),
   log: () => {},
 };

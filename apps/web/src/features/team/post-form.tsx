@@ -6,12 +6,13 @@ import {
   type PublishStatus,
   postFormSchema,
   postGaps,
+  SELF_REVIEWER,
   titleSlug,
 } from "@piochio/contracts";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { ME, TODAY } from "@/mock/team";
+import { ME, TEAM_MEMBERS, TODAY } from "@/mock/team";
 import { showToast } from "@/ui/toast";
 import { GapsContext } from "./form-bits";
 import { FormHead } from "./form-head";
@@ -21,6 +22,10 @@ import { EMPTY_POST, type TeamPost } from "./records";
 import { draftSlug, freeSlug, hidePost, readTeam, savePost, useTeam } from "./store";
 import { useAutosave } from "./use-autosave";
 import { intentOf, savedMessage, useGaps, useRecord } from "./use-record-form";
+
+const REVIEWERS = TEAM_MEMBERS.map((name, index) =>
+  index ? { value: name, label: name } : { value: SELF_REVIEWER, label: `${name} (chính mình)` },
+);
 
 /** `slug` là null khi viết bài mới. */
 export function PostForm({ slug }: { slug: string | null }) {
@@ -99,6 +104,7 @@ export function PostForm({ slug }: { slug: string | null }) {
           <form ref={element} onSubmit={submit} noValidate>
             <PostFields version={version} />
             <PublishSection
+              reviewers={REVIEWERS}
               form={element}
               status={status}
               intent={result.intent}

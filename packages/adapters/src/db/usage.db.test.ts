@@ -45,7 +45,11 @@ describe("đếm lượt dùng", () => {
 
   test("FR-CHO-06: thành viên nhóm không được tính", async () => {
     const item = await addItem(env.db, "thanh-vien");
-    await use(item.id, crypto.randomUUID(), { kind: "member" });
+    await use(item.id, crypto.randomUUID(), {
+      kind: "member",
+      email: "a@example.com",
+      name: "[Mẫu] An",
+    });
     expect(await count(item.id)).toBe(0);
   });
 

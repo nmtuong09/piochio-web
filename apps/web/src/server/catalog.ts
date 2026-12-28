@@ -27,8 +27,10 @@ async function database() {
   return server().db;
 }
 
-function toItem(row: Row): Item {
+function toItem({ imageIds, ...row }: Row): Item {
   const sample = findSample(row.slug);
+  // Mục có ảnh tải lên thì dùng ảnh đó; mục mẫu chưa có thì dùng tranh trong code.
+  const uploaded = imageIds.map((id) => `/api/files/${id}`);
   return {
     ...row,
     grades: row.grades as Item["grades"],
@@ -37,12 +39,11 @@ function toItem(row: Row): Item {
     purposes: row.purposes as Item["purposes"],
     toolKey: row.toolKey === "demo" ? null : row.toolKey,
     publishedAt: row.publishedAt ? vnDay(row.publishedAt) : "",
-    // Hình vẽ của mục mẫu nằm trong code; mục thật dùng ảnh tải lên (G3).
-    art: sample?.art ?? "live",
-    images: sample?.images ?? [],
+    art: uploaded[0] ?? sample?.art ?? "live",
+    images: uploaded.length ? uploaded : (sample?.images ?? []),
     player: sample?.player ?? null,
     quiz: sample?.quiz ?? null,
-    photo: sample?.photo ?? null,
+    photo: uploaded[0] ?? sample?.photo ?? null,
     description: [],
     file: null,
     guide: null,

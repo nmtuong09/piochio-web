@@ -1,10 +1,9 @@
 "use client";
 
-import { type Gap, type PublishStatus, type SaveIntent, SELF_REVIEWER } from "@piochio/contracts";
+import type { Gap, PublishStatus, SaveIntent } from "@piochio/contracts";
 import Link from "next/link";
 import { type RefObject, use, useEffect, useRef } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
-import { TEAM_MEMBERS } from "@/mock/team";
 import { Button } from "@/ui/button";
 import { GapsContext, Row } from "./form-bits";
 
@@ -25,6 +24,8 @@ export function PublishSection({
   preview,
   intent,
   onHide,
+  reviewers,
+  busy,
 }: {
   form: RefObject<HTMLFormElement | null>;
   status: PublishStatus;
@@ -35,6 +36,8 @@ export function PublishSection({
   /** Nút vừa bấm, để câu báo thiếu nói đúng việc. */
   intent: SaveIntent;
   onHide: () => void;
+  reviewers: { value: string; label: string }[];
+  busy?: boolean;
 }) {
   const gaps = use(GapsContext);
   const box = useRef<HTMLDivElement>(null);
@@ -62,9 +65,9 @@ export function PublishSection({
           {(id) => (
             <select id={id} {...reviewer}>
               <option value="">Chọn một thành viên</option>
-              {TEAM_MEMBERS.map((member, index) => (
-                <option key={member} value={index ? member : SELF_REVIEWER}>
-                  {index ? member : `${member} (chính mình)`}
+              {reviewers.map((member) => (
+                <option key={member.value} value={member.value}>
+                  {member.label}
                 </option>
               ))}
             </select>
@@ -88,11 +91,18 @@ export function PublishSection({
         </div>
       )}
       <div className="hang">
-        <Button type="submit" size="large" name="intent" value="publish">
+        <Button type="submit" size="large" name="intent" value="publish" disabled={busy}>
           {published ? "Lưu thay đổi" : status === "hidden" ? "Hiện lại" : "Đăng"}
         </Button>
         {!published && (
-          <Button type="submit" variant="outline" size="large" name="intent" value="draft">
+          <Button
+            type="submit"
+            variant="outline"
+            size="large"
+            name="intent"
+            value="draft"
+            disabled={busy}
+          >
             Lưu nháp
           </Button>
         )}

@@ -44,6 +44,24 @@ export const postFormSchema = z.object({
 });
 export type PostFormValues = z.infer<typeof postFormSchema>;
 
+/** Gửi lên API khi lưu một mục. */
+export const itemSaveSchema = z.object({
+  values: itemFormSchema,
+  imageIds: z.array(z.uuid()).max(5),
+  fileId: z.uuid().nullable(),
+  /** Bản đang sửa; khác bản trong máy chủ là có người vừa sửa. */
+  version: z.number().int().positive().optional(),
+});
+export type ItemSave = z.infer<typeof itemSaveSchema>;
+
+export const publishSchema = z.object({
+  version: z.number().int().positive(),
+  /** Tên người đã xem lại. */
+  reviewer: z.string(),
+  rights: z.boolean(),
+});
+export type PublishRequest = z.infer<typeof publishSchema>;
+
 export const reportDecisionSchema = z.object({
   reason: z.string().trim().min(1, "Ghi lý do, để người trực sau hiểu."),
 });
@@ -62,6 +80,29 @@ export const titleSlug = (title: string) =>
   foldTitle(title)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+
+export type ExperimentLine = {
+  name: string;
+  subject: keyof typeof SUBJECTS;
+  question: string;
+};
+
+/** Mỗi dòng "tên | môn | câu hỏi mở đầu". Dòng thiếu hoặc môn lạ thì báo số dòng. */
+export function parseExperiments(text: string) {
+  const lines: ExperimentLine[] = [];
+  const wrong: number[] = [];
+  const subjects = new Map(
+    Object.entries(SUBJECTS).map(([code, label]) => [foldTitle(label), code]),
+  );
+  for (const [index, raw] of text.split("\n").entries()) {
+    if (!raw.trim()) continue;
+    const [name = "", subject = "", question = ""] = raw.split("|").map((part) => part.trim());
+    const code = subjects.get(foldTitle(subject)) as ExperimentLine["subject"] | undefined;
+    if (!titleSlug(name) || !code || !question) wrong.push(index + 1);
+    else lines.push({ name, subject: code, question });
+  }
+  return { lines, wrong };
+}
 
 export type Gap = { field: string; label: string };
 export type SaveIntent = "publish" | "draft";
@@ -95,7 +136,17 @@ export function itemGaps(
     "title",
     "Tên này đã có trên chợ",
   );
+  const lab = values.type === "app" && values.group === "1";
+  const experiments = lab ? parseExperiments(values.experiments) : { lines: [], wrong: [] };
+  // Dòng sai không lưu được, nên chặn cả khi lưu nháp để khỏi mất chữ đã gõ.
+  for (const line of experiments.wrong) {
+    gaps.push({
+      field: "experiments",
+      label: `Thí nghiệm dòng ${line}: ghi đủ tên | môn | câu hỏi`,
+    });
+  }
   if (!publish) return gaps;
+  add(lab && experiments.lines.length === 0, "experiments", "Ít nhất một thí nghiệm");
   add(!values.summary.trim(), "summary", "Mô tả ngắn");
   if (values.type !== "livestream") {
     const { grades } = values;
@@ -104,6 +155,10 @@ export function itemGaps(
     add(grades.includes("mam-non") && !values.areas.length, "areas", "Lĩnh vực phát triển");
     add(values.purposes.length === 0, "purposes", "Dùng để");
   }
+  add(!values.ai, "ai", "Có nội dung do AI tạo không");
+  const asksAi = values.type === "livestream" || (values.type === "app" && values.group === "0");
+  add(asksAi && !values.callsAi, "callsAi", "Có gọi AI khi dùng không");
+  add(!values.author.trim(), "author", "Tác giả hiển thị");
   return [...gaps, ...reviewGaps(values, context.needsReviewer)];
 }
 

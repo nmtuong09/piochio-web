@@ -25,7 +25,11 @@ export function ItemInfo() {
         />
       </div>
       <div hidden={type !== "app" || group !== "1"}>
-        <Row label="Các thí nghiệm" hint="Mỗi dòng một thí nghiệm: tên | môn | câu hỏi mở đầu.">
+        <Row
+          label="Các thí nghiệm"
+          name="experiments"
+          hint="Mỗi dòng một thí nghiệm: tên | môn | câu hỏi mở đầu."
+        >
           {(id) => <textarea id={id} {...register("experiments")} />}
         </Row>
       </div>
