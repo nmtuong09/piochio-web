@@ -20,12 +20,12 @@ export default async function NeedsPage({
   searchParams: Promise<{ cap?: string; mon?: string }>;
 }) {
   await requireMember();
-  const { cap = "", mon = "" } = await searchParams;
+  const query = await searchParams;
+  const cap = Object.hasOwn(GRADES, query.cap ?? "") ? String(query.cap) : "";
+  const mon = Object.hasOwn(TOPICS, query.mon ?? "") ? String(query.mon) : "";
   const { db } = server();
-  const needs = (await listNeeds(db)).map((need) => ({
+  const needs = (await listNeeds(db, { grade: cap, topic: mon })).map((need) => ({
     id: need.id,
-    grade: need.grade,
-    topic: need.subject ?? need.area ?? "",
     gradeName: GRADES[need.grade as keyof typeof GRADES],
     topicName: TOPICS[need.subject ?? need.area ?? ""] ?? "",
     text: need.content,

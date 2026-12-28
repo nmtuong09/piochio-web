@@ -19,6 +19,8 @@ export async function googleSignIn(input: unknown): Promise<SignInResult> {
   const jar = await cookies();
   if (loginSchema.pick({ consent: true }).safeParse(input).success) {
     jar.set(CONSENT_COOKIE, "1", { path: "/", httpOnly: true, sameSite: "lax", maxAge: 600 });
+  } else {
+    jar.delete(CONSENT_COOKIE);
   }
   const { url } = await auth().api.signInSocial({
     body: { provider: "google", callbackURL: "/cho", errorCallbackURL: "/dang-nhap?loi=1" },

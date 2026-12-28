@@ -35,8 +35,8 @@ export const postFormSchema = z.object({
   title: z.string().max(100),
   summary: z.string().max(160),
   category: z.enum(codes(POST_CATEGORIES)),
-  /** Slug các mục được gắn, theo thứ tự chọn. */
-  items: z.array(z.string()).max(10),
+  /** Mã các mục được gắn, theo thứ tự chọn. */
+  items: z.array(z.uuid()).max(10),
   /** Nội dung dạng JSON của trình soạn, không lưu HTML. */
   body: z.record(z.string(), z.unknown()),
   ai: yesNo,

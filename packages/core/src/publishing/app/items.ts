@@ -12,7 +12,9 @@ import type { Clock } from "../../shared/clock.ts";
 import { err, ok, type Result } from "../../shared/result.ts";
 import {
   assetGaps,
+  DRAFT_SLUG,
   freeSlug,
+  hasDraftSlug,
   linkGaps,
   needsNewReview,
   type StoredItem,
@@ -136,7 +138,7 @@ export const saveItem =
         version = current.version + 1;
         await tx.items.update(id, { ...draft, version });
       } else {
-        slug = `nhap-${deps.tokens.make().hash.slice(0, 8)}`;
+        slug = `${DRAFT_SLUG}${deps.tokens.make().hash.slice(0, 8)}`;
         id = await tx.items.insert({ ...draft, slug });
       }
       await tx.items.setImages(id, imageIds);
@@ -187,9 +189,8 @@ export const publishItem =
       }
       if (gaps.length) return incomplete(gaps);
 
-      const titled = !item.slug.startsWith("nhap-");
       const taken = new Set(others.map((other) => other.slug));
-      const slug = titled ? item.slug : freeSlug(stored.title, (one) => taken.has(one));
+      const slug = hasDraftSlug(item) ? freeSlug(stored.title, (one) => taken.has(one)) : item.slug;
       const version = item.version + 1;
       await tx.items.update(item.id, {
         slug,
@@ -216,7 +217,10 @@ export const hideItem =
     });
   };
 
-/** Người được chọn bấm "Tôi chưa xem mục này": mục bị ẩn. Link dùng một lần, hạn 7 ngày. */
+/**
+ * Người được chọn bấm "Tôi chưa xem mục này": mục bị ẩn. Link dùng một lần, hạn 7 ngày.
+ * Link của lần đăng cũ không ẩn bản mới mà người khác đã xem lại.
+ */
 export const rejectReview =
   (deps: PublishingDeps) =>
   async (token: string): Promise<Result<{ hidden: boolean }, { code: "NOT_FOUND" }>> =>
@@ -228,12 +232,19 @@ export const rejectReview =
       await tx.publications.useToken(hash, now);
       if (found.postId) {
         const post = await tx.posts.lock(found.postId);
-        if (post?.status !== "published") return ok({ hidden: false });
+        if (
+          post?.status !== "published" ||
+          !(await tx.publications.isLatest(found.publicationId))
+        ) {
+          return ok({ hidden: false });
+        }
         await tx.posts.update(post.id, { status: "hidden", version: post.version + 1 });
         return ok({ hidden: true });
       }
       const item = found.itemId ? await tx.items.lock(found.itemId) : null;
-      if (item?.status !== "published") return ok({ hidden: false });
+      if (item?.status !== "published" || !(await tx.publications.isLatest(found.publicationId))) {
+        return ok({ hidden: false });
+      }
       await tx.items.update(item.id, { status: "hidden", version: item.version + 1 });
       return ok({ hidden: true });
     });

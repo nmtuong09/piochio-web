@@ -9,8 +9,6 @@ import { seeNeed } from "./item-api";
 
 type Need = {
   id: string;
-  grade: string;
-  topic: string;
   gradeName: string;
   topicName: string;
   text: string;
@@ -22,23 +20,19 @@ type Need = {
 const TOPICS: Record<string, string> = { ...SUBJECTS, ...AREAS };
 
 export function NeedList({
-  grade,
-  topic,
+  grade: cap,
+  topic: mon,
   needs,
   noGuide,
 }: {
   grade: string;
   topic: string;
+  /** Đã lọc theo hai ô chọn ở máy chủ. */
   needs: Need[];
   /** Mục đã đăng chưa có bài hay video hướng dẫn. */
   noGuide: { slug: string; title: string }[];
 }) {
   const router = useRouter();
-  const cap = Object.hasOwn(GRADES, grade) ? grade : "";
-  const mon = Object.hasOwn(TOPICS, topic) ? topic : "";
-  const shown = needs.filter(
-    (need) => (!cap || need.grade === cap) && (!mon || need.topic === mon),
-  );
   const filter = (name: "cap" | "mon", value: string) => {
     const query = new URLSearchParams(
       Object.entries({ cap, mon, [name]: value }).filter(([, one]) => one),
@@ -81,7 +75,7 @@ export function NeedList({
         </div>
       </div>
       <ul className="viec">
-        {shown.map((need) => (
+        {needs.map((need) => (
           <li key={need.id}>
             <div className="hang giua">
               <b>
@@ -108,7 +102,7 @@ export function NeedList({
             </div>
           </li>
         ))}
-        {shown.length === 0 && <li className="phu">Chưa có nhu cầu nào khớp bộ lọc.</li>}
+        {needs.length === 0 && <li className="phu">Chưa có nhu cầu nào khớp bộ lọc.</li>}
       </ul>
       <section style={{ marginTop: 44 }}>
         <h2>Mục chưa có hướng dẫn</h2>

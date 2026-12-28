@@ -39,8 +39,8 @@ export type PublishingTx = {
     slugs(id: string | null): Promise<string[]>;
     insert(post: PostPatch & { slug: string }): Promise<string>;
     update(id: string, patch: PostPatch): Promise<void>;
-    /** Mã các mục theo slug, giữ thứ tự; slug không có thì bỏ. */
-    itemIds(slugs: string[]): Promise<string[]>;
+    /** Lọc còn các mục đang có, giữ thứ tự, bỏ mã trùng. */
+    itemIds(ids: string[]): Promise<string[]>;
     setItems(id: string, itemIds: string[]): Promise<void>;
     /** Ảnh chèn trong bài, để việc dọn file không xóa mất. */
     setFiles(id: string, fileIds: string[]): Promise<void>;
@@ -66,11 +66,14 @@ export type PublishingTx = {
     addToken(token: { hash: string; publicationId: string; expiresAt: Date }): Promise<void>;
     /** Link "Tôi chưa xem mục này": khóa dòng, trả mục hoặc bài được gắn. */
     lockToken(hash: string): Promise<{
+      publicationId: string;
       itemId: string | null;
       postId: string | null;
       expiresAt: Date;
       usedAt: Date | null;
     } | null>;
+    /** Lần đăng này có phải lần mới nhất của mục hoặc bài không. Gọi sau khi khóa mục. */
+    isLatest(publicationId: string): Promise<boolean>;
     useToken(hash: string, at: Date): Promise<void>;
   };
   jobs: { reviewNotice(publicationId: string, token: string): Promise<void> };

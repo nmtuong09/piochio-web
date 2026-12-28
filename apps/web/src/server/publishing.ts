@@ -1,7 +1,7 @@
 /** Ráp use case đăng mục với database, hàng đợi, đồng hồ và mã ngẫu nhiên. */
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
-import { needsUnitOfWork, publishingUnitOfWork } from "@piochio/adapters";
+import { createHash, createHmac, randomBytes } from "node:crypto";
+import { findReviewKind, needsUnitOfWork, publishingUnitOfWork } from "@piochio/adapters";
 import {
   hideItem,
   hidePost,
@@ -48,6 +48,18 @@ export function publishing() {
     publishPost: publishPost(deps),
     hidePost: hidePost(deps),
   };
+}
+
+/** Link xem lại này là của "mục" hay "bài". */
+export const reviewKind = (token: string) => findReviewKind(server().db, tokens.hash(token));
+
+/**
+ * Thành viên nhóm không có cookie mã trình duyệt. Mã suy từ email bằng khóa bí mật, để đếm được
+ * 3 lần một ngày mà bảng `needs` không lộ ai gửi.
+ */
+export function memberBrowserId(email: string) {
+  const hex = createHmac("sha256", server().env.AUTH_SECRET).update(`need:${email}`).digest("hex");
+  return hex.slice(0, 32).replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
 }
 
 export function needs() {

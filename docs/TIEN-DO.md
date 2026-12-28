@@ -92,6 +92,12 @@ Chưa làm: đo lượt đọc, lượt bấm mở ứng dụng và lượt chia
 
 Vẫn là dữ liệu giả: báo cáo, tài khoản, bình luận, đánh giá, AI, đăng nhập của giáo viên.
 
+Rà lại G3, G4 theo yêu cầu, đã sửa 14 điểm:
+
+- Link xem lại cũ gỡ nhầm bản người khác đã xem; bị từ chối khi đăng nhập Google thì thấy trang chữ thô; tự lưu không gửi lại sau khi mất mạng; ẩn bài rồi mở lại thì bị báo "Có người vừa sửa"; bài mất mục đính kèm khi mục nháp được đăng; tên bắt đầu bằng "Nhập" bị đổi đường dẫn; `sitemap.xml` có trang Công cụ khi trang đó trống.
+- Ảnh tải lại mỗi lần xem; giới hạn nhu cầu bỏ sót thành viên và báo sai khi chạm trần chung; danh sách nhu cầu lệch số chưa xem; trang xem lại gọi bài là "mục"; người bị gỡ khỏi nhóm thấy tên mẫu; phiên không được gia hạn.
+- Thêm kiểm thử cho các lỗi chính (riêng `sitemap.xml` mới kiểm bằng tay); `pnpm verify:g4` có thêm 5 bước.
+
 ## Kế tiếp
 
 G5: nội dung ba trang giới thiệu, điều khoản, dữ liệu cá nhân; đo sự kiện; rà an toàn, tốc độ, bàn phím. GA (game và asset 3D) làm song song được.

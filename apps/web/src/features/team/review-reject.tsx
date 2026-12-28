@@ -4,35 +4,41 @@ import { useState } from "react";
 import { Button, LinkButton } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 
-const RESULTS = {
-  done: ["Đã ẩn mục", "Nhóm xem lại rồi đăng lại khi đã có người xem."],
+const results = (kind: string): Record<"done" | "kept" | "gone" | "failed", [string, string]> => ({
+  done: [`Đã ẩn ${kind}`, "Nhóm xem lại rồi đăng lại khi đã có người xem."],
+  kept: [
+    `Không cần ẩn ${kind} này`,
+    `Có người khác đã xem lại bản đang đăng, hoặc ${kind} đã được ẩn trước đó.`,
+  ],
   gone: ["Link không còn dùng được", "Link đã dùng rồi hoặc đã quá 7 ngày."],
   failed: ["Chưa làm được", "Trang đang có lỗi. Thử lại sau ít phút."],
-} as const;
+});
 
-export function ReviewReject({ token }: { token: string }) {
-  const [state, setState] = useState<"ask" | "sending" | keyof typeof RESULTS>("ask");
+export function ReviewReject({ token, kind }: { token: string; kind: "mục" | "bài" }) {
+  const [state, setState] = useState<"ask" | "sending" | keyof ReturnType<typeof results>>("ask");
   const send = async () => {
     setState("sending");
     const response = await fetch(`/api/review/${encodeURIComponent(token)}`, {
       method: "POST",
     }).catch(() => null);
-    setState(response?.ok ? "done" : response?.status === 404 ? "gone" : "failed");
+    if (!response?.ok) return setState(response?.status === 404 ? "gone" : "failed");
+    const { hidden } = await response.json();
+    setState(hidden ? "done" : "kept");
   };
   if (state === "ask" || state === "sending") {
     return (
       <EmptyState
         level={1}
-        title="Bạn chưa xem mục này?"
-        text="Bấm nút dưới thì mục bị ẩn khỏi trang. Đã xem rồi thì đóng trang này."
+        title={`Bạn chưa xem ${kind} này?`}
+        text={`Bấm nút dưới thì ${kind} bị ẩn khỏi trang. Đã xem rồi thì đóng trang này.`}
       >
         <Button onClick={send} aria-busy={state === "sending"} disabled={state === "sending"}>
-          Tôi chưa xem mục này
+          Tôi chưa xem {kind} này
         </Button>
       </EmptyState>
     );
   }
-  const [title, text] = RESULTS[state];
+  const [title, text] = results(kind)[state];
   return (
     <div role="status">
       <EmptyState level={1} title={title} text={text}>

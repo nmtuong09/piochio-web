@@ -1,6 +1,6 @@
 /** Truy vấn cho blog, khu của nhóm và sơ đồ trang. */
 import type { PostFormValues } from "@piochio/contracts";
-import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Db, Tx } from "./client.ts";
 import { items, needs, postItems, posts } from "./schema/index.ts";
 
@@ -13,6 +13,16 @@ export async function postItemSlugs(db: Db | Tx, postId: string) {
     .where(eq(postItems.postId, postId))
     .orderBy(asc(postItems.position));
   return rows.map((row) => row.slug);
+}
+
+/** Mã các mục gắn với bài. Biểu mẫu giữ mã, vì slug đổi khi mục nháp được đăng. */
+export async function postItemIds(db: Db | Tx, postId: string) {
+  const rows = await db
+    .select({ id: postItems.itemId })
+    .from(postItems)
+    .where(eq(postItems.postId, postId))
+    .orderBy(asc(postItems.position));
+  return rows.map((row) => row.id);
 }
 
 const cardColumns = {
@@ -77,12 +87,12 @@ export const listTeamPosts = (db: Db) =>
     .orderBy(desc(posts.updatedAt), asc(posts.slug));
 
 /** Dòng trong database viết lại thành giá trị biểu mẫu. */
-export function postForm(row: typeof posts.$inferSelect, slugs: string[]): PostFormValues {
+export function postForm(row: typeof posts.$inferSelect, itemIds: string[]): PostFormValues {
   return {
     title: row.title,
     summary: row.summary,
     category: row.category ?? "huong-dan",
-    items: slugs,
+    items: itemIds,
     body: row.body as Record<string, unknown>,
     ai: row.hasAiContent ? "1" : "0",
     rights: row.status === "published",
@@ -99,20 +109,30 @@ export async function findTeamPost(db: Db, slug: string) {
     status: row.status,
     version: row.version,
     coverId: row.coverFileId,
-    values: postForm(row, await postItemSlugs(db, row.id)),
+    values: postForm(row, await postItemIds(db, row.id)),
   };
 }
 
-/** Mục chọn được để gắn vào bài: mọi trạng thái trừ Đã ẩn. */
+/** Mục để gắn vào bài. Kèm mục Đã ẩn, để bài đang gắn nó còn hiện đúng tên. */
 export const listAttachableItems = (db: Db) =>
   db
-    .select({ slug: items.slug, title: items.title, status: items.status })
+    .select({ id: items.id, title: items.title, status: items.status })
     .from(items)
-    .where(inArray(items.status, ["draft", "published"]))
     .orderBy(desc(items.updatedAt), asc(items.slug));
 
-export const listNeeds = (db: Db) =>
-  db
+/** 200 nhu cầu mới nhất khớp bộ lọc, cộng mọi nhu cầu chưa xem để khớp con số ở thanh bên. */
+export function listNeeds(db: Db, { grade, topic }: { grade?: string; topic?: string } = {}) {
+  const wanted = and(
+    grade ? eq(needs.grade, grade) : undefined,
+    topic ? or(eq(needs.subject, topic), eq(needs.area, topic)) : undefined,
+  );
+  const latest = db
+    .select({ id: needs.id })
+    .from(needs)
+    .where(wanted)
+    .orderBy(desc(needs.createdAt))
+    .limit(200);
+  return db
     .select({
       id: needs.id,
       grade: needs.grade,
@@ -124,8 +144,9 @@ export const listNeeds = (db: Db) =>
       seenAt: needs.seenAt,
     })
     .from(needs)
-    .orderBy(desc(needs.createdAt))
-    .limit(200);
+    .where(and(wanted, or(isNull(needs.seenAt), inArray(needs.id, latest))))
+    .orderBy(desc(needs.createdAt));
+}
 
 export async function countUnseenNeeds(db: Db) {
   const [row] = await db.select({ total: count() }).from(needs).where(isNull(needs.seenAt));

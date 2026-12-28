@@ -79,5 +79,79 @@ describe("đăng nhập", () => {
 
     await env.db.$client.query(`delete from members where email = 'an@example.com'`);
     expect(await findMember(env.db, session?.user.email ?? "")).toBeUndefined();
+
+    // Còn tài khoản cũ nhưng không còn trong nhóm: từ chối, không mở phiên mới.
+    const again = await signIn("an@example.com", true);
+    expect(again.status).toBe(403);
+    expect(await again.json()).toMatchObject({ code: "NOT_MEMBER" });
+  });
+
+  test("phiên dùng đều thì được gia hạn; chỉ API gia hạn, trang đọc phiên thì không", async () => {
+    await env.db.$client.query(
+      `insert into members (email, name) values ('binh@example.com', '[Mẫu] Bình')`,
+    );
+    const headers = new Headers({ cookie: cookieOf(await signIn("binh@example.com", true)) });
+    // Đăng nhập từ 6 ngày trước: phiên 7 ngày còn 1 ngày.
+    await env.db.$client.query(
+      `update sessions set expires_at = now() + interval '1 day', updated_at = now() - interval '6 days'`,
+    );
+    const left = async () =>
+      (await rows("select max(expires_at) > now() + interval '6 days' as renewed from sessions"))[0]
+        ?.renewed;
+    await auth.api.getSession({ headers, query: { disableRefresh: true } });
+    expect(await left()).toBe(false);
+    const response = await auth.handler(new Request(`${ORIGIN}/api/auth/get-session`, { headers }));
+    expect(response.headers.getSetCookie().join()).toContain("session_token");
+    expect(await left()).toBe(true);
+  });
+
+  test("BR-11: không tự đổi tên, ảnh qua API có sẵn của thư viện", async () => {
+    const response = await auth.handler(
+      new Request(`${ORIGIN}/api/auth/update-user`, {
+        method: "POST",
+        headers: { origin: ORIGIN, "content-type": "application/json" },
+        body: JSON.stringify({ name: "Tên lạ" }),
+      }),
+    );
+    expect(response.status).toBe(404);
+  });
+
+  test("FR-TK-01: về từ nhà cung cấp mà bị từ chối thì về trang đăng nhập kèm lý do", async () => {
+    // Google cần chữ ký thật, nên thử bằng GitHub: cùng một đoạn xử lý trong thư viện.
+    const real = globalThis.fetch;
+    globalThis.fetch = async () => Response.json({ access_token: "x", token_type: "Bearer" });
+    try {
+      const context = await auth.$context;
+      const github = (await import("better-auth/social-providers")).github({
+        clientId: "a",
+        clientSecret: "b",
+        getUserInfo: (async () => ({
+          user: { id: "1", name: "Lạ", email: "la@example.com", emailVerified: true },
+          data: { id: "1" },
+        })) as never,
+      });
+      context.socialProviders.push(github as never);
+      const start = await auth.handler(
+        new Request(`${ORIGIN}/api/auth/sign-in/social`, {
+          method: "POST",
+          headers: { origin: ORIGIN, "content-type": "application/json" },
+          body: JSON.stringify({
+            provider: "github",
+            callbackURL: "/cho",
+            errorCallbackURL: "/dang-nhap?loi=1",
+          }),
+        }),
+      );
+      const state = new URL((await start.json()).url).searchParams.get("state");
+      const back = await auth.handler(
+        new Request(`${ORIGIN}/api/auth/callback/github?code=c&state=${state}`, {
+          headers: { cookie: cookieOf(start) },
+        }),
+      );
+      expect(back.status).toBe(302);
+      expect(back.headers.get("location")).toContain("/dang-nhap?loi=1&error=NOT_MEMBER");
+    } finally {
+      globalThis.fetch = real;
+    }
   });
 });

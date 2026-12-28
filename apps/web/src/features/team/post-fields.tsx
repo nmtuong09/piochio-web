@@ -12,10 +12,10 @@ import { uploadFile } from "./item-api";
 
 const YES_NO = { "1": "Có", "0": "Không" };
 
-export type Attachable = { slug: string; title: string; status: string };
+export type Attachable = { id: string; title: string; status: string };
 
 const nameOf = (item: Attachable) =>
-  `${item.title || "Chưa đặt tên"}${item.status === "draft" ? " (Nháp)" : ""}`;
+  `${item.title || "Chưa đặt tên"}${{ draft: " (Nháp)", hidden: " (Đã ẩn)" }[item.status] ?? ""}`;
 
 /** `version` đổi thì dựng lại trình soạn với nội dung mới. */
 export function PostFields({
@@ -60,32 +60,32 @@ export function PostFields({
               id={id}
               value=""
               onChange={(event) => {
-                const slug = event.target.value;
-                if (slug) attached.field.onChange([...chosen, slug]);
+                const picked = event.target.value;
+                if (picked) attached.field.onChange([...chosen, picked]);
               }}
             >
               <option value="">{chosen.length ? "Gắn thêm mục" : "Chưa gắn"}</option>
               {items
-                .filter((item) => !chosen.includes(item.slug))
+                .filter((item) => item.status !== "hidden" && !chosen.includes(item.id))
                 .map((item) => (
-                  <option key={item.slug} value={item.slug}>
+                  <option key={item.id} value={item.id}>
                     {nameOf(item)}
                   </option>
                 ))}
             </select>
             {chosen.length > 0 && (
               <ul className="bl" style={{ padding: 0 }}>
-                {chosen.map((slug) => {
-                  const item = items.find((one) => one.slug === slug);
-                  const name = item ? nameOf(item) : `${slug} (Đã ẩn)`;
+                {chosen.map((itemId) => {
+                  const item = items.find((one) => one.id === itemId);
+                  const name = item ? nameOf(item) : "Mục không còn";
                   return (
-                    <li key={slug} className="hang giua">
+                    <li key={itemId} className="hang giua">
                       <span>{name}</span>
                       <Button
                         variant="text"
                         aria-label={`Bỏ ${name}`}
                         onClick={() =>
-                          attached.field.onChange(chosen.filter((one) => one !== slug))
+                          attached.field.onChange(chosen.filter((one) => one !== itemId))
                         }
                       >
                         Bỏ

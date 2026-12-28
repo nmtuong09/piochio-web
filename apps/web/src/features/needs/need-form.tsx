@@ -40,8 +40,10 @@ export function NeedForm({
       body: JSON.stringify(input),
     }).catch(() => null);
     if (response?.ok) return onSent();
-    if (response?.status === 429) return onLimit();
     const body = await response?.json().catch(() => null);
+    // Có `retryAt` là chạm trần theo giờ của cả trang, không phải 3 lần một ngày của thầy cô.
+    if (body?.retryAt) return showToast("Trang đang nhận nhiều nhu cầu. Thầy cô gửi lại sau nhé.");
+    if (response?.status === 429) return onLimit();
     showToast(body?.message ?? "Chưa gửi được. Kiểm tra mạng rồi thử lại.");
   };
   return (

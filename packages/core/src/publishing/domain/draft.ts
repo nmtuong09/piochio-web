@@ -114,6 +114,11 @@ export function needsNewReview(current: StoredItem, draft: Draft): boolean {
   );
 }
 
+/** Đường dẫn tạm của bản nháp. Đã đăng một lần thì không đổi nữa, để link đã chia sẻ còn dùng được. */
+export const DRAFT_SLUG = "nhap-";
+export const hasDraftSlug = (one: { slug: string; publishedAt: Date | null }) =>
+  one.publishedAt === null && one.slug.startsWith(DRAFT_SLUG);
+
 export function freeSlug(title: string, taken: (slug: string) => boolean): string {
   const base = titleSlug(title).slice(0, 60).replace(/-+$/, "") || "muc";
   let slug = base;

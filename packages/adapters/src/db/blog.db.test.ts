@@ -16,7 +16,7 @@ import { deleteExpired } from "../jobs/cleanup.ts";
 import { type Jobs, type Queue, startQueue } from "../jobs/queue.ts";
 import { sendReviewNotice } from "../jobs/review-notice.ts";
 import { testDatabase } from "../test/database.ts";
-import { findPost, listBlogPosts } from "./blog.ts";
+import { countUnseenNeeds, findPost, findTeamPost, listBlogPosts, listNeeds } from "./blog.ts";
 import { findItemBySlug } from "./catalog.ts";
 import { needsUnitOfWork } from "./needs.ts";
 import { findImage, publishingUnitOfWork } from "./publishing.ts";
@@ -26,6 +26,7 @@ let env: Awaited<ReturnType<typeof testDatabase>>;
 let queue: Queue;
 let now = new Date("2026-12-28T02:00:00Z");
 let image: string;
+let item: string;
 
 const an: Actor = { kind: "member", email: "an@example.com", name: "[Mẫu] An" };
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -52,7 +53,7 @@ const values = (over: Partial<PostFormValues> = {}): PostFormValues => ({
   title: "Cách chơi đố vui",
   summary: "Mô tả ngắn",
   category: "huong-dan",
-  items: ["do-vui"],
+  items: [item],
   body: body("Mở game trước giờ học."),
   ai: "0",
   rights: true,
@@ -77,14 +78,19 @@ beforeAll(async () => {
   await env.db.insert(members).values([
     { email: "an@example.com", name: "[Mẫu] An" },
     { email: "binh@example.com", name: "[Mẫu] Bình" },
+    { email: "chi@example.com", name: "[Mẫu] Chi" },
   ]);
-  await env.db.insert(items).values({
-    slug: "do-vui",
-    title: "Đố vui",
-    type: "app",
-    appGroup: "game",
-    searchText: "do vui",
-  });
+  const [game] = await env.db
+    .insert(items)
+    .values({
+      slug: "do-vui",
+      title: "Đố vui",
+      type: "app",
+      appGroup: "game",
+      searchText: "do vui",
+    })
+    .returning({ id: items.id });
+  item = game?.id as string;
   const [row] = await env.db
     .insert(files)
     .values({
@@ -183,6 +189,68 @@ describe("bài blog", () => {
     expect(await rejectReview(deps())(job.token)).toEqual({ ok: true, value: { hidden: true } });
     expect((await stored(post.id))?.status).toBe("hidden");
   });
+
+  test("BR-03: link của lần đăng cũ không ẩn bản mà người khác đã xem lại", async () => {
+    const post = await create({ title: "Bài hai người xem" });
+    const lastToken = async () => {
+      const { rows } = await env.db.$client.query(
+        "select data from pgboss.job where name = 'email.review-notice' order by created_on desc limit 1",
+      );
+      return rows[0]?.data.token as string;
+    };
+    value(await publish(post.id, post.version));
+    const old = await lastToken();
+    const hidden = value(await hidePost(deps())(an, post.id));
+    value(await publish(post.id, hidden.version, { reviewer: "[Mẫu] Chi" }));
+    const fresh = await lastToken();
+
+    expect(await rejectReview(deps())(old)).toEqual({ ok: true, value: { hidden: false } });
+    expect((await stored(post.id))?.status).toBe("published");
+    expect(await rejectReview(deps())(fresh)).toEqual({ ok: true, value: { hidden: true } });
+    expect((await stored(post.id))?.status).toBe("hidden");
+  });
+
+  test("tên bắt đầu bằng 'Nhập': ẩn, đổi tên rồi đăng lại vẫn giữ đường dẫn", async () => {
+    const post = await create({ title: "Nhập môn Scratch" });
+    expect(value(await publish(post.id, post.version)).slug).toBe("nhap-mon-scratch");
+    const hidden = value(await hidePost(deps())(an, post.id));
+    const renamed = value(
+      await savePost(deps())(an, {
+        postId: post.id,
+        version: hidden.version,
+        coverId: null,
+        values: values({ title: "Nhập môn Scratch lớp 6" }),
+      }),
+    );
+    expect(value(await publish(post.id, renamed.version)).slug).toBe("nhap-mon-scratch");
+  });
+
+  test("mục đính kèm đổi đường dẫn trong lúc soạn bài thì bài vẫn giữ mục đó", async () => {
+    const [draft] = await env.db
+      .insert(items)
+      .values({
+        slug: "nhap-0a1b2c3d",
+        title: "Mục nháp",
+        type: "app",
+        appGroup: "game",
+        searchText: "muc nhap",
+      })
+      .returning({ id: items.id });
+    const attached = draft?.id as string;
+    const post = await create({ title: "Bài gắn nháp", items: [attached] });
+    await env.db.update(items).set({ slug: "muc-nhap" }).where(eq(items.id, attached));
+    value(
+      await savePost(deps())(an, {
+        postId: post.id,
+        version: post.version,
+        coverId: null,
+        // Mã không còn trong database thì bỏ, không báo lỗi.
+        values: values({ title: "Bài gắn nháp", items: [attached, randomUUID()] }),
+      }),
+    );
+    expect((await findPost(env.db, post.slug))?.items).toEqual(["muc-nhap"]);
+    expect((await findTeamPost(env.db, post.slug))?.values.items).toEqual([attached]);
+  });
 });
 
 describe("nhu cầu", () => {
@@ -217,6 +285,34 @@ describe("nhu cầu", () => {
       .from(needs)
       .where(eq(needs.id, row?.id as string));
     expect(seen?.seenByName).toBe("[Mẫu] An");
+  });
+
+  test("FR-QT-01: nhu cầu chưa xem luôn hiện dù cũ hơn 200 nhu cầu; lọc ở máy chủ", async () => {
+    const many = Array.from({ length: 201 }, (_, n) => ({
+      grade: "thpt",
+      subject: "hoa",
+      content: `Đã xem ${n}`,
+      browserId: randomUUID(),
+      createdAt: new Date(now.getTime() + n * 1000),
+      seenAt: now,
+      seenByName: "[Mẫu] An",
+    }));
+    await env.db.insert(needs).values([
+      ...many,
+      {
+        grade: "thpt",
+        subject: "hoa",
+        content: "Cũ chưa xem",
+        browserId: randomUUID(),
+        createdAt: new Date(now.getTime() - 86_400_000),
+      },
+    ]);
+    const all = await listNeeds(env.db);
+    expect(all.filter((need) => !need.seenAt)).toHaveLength(await countUnseenNeeds(env.db));
+    const chosen = await listNeeds(env.db, { grade: "thpt", topic: "hoa" });
+    expect(chosen).toHaveLength(201);
+    expect(chosen.at(-1)?.content).toBe("Cũ chưa xem");
+    expect(await listNeeds(env.db, { grade: "thcs", topic: "hoa" })).toEqual([]);
   });
 
   test("BR-11: nhu cầu quá 12 tháng bị xóa", async () => {

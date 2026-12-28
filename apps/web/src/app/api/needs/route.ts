@@ -1,5 +1,5 @@
 import { needSchema } from "@piochio/contracts";
-import { needs } from "@/server/publishing";
+import { memberBrowserId, needs } from "@/server/publishing";
 import { defineRoute } from "@/server/route";
 
 /** Gửi nhu cầu. Không cần đăng nhập. 3 lần một ngày mỗi trình duyệt, đếm trong database. */
@@ -8,5 +8,6 @@ export const POST = defineRoute({
   // Trần theo giờ cho cả trang, vì bỏ cookie là có mã trình duyệt mới.
   rateLimit: { key: "need", max: 20, total: 100, windowSeconds: 3600 },
   body: needSchema,
-  handler: ({ body, browserId }) => needs().send(body, browserId),
+  handler: ({ body, browserId, actor }) =>
+    needs().send(body, actor.kind === "member" ? memberBrowserId(actor.email) : browserId),
 });

@@ -3,7 +3,7 @@ import { type PostSave, type PublishRequest, postGaps } from "@piochio/contracts
 import type { Actor } from "../../shared/actor.ts";
 import { err, ok, type Result } from "../../shared/result.ts";
 import { cleanBody } from "../domain/body.ts";
-import { freeSlug } from "../domain/draft.ts";
+import { DRAFT_SLUG, freeSlug, hasDraftSlug } from "../domain/draft.ts";
 import type { StoredPost } from "../ports.ts";
 import {
   incomplete,
@@ -73,7 +73,7 @@ export const savePost =
         version = current.version + 1;
         await tx.posts.update(id, { ...patch, version });
       } else {
-        slug = `nhap-${deps.tokens.make().hash.slice(0, 8)}`;
+        slug = `${DRAFT_SLUG}${deps.tokens.make().hash.slice(0, 8)}`;
         id = await tx.posts.insert({ ...patch, slug, version });
       }
       await tx.posts.setItems(id, itemIds);
@@ -107,7 +107,7 @@ export const publishPost =
       if (gaps.length) return incomplete(gaps);
 
       let { slug } = post;
-      if (slug.startsWith("nhap-")) {
+      if (hasDraftSlug(post)) {
         const taken = new Set(await tx.posts.slugs(post.id));
         slug = freeSlug(stored.title, (one) => taken.has(one));
       }

@@ -2,7 +2,15 @@
 import type { Gap, ItemSave, PostSave, PublishRequest } from "@piochio/contracts";
 
 type Saved = { id: string; slug: string; version: number };
-export type Outcome<T> = { ok: true; value: T } | { ok: false; message: string; gaps: Gap[] };
+export type Outcome<T> =
+  | { ok: true; value: T }
+  | {
+      ok: false;
+      message: string;
+      gaps: Gap[];
+      /** Lỗi mạng hoặc máy chủ: gửi lại y như cũ có thể được. */
+      retry: boolean;
+    };
 
 async function send<T>(path: string, init: RequestInit): Promise<Outcome<T>> {
   const response = await fetch(path, init).catch(() => null);
@@ -12,6 +20,7 @@ async function send<T>(path: string, init: RequestInit): Promise<Outcome<T>> {
     ok: false,
     message: body?.message ?? "Chưa làm được. Kiểm tra mạng rồi thử lại.",
     gaps: body?.gaps ?? [],
+    retry: !response || response.status >= 500 || response.status === 429,
   };
 }
 

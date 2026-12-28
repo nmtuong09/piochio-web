@@ -4,7 +4,7 @@ import { SUBJECTS, titleSlug } from "@piochio/contracts";
 import { type PublishingTx, type PublishingUnitOfWork, searchText } from "@piochio/core";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { enqueue, type Queue } from "../jobs/queue.ts";
-import { postForm, postItemSlugs } from "./blog.ts";
+import { postForm, postItemIds } from "./blog.ts";
 import type { Db, Tx } from "./client.ts";
 import {
   experiments,
@@ -80,14 +80,11 @@ const postRepo = (tx: Tx): PublishingTx["posts"] => ({
       .set({ ...patch, updatedAt: new Date() })
       .where(eq(posts.id, id));
   },
-  async itemIds(slugs) {
-    if (slugs.length === 0) return [];
-    const rows = await tx
-      .select({ id: items.id, slug: items.slug })
-      .from(items)
-      .where(inArray(items.slug, slugs));
-    const bySlug = new Map(rows.map((row) => [row.slug, row.id]));
-    return [...new Set(slugs)].flatMap((slug) => bySlug.get(slug) ?? []);
+  async itemIds(ids) {
+    if (ids.length === 0) return [];
+    const rows = await tx.select({ id: items.id }).from(items).where(inArray(items.id, ids));
+    const known = new Set(rows.map((row) => row.id));
+    return [...new Set(ids)].filter((id) => known.has(id));
   },
   async setItems(id, itemIds) {
     await tx.delete(postItems).where(eq(postItems.postId, id));
@@ -104,7 +101,7 @@ const postRepo = (tx: Tx): PublishingTx["posts"] => ({
   async formValues(id) {
     const [row] = await tx.select().from(posts).where(eq(posts.id, id));
     if (!row) throw new Error("Không thấy bài");
-    return postForm(row, await postItemSlugs(tx, id));
+    return postForm(row, await postItemIds(tx, id));
   },
 });
 
@@ -231,11 +228,25 @@ const repos = (tx: Tx, queue: () => Promise<Queue>): PublishingTx => ({
         .for("update");
       if (!token) return null;
       const [publication] = await tx
-        .select({ itemId: publications.itemId, postId: publications.postId })
+        .select({
+          publicationId: publications.id,
+          itemId: publications.itemId,
+          postId: publications.postId,
+        })
         .from(publications)
         .where(eq(publications.id, token.publicationId));
       if (!publication) return null;
       return { ...publication, expiresAt: token.expiresAt, usedAt: token.usedAt };
+    },
+    async isLatest(publicationId) {
+      const { rows } = await tx.execute<{ latest: boolean }>(sql`
+        select not exists (
+          select 1 from publications newer
+          where (newer.item_id = pub.item_id or newer.post_id = pub.post_id)
+            and (newer.published_at, newer.id) > (pub.published_at, pub.id)
+        ) as latest
+        from publications pub where pub.id = ${publicationId}`);
+      return rows[0]?.latest ?? false;
     },
     async useToken(hash, at) {
       await tx.update(reviewTokens).set({ usedAt: at }).where(eq(reviewTokens.tokenHash, hash));
@@ -313,6 +324,16 @@ export const listItemsWithoutGuide = (db: Db) =>
     )
     .orderBy(desc(items.publishedAt))
     .limit(4);
+
+/** Link "Tôi chưa xem" này là của mục hay của bài, để trang gọi đúng tên. */
+export async function findReviewKind(db: Db, tokenHash: string) {
+  const [row] = await db
+    .select({ postId: publications.postId })
+    .from(reviewTokens)
+    .innerJoin(publications, eq(publications.id, reviewTokens.publicationId))
+    .where(eq(reviewTokens.tokenHash, tokenHash));
+  return row?.postId ? ("bài" as const) : ("mục" as const);
+}
 
 /** Ảnh đã tải lên. `published` là có mục hoặc bài Đã đăng đang dùng. */
 export async function findImage(db: Db, fileId: string) {

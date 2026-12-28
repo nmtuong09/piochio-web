@@ -71,6 +71,13 @@
 - 28/12 G4: Trang không có ảnh chụp dùng `public/mau/chia-se.png` khi chia sẻ, vì Facebook và Zalo không đọc SVG.
 - 28/12 G4: Giới hạn nhu cầu 3 lần mỗi ngày (giờ Việt Nam) đếm trong bảng `needs`, thêm trần theo giờ vì xóa cookie là có mã trình duyệt mới.
 - 28/12 G4: Bài mẫu bỏ khối video giả, vì không có video thật để nhúng.
+- 28/12 Rà G3, G4: Link "Tôi chưa xem" chỉ có tác dụng với lần đăng mới nhất. Bấm link của lần đăng cũ thì trang báo không cần ẩn.
+- 28/12 Rà G3, G4: Bài lưu mã mục đính kèm thay cho đường dẫn, vì đường dẫn đổi khi mục nháp được đăng.
+- 28/12 Rà G3, G4: Người có tài khoản nhưng đã bị gỡ khỏi nhóm là khách, và đăng nhập lại thì bị từ chối, cho tới khi mở tài khoản giáo viên (G7 phải sửa bước kiểm ở `auth.ts` và `session.ts`).
+- 28/12 Rà G3, G4: Phiên đăng nhập được gia hạn khi mở khu của nhóm, vì trang không tự ghi được cookie.
+- 28/12 Rà G3, G4: Nhu cầu do thành viên gửi được đếm bằng mã suy từ email với khóa bí mật; bảng `needs` không lộ ai gửi.
+- 28/12 Rà G3, G4: Trang nhu cầu hiện 200 nhu cầu mới nhất cộng mọi nhu cầu chưa xem.
+- 28/12 Rà G3, G4: Kiểm thử đường về của Google bằng GitHub giả, cùng đoạn xử lý trong thư viện, vì Google cần chữ ký thật.
 
 ## Để ý ở giai đoạn sau
 

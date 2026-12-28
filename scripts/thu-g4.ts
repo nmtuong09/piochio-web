@@ -75,7 +75,9 @@ try {
     await team.getByRole("button", { name: "Đăng", exact: true }).click();
     await expect(team.getByText("Chưa đăng được, còn thiếu:")).toBeVisible();
     await team.getByRole("textbox", { name: "Mô tả ngắn" }).fill("Mô tả để xem trước của G4");
-    await team.getByRole("combobox", { name: "Gắn mục của chợ" }).selectOption(ITEM_SLUG);
+    await team
+      .getByRole("combobox", { name: "Gắn mục của chợ" })
+      .selectOption({ label: `${ITEM} (Nháp)` });
     const editor = team.getByRole("textbox", { name: "Nội dung bài" });
     await editor.click();
     await team.keyboard.type("Mở game trước giờ học, thử một câu.");
@@ -161,6 +163,59 @@ try {
     await expect(guest.getByRole("link", { name: TITLE })).toHaveCount(0);
     expect(await (await guest.request.get(`${APP}/sitemap.xml`)).text()).not.toContain(SLUG);
     expect((await guest.request.get(`${APP}${image}`)).status()).toBe(404);
+  });
+
+  await check("ẩn xong mở lại bài bằng link trong trang rồi hiện lại được ngay", async () => {
+    await team.getByRole("link", { name: TITLE }).click();
+    await team.getByRole("combobox", { name: "Người đã xem lại" }).selectOption({ index: 2 });
+    await team.getByRole("button", { name: "Hiện lại" }).click();
+    await expect(team).toHaveURL(/\/nhom\/bai$/);
+    expect(await status(guest, `/blog/${SLUG}`)).toBe(200);
+  });
+
+  await check("ảnh: lần xem sau trả 304, ẩn bài thì mất", async () => {
+    const html = await source(guest, `/blog/${SLUG}`, "facebookexternalhit/1.1");
+    const image = `${APP}${html.match(/\/api\/files\/[0-9a-f-]{36}/)?.[0]}`;
+    const { etag = "" } = (await guest.request.get(image)).headers();
+    expect(etag).not.toBe("");
+    const headers = { "if-none-match": etag };
+    expect((await guest.request.get(image, { headers })).status()).toBe(304);
+    await sql("update posts set status = 'hidden' where slug = $1", [SLUG]);
+    expect((await guest.request.get(image, { headers })).status()).toBe(404);
+  });
+
+  await check("tự lưu gửi lại sau khi mất mạng, không cần gõ thêm", async () => {
+    await open(team, "/nhom/bai/moi", "nhom");
+    await team.route("**/api/team/posts", (route) => route.abort());
+    await team.getByRole("textbox", { name: "Tiêu đề" }).fill(`${PREFIX} mất mạng`);
+    await expect(team.getByText(/Chưa tự lưu được/)).toBeVisible({ timeout: 20_000 });
+    await team.unroute("**/api/team/posts");
+    await expect
+      .poll(async () => sql("select 1 from posts where title = $1", [`${PREFIX} mất mạng`]), {
+        timeout: 20_000,
+      })
+      .toHaveLength(1);
+  });
+
+  await check("đăng nhập bị từ chối thì trang nói đúng lý do", async () => {
+    await open(guest, "/dang-nhap");
+    await guest.goto(`${APP}/dang-nhap?loi=1&error=NOT_MEMBER`);
+    await expect(guest.getByText("Email này chưa có tài khoản.")).toBeVisible();
+    await guest.goto(`${APP}/dang-nhap?loi=1&error=NO_CONSENT`);
+    await expect(guest.getByText("đánh dấu ô đồng ý điều khoản")).toBeVisible();
+  });
+
+  await check("FR-DG-03: thành viên nhóm cũng chỉ gửi được 3 lần một ngày", async () => {
+    const codes: number[] = [];
+    for (let n = 1; n <= 4; n += 1) {
+      const sent = await team.request.post(`${APP}/api/needs`, {
+        headers: { origin: APP },
+        data: { grade: "thcs", topic: "van", description: `${NEED} của nhóm`, email: "" },
+      });
+      codes.push(sent.status());
+    }
+    expect(codes).toEqual([200, 200, 200, 429]);
+    await sql("delete from needs where content = $1", [`${NEED} của nhóm`]);
   });
 
   await check("FR-DG-03: gửi nhu cầu ba lần được, lần thứ 4 trong ngày bị chặn", async () => {

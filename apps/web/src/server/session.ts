@@ -19,11 +19,12 @@ export const DEV_ROLE_COOKIE = "piochio_dev_role";
 
 export async function actorFromHeaders(headers: Headers): Promise<Actor> {
   const { db } = server();
-  const session = await auth().api.getSession({ headers });
+  // Không gia hạn ở đây: trang không ghi được cookie. `TeamNav` lo việc gia hạn.
+  const session = await auth().api.getSession({ headers, query: { disableRefresh: true } });
   if (session) {
     const member = await findMember(db, session.user.email);
-    if (member) return { kind: "member", ...member };
-    return { kind: "teacher", userId: session.user.id };
+    // Chưa mở tài khoản giáo viên (G7), nên người đã bị gỡ khỏi nhóm là khách.
+    return member ? { kind: "member", ...member } : { kind: "guest" };
   }
   const fake = headers.get("cookie")?.includes(`${DEV_ROLE_COOKIE}=gv`);
   if (fake && !isProduction) return { kind: "teacher", userId: SAMPLE_TEACHERS[0].id };

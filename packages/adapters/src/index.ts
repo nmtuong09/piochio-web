@@ -15,6 +15,7 @@ export * from "./db/identity.ts";
 export { needsUnitOfWork } from "./db/needs.ts";
 export {
   findImage,
+  findReviewKind,
   findTeamItem,
   listItemsWithoutGuide,
   listTeamItems,

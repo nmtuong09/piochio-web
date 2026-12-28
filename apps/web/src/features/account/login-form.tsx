@@ -14,18 +14,16 @@ type SignIn = (input: unknown) => Promise<SignInResult>;
 export function LoginForm({
   google,
   dev,
-  failed,
+  problem: initial,
 }: {
   google: SignIn;
   /** Đăng nhập thử, chỉ có khi `DEV_LOGIN` bật. */
   dev?: SignIn;
-  /** Google trả về nhưng không tạo được tài khoản. */
-  failed: boolean;
+  /** Lý do Google trả về mà chưa đăng nhập được; trống là không có gì. */
+  problem: string;
 }) {
   const router = useRouter();
-  const [problem, setProblem] = useState(
-    failed ? "Chưa đăng nhập được. Hiện chỉ thành viên nhóm có tài khoản." : "",
-  );
+  const [problem, setProblem] = useState(initial);
   const {
     register,
     getValues,

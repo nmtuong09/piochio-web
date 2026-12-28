@@ -2,7 +2,7 @@
  * Đăng nhập bằng Better Auth: Google, hoặc đăng nhập thử trên máy. Hai đường đi qua cùng các
  * bước kiểm tra ở `databaseHooks`. Chỉ lưu tên và email: không IP, loại trình duyệt, ảnh, token (BR-11).
  */
-import { authTables, type Db, findMember } from "@piochio/adapters";
+import { authTables, type Db, findMember, isMemberUser } from "@piochio/adapters";
 import { TERMS_VERSION } from "@piochio/contracts";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -30,7 +30,9 @@ const NOTHING = {
   refreshTokenExpiresAt: null,
 };
 
-const refuse = (code: "NOT_MEMBER" | "NO_CONSENT") => new APIError("FORBIDDEN", { message: code });
+/** Phải có `code`: thiếu nó thì sau khi về từ Google, thư viện trả JSON thay vì về trang đăng nhập. */
+const refuse = (code: "NOT_MEMBER" | "NO_CONSENT") =>
+  new APIError("FORBIDDEN", { code, message: code });
 
 /** Đăng nhập thử bằng email của một tài khoản mẫu. Chỉ có khi `DEV_LOGIN` bật. */
 const devLogin = {
@@ -79,6 +81,8 @@ export function createAuth(db: Db, env: AuthEnv) {
       },
     },
     account: { updateAccountOnSignIn: false },
+    // Tên lấy từ `members`, không lưu ảnh (BR-11): không cho tự đổi qua API có sẵn của thư viện.
+    disabledPaths: ["/update-user"],
     advanced: {
       database: { generateId: false },
       ipAddress: { disableIpTracking: true },
@@ -109,7 +113,11 @@ export function createAuth(db: Db, env: AuthEnv) {
       },
       session: {
         create: {
-          before: async (session) => ({ data: { ...session, ipAddress: null, userAgent: null } }),
+          before: async (session) => {
+            // Người đã bị gỡ khỏi nhóm còn tài khoản cũ: báo rõ thay vì đăng nhập mà không có quyền.
+            if (!(await isMemberUser(db, session.userId))) throw refuse("NOT_MEMBER");
+            return { data: { ...session, ipAddress: null, userAgent: null } };
+          },
         },
       },
       account: {

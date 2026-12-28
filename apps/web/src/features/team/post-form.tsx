@@ -67,7 +67,8 @@ export function PostForm({
     () => ({ values: form.getValues(), cover: coverId }),
     async ({ values, cover }) => {
       const stored = await save(values, cover);
-      if (!stored.ok) showToast(`Chưa tự lưu được. ${stored.message}`);
+      if (stored.ok) return "saved";
+      return { message: `Chưa tự lưu được. ${stored.message}`, retry: stored.retry };
     },
   );
 
@@ -112,6 +113,7 @@ export function PostForm({
       rights: values.rights,
     });
     if (!live.ok) return fail(live.message, live.gaps, intent);
+    saved.current = live.value;
     done("Đã đăng. Người xem lại nhận email báo.");
   });
 
@@ -119,6 +121,8 @@ export function PostForm({
     if (!post) return;
     const hidden = await hideSavedPost(post.id);
     if (!hidden.ok) return showToast(hidden.message);
+    // Trang được giữ lại khi chuyển đi; thiếu dòng này thì lần lưu sau bị báo "Có người vừa sửa".
+    saved.current = hidden.value;
     done("Đã ẩn khỏi trang");
   };
 

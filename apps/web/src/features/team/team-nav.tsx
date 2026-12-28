@@ -2,11 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { useTeam } from "./store";
 
 export function TeamNav({ unseenNeeds }: { unseenNeeds: number }) {
   const pathname = usePathname();
   const { reports } = useTeam();
+  // Chỉ API ghi được cookie phiên, nên hỏi một lần để phiên được gia hạn khi còn dùng.
+  useEffect(() => {
+    fetch("/api/auth/get-session").catch(() => {});
+  }, []);
   const links = [
     { href: "/nhom", label: "Nhu cầu", count: unseenNeeds },
     { href: "/nhom/bao-cao", label: "Báo cáo", count: reports.filter((r) => !r.decision).length },
