@@ -1,0 +1,140 @@
+/**
+ * Đi bảy luồng của Phụ lục mục 2 trên trang đang chạy, ở 360px, chỉ bằng bàn phím
+ * (tiêu điểm + Enter/Space). Cần `pnpm dev`. Chạy: `pnpm flows`.
+ */
+import process from "node:process";
+import { chromium, expect, type Locator, type Page } from "@playwright/test";
+
+const APP = process.env.APP_ORIGIN ?? "http://localhost:3000";
+
+async function press(target: Locator, key = "Enter") {
+  await target.focus();
+  await expect(target).toBeFocused();
+  await target.press(key);
+}
+const open = (page: Page, path: string, role = "khach") =>
+  page.goto(`${APP}/dev/vao?vai=${role}&to=${encodeURIComponent(path)}`);
+const noSideScroll = async (page: Page) => {
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(extra).toBeLessThanOrEqual(0);
+};
+
+const flows: [string, (page: Page) => Promise<void>][] = [
+  [
+    "1. Giáo viên tìm và dùng thử",
+    async (page) => {
+      await open(page, "/");
+      await press(page.getByRole("button", { name: "Mở menu" }));
+      await press(
+        page.getByRole("navigation", { name: "Menu chính" }).getByRole("link", { name: "Chợ" }),
+      );
+      await expect(page).toHaveURL(/\/cho$/);
+      await press(page.getByRole("checkbox", { name: /THCS/ }), "Space");
+      await expect(page).toHaveURL(/cap=thcs/);
+      await noSideScroll(page);
+      await press(page.getByRole("link", { name: "Đua thuyền hằng đẳng thức" }));
+      await press(page.getByRole("link", { name: "Chơi ngay" }).first());
+      await press(page.getByRole("button", { name: "x² + 6x + 9" }));
+      await expect(page.getByText("Đúng rồi!")).toBeVisible();
+      await noSideScroll(page);
+    },
+  ],
+  [
+    "2. Thành viên đăng một mục",
+    async (page) => {
+      await open(page, "/nhom/muc/moi", "nhom");
+      await noSideScroll(page);
+      await press(page.getByRole("button", { name: /^Đăng/ }).first());
+      await expect(page.getByText("Chưa đăng được, còn thiếu:")).toBeVisible();
+      await press(page.getByRole("button", { name: /^Lưu/ }).first());
+    },
+  ],
+  [
+    "3. Báo cáo và xử lý báo cáo",
+    async (page) => {
+      await open(page, "/cho/dua-thuyen-hang-dang-thuc", "gv");
+      await press(page.getByRole("button", { name: "Báo cáo mục này" }));
+      const dialog = page.getByRole("dialog");
+      await press(dialog.getByRole("radio", { name: "Sai kiến thức" }), "Space");
+      await press(dialog.getByRole("button", { name: /Gửi/ }));
+      await expect(page.getByText("Đã gửi báo cáo. Nhóm sẽ xử lý trong 48 giờ.")).toBeVisible();
+      await open(page, "/nhom/bao-cao", "nhom");
+      await noSideScroll(page);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  ],
+  [
+    "4. Bình luận",
+    async (page) => {
+      await open(page, "/blog/choi-dua-thuyen", "gv");
+      await page.getByRole("textbox").last().focus();
+      await page.keyboard.type("Lớp mình thử rồi, các em thích lắm.");
+      await press(page.getByRole("button", { name: /Gửi/ }).last());
+      await expect(page.getByText("Lớp mình thử rồi, các em thích lắm.").first()).toBeVisible();
+      await noSideScroll(page);
+    },
+  ],
+  [
+    "5. Soạn kế hoạch bài dạy",
+    async (page) => {
+      await open(page, "/cho/ke-hoach-bai-day-thcs/mo", "gv");
+      await page.getByRole("combobox", { name: "Môn" }).selectOption({ index: 1 });
+      await press(page.getByRole("radio", { name: "8" }), "Space");
+      await page.getByRole("combobox", { name: "Bộ sách" }).selectOption({ index: 1 });
+      await page.getByRole("textbox", { name: "Tên bài" }).fill("Hằng đẳng thức đáng nhớ");
+      await press(page.getByRole("button", { name: "Soạn kế hoạch bài dạy" }));
+      await expect(page.getByText("KẾ HOẠCH BÀI DẠY")).toBeVisible({ timeout: 20_000 });
+      await noSideScroll(page);
+    },
+  ],
+  [
+    "6. Làm thí nghiệm",
+    async (page) => {
+      await open(page, "/cong-cu?phan=tn");
+      await press(page.getByRole("link", { name: "Buông tay ra thì vật sẽ thế nào?" }));
+      await expect(page).toHaveURL(/phong-thi-nghiem-luc\/mo\?tn=1/);
+      await noSideScroll(page);
+      await press(page.getByRole("link", { name: "Quay lại" }));
+      await expect(page).toHaveURL(/cong-cu\?phan=tn/);
+    },
+  ],
+  [
+    "7. Làm phim ngắn",
+    async (page) => {
+      await open(page, "/cho/lam-phim-ngan/mo", "gv");
+      await page.getByRole("textbox", { name: "Tên phim" }).fill("Vòng đi của giọt nước");
+      await page
+        .getByRole("textbox", { name: /Phim nói về điều gì/ })
+        .fill("Giọt nước đi từ mây xuống núi, ra sông rồi về biển.");
+      await press(page.getByRole("radio").first(), "Space");
+      await press(page.getByRole("button", { name: "Làm phim" }));
+      await expect(page.getByRole("heading", { name: "Xem phân cảnh trước nhé" })).toBeVisible();
+      await press(page.getByRole("button", { name: "Đồng ý, làm tiếp" }));
+      await press(page.getByRole("button", { name: "Xem mẫu khi phim xong" }));
+      await expect(page.getByRole("heading", { name: "Phim đã xong" })).toBeVisible();
+      await noSideScroll(page);
+    },
+  ],
+];
+
+const browser = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
+let failed = 0;
+for (const [name, run] of flows) {
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 740 },
+    reducedMotion: "reduce",
+  });
+  context.setDefaultTimeout(45_000);
+  try {
+    await run(await context.newPage());
+    console.info(`đạt   ${name}`);
+  } catch (error) {
+    failed += 1;
+    console.info(`HỎNG  ${name}\n${String(error).split("\n").slice(0, 8).join("\n")}`);
+  }
+  await context.close();
+}
+await browser.close();
+process.exitCode = failed ? 1 : 0;

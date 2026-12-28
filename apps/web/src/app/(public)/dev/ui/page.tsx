@@ -1,46 +1,63 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isProduction } from "@/env";
-import { HeaderAccount } from "@/ui/header-account";
+import { toPostCard } from "@/features/blog/post-view";
+import { toItemCard } from "@/features/catalog/item-view";
+import { marketItems, publishedExperiments, publishedPosts } from "@/mock";
+import { LinkButton } from "@/ui/button";
+import { ExperimentCard, ItemCard, PostCard, ToolCard } from "@/ui/cards";
+import { EmptyState } from "@/ui/empty-state";
+import { Breadcrumb, Wrap } from "@/ui/layout";
+import { CardSkeletonGrid } from "@/ui/skeleton";
+import { Samples } from "./samples";
 
-const swatches = [
-  ["Hành động", "bg-action"],
-  ["Mầm non", "bg-mam-non"],
-  ["Tiểu học", "bg-tieu-hoc"],
-  ["THCS", "bg-thcs"],
-  ["THPT", "bg-thpt"],
-  ["Trang chung", "bg-shared"],
-  ["Nhãn Bản thử", "bg-accent"],
-  ["Bảng xanh", "bg-board"],
-  ["Lỗi", "bg-danger"],
-] as const;
+export const metadata: Metadata = { title: "Thành phần" };
 
-const sample = "Ỗ ỗ, Ữ ữ, Ặ ặ. Phòng thí nghiệm: những bài vẽ kỹ lưỡng, đặt đúng chỗ.";
-
-/** Trang xem thành phần, chỉ có khi chạy trên máy. G1.1 bổ sung đủ. */
 export default function UiPage() {
   if (isProduction) notFound();
+  const [item] = marketItems();
+  const [post] = publishedPosts();
+  const [experiment] = publishedExperiments();
   return (
-    <div className="page-width grid gap-8 py-10">
-      <h1>Chữ và màu</h1>
-      <div>
-        <h2>{sample}</h2>
-        <h3 className="mt-2">{sample}</h3>
-        <p className="mt-2">{sample}</p>
-        <p className="mt-2 font-extrabold">{sample}</p>
-        <p className="mt-2 font-hand">{sample}</p>
+    <Wrap>
+      <div className="dautrang">
+        <h1>Thành phần</h1>
+        <p>Chỉ có khi chạy trên máy. Đầu trang, chân trang là của chính trang này.</p>
       </div>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {swatches.map(([label, color]) => (
-          <li key={color}>
-            <div className={`h-14 rounded-control ${color}`} />
-            {label}
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap items-center gap-4">
-        <HeaderAccount viewer={{ kind: "teacher", name: "Cô Hạnh", creditsLeft: 3 }} />
-        <HeaderAccount viewer={{ kind: "member" }} />
+      <Breadcrumb trail={[{ label: "Chợ", href: "/cho" }, { label: "Đường dẫn" }]} />
+      <Samples />
+      <h2>Thẻ</h2>
+      <div className="luoi">
+        {item && <ItemCard item={toItemCard(item)} />}
+        {post && <PostCard post={toPostCard(post)} />}
+        <ToolCard
+          href="/cong-cu"
+          theme="cs"
+          art="soan-bai"
+          title="Thẻ công cụ"
+          input="Tên bài, môn, lớp"
+          output="File Word"
+        />
+        {experiment && (
+          <ExperimentCard
+            href="/cong-cu?phan=tn"
+            theme="ly"
+            art={experiment.art}
+            subject="Vật lí"
+            question={experiment.question}
+            name={experiment.name}
+            adjustable={experiment.adjustable}
+            grades="THCS"
+            isTrial
+          />
+        )}
       </div>
-    </div>
+      <h2>Đang tải</h2>
+      <CardSkeletonGrid label="Đang tải danh sách" count={3} />
+      <h2>Trống hoặc lỗi</h2>
+      <EmptyState title="Chuyên mục này chưa có bài" text="Nhóm đang viết.">
+        <LinkButton href="/blog">Xem tất cả bài</LinkButton>
+      </EmptyState>
+    </Wrap>
   );
 }

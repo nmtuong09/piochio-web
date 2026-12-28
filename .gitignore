@@ -11,3 +11,6 @@ target/
 test-results/
 playwright-report/
 .claude/
+docs/man-hinh/*.png
+docs/man-hinh/log-*.txt
+docs/man-hinh/ghi-nhan-*.md

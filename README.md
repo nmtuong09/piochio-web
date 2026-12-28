@@ -19,7 +19,19 @@ pnpm db:setup    # tạo ba tài khoản database
 pnpm dev         # http://localhost:3000
 ```
 
-Trang xem chữ, màu và thành phần: <http://localhost:3000/dev/ui> (chỉ có khi chạy `pnpm dev`).
+Chỉ có khi chạy `pnpm dev`:
+
+- <http://localhost:3000/dev/man-hinh>: 76 màn và trạng thái, bấm là mở đúng màn, đúng vai.
+- <http://localhost:3000/dev/ui>: các thành phần dùng chung.
+
+Đang dùng dữ liệu giả, chưa cần database để xem giao diện ngoài biến trong `.env`.
+
+So với bản mẫu (cần repo tài liệu ở `../piochio`, và một lần `pnpm exec playwright install chromium`), khi `pnpm dev` đang chạy:
+
+```sh
+pnpm shots   # ảnh ghép trong docs/man-hinh/, không đưa vào git
+pnpm flows   # đi bảy luồng ở 360px bằng bàn phím
+```
 
 Cổng 5434 đã có người dùng thì đổi `DB_PORT` và cổng trong ba địa chỉ database ở `.env`, rồi chạy lại `pnpm db:up` và `pnpm db:setup`.
 
