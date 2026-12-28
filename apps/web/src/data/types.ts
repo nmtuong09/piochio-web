@@ -34,6 +34,11 @@ export type Item = {
   photo: string | null;
   file: { kind: string; size: string } | null;
   guide: string | null;
+  /** Video hoặc trang hướng dẫn ở ngoài. */
+  guideUrl: string | null;
+  author: string;
+  /** Nguồn và giấy phép khi dùng mã hoặc ảnh của người khác (BR-13). */
+  source: string | null;
   launch: { kind: "builtin" } | { kind: "link"; url: string } | { kind: "file" } | null;
 };
 

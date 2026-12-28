@@ -1,4 +1,5 @@
 import { signPreviewToken } from "@piochio/adapters";
+import { canOpenItem } from "@piochio/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/app/_shell/site-shell";
@@ -9,7 +10,7 @@ import { ExamTool } from "@/features/ai-tools/exam/exam-tool";
 import { LessonTool } from "@/features/ai-tools/lesson/lesson-tool";
 import { VideoTool } from "@/features/ai-tools/video/video-tool";
 import type { PlayerState } from "@/features/player/player-shell";
-import { getExperiments, getItem, getPublishedItems } from "@/server/catalog";
+import { getItem, getItemExperiments, getPublishedItems } from "@/server/catalog";
 import { server } from "@/server/context";
 import { type Frame, Player } from "./player";
 import { WorkshopGate } from "./workshop-gate";
@@ -51,8 +52,7 @@ export default async function OpenItemPage({ params, searchParams }: Props) {
   const found = await getItem(slug);
   if (!found) notFound();
   const { item, fileId } = found;
-  const visible = item.status === "published" || viewer.kind === "member";
-  if (item.type === "material" || item.status === "hidden" || !visible) notFound();
+  if (!canOpenItem(item, viewer)) notFound();
 
   const state = { tt: fakeParam(query.tt), b: fakeParam(query.b), giu: fakeParam(query.giu) };
   // Công cụ soạn bài là trang thường, có đầu trang và chân trang; trình chơi thì không.
@@ -71,9 +71,7 @@ export default async function OpenItemPage({ params, searchParams }: Props) {
       </SiteShell>
     );
   }
-  const experiment = (await getExperiments()).find(
-    (one) => one.item === slug && one.slug === query.tn,
-  );
+  const experiment = (await getItemExperiments(item.id)).find((one) => one.slug === query.tn);
   const playable =
     item.toolKey === "game-workshop"
       ? (await getPublishedItems(WORKSHOP)).map((game) => game.slug)

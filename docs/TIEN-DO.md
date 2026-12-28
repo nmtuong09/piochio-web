@@ -34,19 +34,29 @@ Mọi thứ người dùng gửi (bình luận, đánh giá, báo cáo, nhu cầ
 
 ## G2. Chợ chạy thật (28/12/2026): xong
 
-| Việc                                                             | Trạng thái | Cách đã kiểm                                                                       |
-| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| G2.1 Schema Drizzle, migration, dữ liệu mẫu                      | Xong       | Kiểm thử so `pg_dump` với `schema.sql`: chỉ khác cột `beta_subject`                |
-| G2.8 `UnitOfWork`, `defineRoute`, `Result`, `Clock`, `recordUse` | Xong       | Kiểm thử trên PostgreSQL thật và kiểm thử khung API                                |
-| G2.2 Danh sách, lọc, tìm, sắp xếp, phân trang                    | Xong       | FR-CHO-01, 02, 03, 08                                                              |
-| G2.3 Chi tiết, tải học liệu, mục đã ẩn                           | Xong       | `pnpm verify:g2`                                                                   |
-| G2.4 `app-host` (Rust)                                           | Xong       | 13 kiểm thử `cargo test`; ứng dụng thử bị chặn cả trong khung lẫn khi mở thẳng     |
-| G2.9 Khung chạy ứng dụng                                         | Xong       | `pnpm verify:g2`. Khung lỗi sau 10 giây chưa thử tự động                           |
-| G2.5 Đếm lượt                                                    | Xong       | Bấm 3 lần tính 1; hôm sau tính thêm 1 (kiểm thử với đồng hồ giả)                   |
-| G2.6 Phòng thí nghiệm đọc bảng `experiments`                     | Xong       | Ẩn hết mục thí nghiệm thì biến mất khỏi `/cong-cu` và trang chủ                    |
-| G2.7 Đua thuyền một file HTML                                    | Xong       | Chơi hết bằng bàn phím; ảnh thay thế khi tắt WebGL (`games/dua-thuyen/verify.mjs`) |
+| Việc                                                             | Trạng thái | Cách đã kiểm                                                                                        |
+| ---------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| G2.1 Schema Drizzle, migration, dữ liệu mẫu                      | Xong       | Kiểm thử so `pg_dump` với `schema.sql`: chỉ khác cột `beta_subject`                                 |
+| G2.8 `UnitOfWork`, `defineRoute`, `Result`, `Clock`, `recordUse` | Xong       | Kiểm thử trên PostgreSQL thật và kiểm thử khung API                                                 |
+| G2.2 Danh sách, lọc, tìm, sắp xếp, phân trang                    | Xong       | FR-CHO-01, 02, 03, 08                                                                               |
+| G2.3 Chi tiết, tải học liệu, mục đã ẩn                           | Xong       | `pnpm verify:g2`                                                                                    |
+| G2.4 `app-host` (Rust)                                           | Xong       | 13 kiểm thử `cargo test`; ứng dụng thử bị chặn cả trong khung lẫn khi mở thẳng                      |
+| G2.9 Khung chạy ứng dụng                                         | Xong       | `pnpm verify:g2`: tắt dịch vụ game, mất file, thử lại, "Mở tab mới"                                 |
+| G2.5 Đếm lượt                                                    | Xong       | Bấm 3 lần tính 1, kể cả bấm nhanh ở trình duyệt mới; hôm sau tính thêm 1 (kiểm thử với đồng hồ giả) |
+| G2.6 Phòng thí nghiệm đọc bảng `experiments`                     | Xong       | Ẩn hết mục thí nghiệm thì biến mất khỏi `/cong-cu` và trang chủ                                     |
+| G2.7 Đua thuyền một file HTML                                    | Xong       | Chơi hết bằng bàn phím; ảnh thay thế khi tắt WebGL (`games/dua-thuyen/verify.mjs`)                  |
 
-Chưa kiểm: điện thoại thật, Safari; kho S3 (chưa làm); game link ngoài (chưa có mục mẫu); khung lỗi sau 10 giây và "Mở tab mới" chỉ mới đọc mã.
+Rà lại G1, G2 theo yêu cầu, đã sửa 11 lỗi:
+
+- Game không mở được mà không báo; bấm nhanh bị đếm nhiều lượt; mất database hiện trang lỗi tiếng Anh; chi tiết mục thiếu tác giả, nguồn, link hướng dẫn.
+- Tìm kiếm làm mất cách sắp xếp; mục ẩn, nháp, không có trả mã 200 thay vì 404; tải lỗi thiếu nút "Báo cho nhóm"; chữ ở bản nháp sai; ảnh hỏng không có tranh thay; "Mở tab mới" sai chỗ.
+- Thêm kiểm thử mang mã FR-TC-01, FR-CC-02, FR-CHO-04, FR-CHO-05.
+
+JavaScript tải lần đầu (bản build, đã nén): `/cho` 167 KB, `/blog` 166 KB, trang chủ 173 KB, chi tiết mục 172 KB (179 KB kể cả phần tải trước). Hai trang sau còn vượt ngưỡng đề xuất 170 KB.
+
+Chưa kiểm: điện thoại thật, Safari; kho S3 (chưa làm); game link ngoài với trang thật (kiểm thử dùng trang giả); trường hợp khung im lặng đủ 10 giây.
+
+Bài blog không có vẫn trả mã 200, vì blog còn là dữ liệu giả; làm ở G4.
 
 Vẫn là dữ liệu giả: blog, khu của nhóm, tài khoản, bình luận, đánh giá, AI, đăng nhập.
 

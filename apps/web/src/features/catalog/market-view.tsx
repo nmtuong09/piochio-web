@@ -122,6 +122,7 @@ export function MarketView({
                 {filters.mucDich.length > 0 && (
                   <input type="hidden" name="muc-dich" value={filters.mucDich.join(",")} />
                 )}
+                {filters.sap && <input type="hidden" name="sap" value={filters.sap} />}
                 <label className="sr" htmlFor="q1">
                   Tìm trong chợ
                 </label>

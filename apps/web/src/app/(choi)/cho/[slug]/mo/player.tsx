@@ -7,8 +7,8 @@ import { PlayerShell, type PlayerState } from "@/features/player/player-shell";
 import { QuizGame } from "@/features/player/quiz-game";
 import { sceneKind } from "@/features/player/scene-kind";
 import { ShapeGame } from "@/features/player/shape-game";
-import { TellTeam } from "@/features/player/tell-team";
 import { WheelGame } from "@/features/player/wheel-game";
+import { TellTeam } from "@/lib/tell-team";
 import { quizzes } from "@/mock/quizzes";
 
 export type Frame = { kind: "file" | "link"; src: string };
@@ -40,6 +40,7 @@ export function Player({
       backHref={experiment ? "/cong-cu?phan=tn" : `/cho/${item.slug}`}
       selfHref={`/cho/${item.slug}/mo`}
       state={state}
+      newTabHref={frame?.kind === "link" ? frame.src : undefined}
       report={<TellTeam itemId={item.id} />}
       errorReport={<TellTeam itemId={item.id} className="nut vien" />}
     >

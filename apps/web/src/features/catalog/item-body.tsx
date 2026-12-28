@@ -50,26 +50,39 @@ export function ItemBody({
           </ul>
         </>
       )}
-      {guide && (
+      {(guide || item.guideUrl) && (
         <>
           <h2>Hướng dẫn</h2>
-          <p>
-            <Link className="dam" href={`/blog/${guide.slug}`}>
-              {guide.title}
-            </Link>
-          </p>
+          {guide && (
+            <p>
+              <Link className="dam" href={`/blog/${guide.slug}`}>
+                {guide.title}
+              </Link>
+            </p>
+          )}
+          {item.guideUrl && (
+            <p>
+              <a className="dam" href={item.guideUrl} target="_blank" rel="noopener noreferrer">
+                Xem hướng dẫn ở {new URL(item.guideUrl).hostname.replace(/^www\./, "")}
+              </a>
+            </p>
+          )}
         </>
       )}
       <h2>Thông tin</h2>
       <p>
-        Đăng ngày {item.publishedAt.split("-").reverse().join("/")}.{" "}
-        {item.betaSubject !== null
-          ? "Nội dung có AI hỗ trợ soạn."
-          : "Mục đã có một thành viên khác xem lại trước khi đăng."}
+        {item.status === "draft"
+          ? "Bản nháp, chưa đăng."
+          : `Đăng ngày ${item.publishedAt.split("-").reverse().join("/")}.`}{" "}
+        {item.betaSubject !== null && "Nội dung có AI hỗ trợ soạn."}
+        {item.betaSubject === null &&
+          item.status !== "draft" &&
+          "Mục đã có một thành viên khác xem lại trước khi đăng."}
         {(item.hasAiContent || item.callsAi) &&
           item.betaSubject === null &&
           " Một phần nội dung do AI tạo, thầy cô kiểm tra lại trước khi dùng."}
       </p>
+      {item.source && <p>Nguồn và giấy phép: {item.source}</p>}
     </>
   );
 }

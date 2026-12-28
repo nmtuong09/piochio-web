@@ -47,6 +47,7 @@ const cardColumns = {
   hasAiContent: items.hasAiContent,
   callsAi: items.callsAi,
   betaSubject: items.betaSubject,
+  author: items.authorName,
 };
 
 const published = eq(items.status, "published");
@@ -163,6 +164,8 @@ export async function findItemBySlug(db: Db, slug: string) {
       description: items.description,
       launchKind: items.launchKind,
       launchUrl: items.launchUrl,
+      guideUrl: items.guideUrl,
+      source: items.sourceLicense,
       fileId: items.fileId,
       fileMime: files.mime,
       fileSize: files.sizeBytes,
@@ -177,8 +180,7 @@ export async function findItemBySlug(db: Db, slug: string) {
   return row;
 }
 
-/** Thí nghiệm của các mục đã đăng. */
-export const listExperiments = (db: Db) =>
+const experimentRows = (db: Db, where: SQL) =>
   db
     .select({
       id: experiments.id,
@@ -194,8 +196,24 @@ export const listExperiments = (db: Db) =>
     })
     .from(experiments)
     .innerJoin(items, eq(items.id, experiments.itemId))
-    .where(published)
+    .where(where)
     .orderBy(asc(items.publishedAt), asc(items.slug), asc(experiments.position));
+
+/** Thí nghiệm của các mục đã đăng. */
+export const listExperiments = (db: Db) => experimentRows(db, published);
+
+/** Thí nghiệm của một mục ở mọi trạng thái, để nhóm xem trước bản nháp. */
+export const listItemExperiments = (db: Db, itemId: string) =>
+  experimentRows(db, eq(items.id, itemId));
+
+/** Loại và trạng thái, để quyết định mã trả về trước khi dựng trang. */
+export async function findItemAccess(db: Db, slug: string) {
+  const [row] = await db
+    .select({ type: items.type, status: items.status })
+    .from(items)
+    .where(eq(items.slug, slug));
+  return row;
+}
 
 /** Học liệu để tải. Trạng thái trả kèm để người gọi kiểm quyền. */
 export async function findDownload(db: Db, itemId: string) {

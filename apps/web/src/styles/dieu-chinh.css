@@ -42,8 +42,13 @@ h2 > [role="textbox"] {
   place-items: center;
   background: var(--color-white);
 }
-.san.khungapp > .ghi {
-  max-width: none;
-  padding: 8px 12px;
-  text-align: center;
+/* Lời báo tải lỗi nằm riêng một dòng dưới nút. */
+.taihong {
+  flex-basis: 100%;
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
 }

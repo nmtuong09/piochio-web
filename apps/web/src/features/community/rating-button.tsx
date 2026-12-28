@@ -1,14 +1,17 @@
 "use client";
 
 import type { RatingInput } from "@piochio/contracts";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/ui/button";
 import { showToast } from "@/ui/toast";
 import type { Viewer } from "@/ui/viewer";
 import { BodyDialog } from "./body-dialog";
 import { LoginDialog } from "./login-dialog";
-import { RatingForm } from "./rating-form";
 import { useHasUsed } from "./use-has-used";
+
+// Biểu mẫu kéo theo thư viện kiểm dữ liệu: chỉ tải khi mở hộp thoại.
+const RatingForm = dynamic(() => import("./rating-form").then((m) => m.RatingForm));
 
 /** Nút "Viết đánh giá": giáo viên phải dùng mục rồi mới chấm được. */
 export function RatingButton({

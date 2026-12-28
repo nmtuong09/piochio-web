@@ -1,9 +1,9 @@
 "use client";
 
+import { TellTeam } from "@/lib/tell-team";
 import { Button } from "@/ui/button";
 import { AppFrame } from "./app-frame";
 import { LoadError } from "./load-error";
-import { TellTeam } from "./tell-team";
 
 /** Ứng dụng trong khung, kèm khung lỗi có nút thử lại và báo cho nhóm. */
 export function FramePlayer({

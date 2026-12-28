@@ -98,6 +98,106 @@ try {
     expect((await useCount(BOAT)) - before).toBe(1);
   });
 
+  await check("BR-09: trình duyệt mới bấm Tải về 3 lần thật nhanh vẫn tính 1", async (page) => {
+    const slug = "phieu-on-toan-8-chuong-1";
+    const before = await useCount(slug);
+    let answers = 0;
+    page.on("response", (r) => {
+      if (r.url().endsWith("/use")) answers += 1;
+    });
+    await open(page, `/cho/${slug}`);
+    await page.waitForLoadState("networkidle");
+    await page
+      .getByRole("button", { name: "Tải về" })
+      .first()
+      .evaluate((button: HTMLElement) => {
+        for (let i = 0; i < 3; i++) button.click();
+      });
+    await expect.poll(() => answers).toBe(3);
+    expect((await useCount(slug)) - before).toBe(1);
+  });
+
+  await check(
+    "FR-CHO-05: dịch vụ game tắt hoặc mất file thì hiện hộp lỗi, thử lại được",
+    async (page) => {
+      const box = page.getByRole("heading", { name: "Ứng dụng chưa mở được" });
+      let mode: "off" | "missing" | "on" = "off";
+      await page.route(`${APPS}/**`, (route) => {
+        if (mode === "off") return route.abort("connectionrefused");
+        return mode === "missing" ? route.fulfill({ status: 404, body: "" }) : route.continue();
+      });
+      await open(page, `/cho/${BOAT}/mo`);
+      const retry = page.getByRole("alert").getByRole("button", { name: "Thử lại" });
+      await expect(box).toBeVisible();
+      mode = "missing";
+      await retry.click();
+      await expect(box).toBeHidden();
+      await expect(box).toBeVisible();
+      mode = "on";
+      await retry.click();
+      await expect(page.frameLocator("iframe").locator("#bang button").first()).toBeVisible();
+      await page.waitForTimeout(1500);
+      await expect(box).toBeHidden();
+    },
+  );
+
+  await check("FR-CHO-06: tải lỗi thì có nút Báo cho nhóm", async (page) => {
+    await page.route("**/download", (route) => route.fulfill({ status: 404, body: "" }));
+    await open(page, "/cho/phieu-on-toan-8-chuong-1");
+    await page.getByRole("button", { name: "Tải về" }).first().click();
+    await expect(
+      page.getByRole("alert").getByRole("button", { name: "Báo cho nhóm" }),
+    ).toBeVisible();
+  });
+
+  await check("FR-CHO-04: mã 404 cho mục đã ẩn, bản nháp và đường dẫn sai", async (page) => {
+    const status = async (path: string, role?: string) => (await open(page, path, role))?.status();
+    expect(await status("/cho/xep-hinh-cu")).toBe(404);
+    expect(await status("/cho/do-vui-hoa-qua")).toBe(404);
+    expect(await status("/cho/khong-co-muc-nay")).toBe(404);
+    expect(await status("/cho/khong-co-muc-nay/mo")).toBe(404);
+    expect(await status(`/cho/${BOAT}`)).toBe(200);
+    expect(await status(`/cho/${BOAT}/mo`)).toBe(200);
+    expect(await status("/cho/do-vui-hoa-qua", "nhom")).toBe(200);
+    await expect(page.getByText("Bản nháp, chưa đăng.")).toBeVisible();
+  });
+
+  await check("FR-CHO-03: tìm kiếm giữ cách sắp xếp", async (page) => {
+    await open(page, "/cho?sap=moi");
+    await page.getByRole("searchbox", { name: "Tìm trong chợ" }).fill("toan");
+    await page.getByRole("button", { name: "Tìm", exact: true }).click();
+    await expect(page).toHaveURL(/q=toan/);
+    await expect(page).toHaveURL(/sap=moi/);
+  });
+
+  await check("FR-CHO-01: ảnh hỏng thì hiện tranh mặc định", async (page) => {
+    await page.route("**/mau/*.webp", (route) => route.abort());
+    await open(page, "/cho");
+    await expect(page.locator('.the img[src="/mau/mac-dinh.svg"]').first()).toBeVisible();
+    await expect(page.locator('.the img:not([src="/mau/mac-dinh.svg"])')).toHaveCount(0);
+  });
+
+  await check("link ngoài: nút Mở tab mới cạnh nút Toàn màn hình", async (page) => {
+    const slug = "thu-link-ngoai";
+    await sql(
+      `insert into items (slug, type, app_group, title, summary, launch_kind, launch_url, status, published_at)
+       values ($1, 'app', 'game', '[Mẫu] Thử link ngoài', 'Ứng dụng thử', 'link', 'https://thu.example/', 'published', now())`,
+      [slug],
+    );
+    try {
+      await page.route("https://thu.example/**", (route) =>
+        route.fulfill({ contentType: "text/html; charset=utf-8", body: "<p>Trang ngoài</p>" }),
+      );
+      await open(page, `/cho/${slug}/mo`);
+      await expect(page.frameLocator("iframe").getByText("Trang ngoài")).toBeVisible();
+      await expect(
+        page.locator(".thanh").getByRole("link", { name: "Mở tab mới" }),
+      ).toHaveAttribute("href", "https://thu.example/");
+    } finally {
+      await sql("delete from items where slug = $1", [slug]);
+    }
+  });
+
   await check("Đua thuyền chơi hết được bằng bàn phím", async (page) => {
     await open(page, `/cho/${BOAT}/mo`);
     const game = page.frameLocator("iframe");

@@ -16,6 +16,7 @@ export function PlayerShell({
   backHref,
   selfHref,
   state,
+  newTabHref,
   report,
   errorReport,
   children,
@@ -25,6 +26,8 @@ export function PlayerShell({
   backHref: string;
   selfHref: string;
   state: PlayerState;
+  /** Mục dạng link ngoài: mở được ở tab riêng. */
+  newTabHref?: string;
   report: ReactNode;
   errorReport: ReactNode;
   children: ReactNode;
@@ -70,6 +73,14 @@ export function PlayerShell({
           <span className="an">Quay lại</span>
         </Link>
         <h1>{title}</h1>
+        {newTabHref && (
+          <a href={newTabHref} target="_blank" rel="noopener noreferrer" aria-label="Mở tab mới">
+            <span style={{ width: 20 }}>
+              <Icon name="chia" />
+            </span>
+            <span className="an">Mở tab mới</span>
+          </a>
+        )}
         <button type="button" onClick={fullscreen} aria-label="Toàn màn hình">
           <span style={{ width: 20 }}>
             <Icon name="to" />

@@ -9,8 +9,17 @@ import postData from "./posts.json";
 
 export type { Experiment, Item, Post };
 
-export const allItems = (itemData as Omit<Item, "id" | "launch">[]).map(
-  (item): Item => ({ ...item, id: item.slug, launch: { kind: "builtin" } }),
+export const allItems = (
+  itemData as Omit<Item, "id" | "launch" | "guideUrl" | "author" | "source">[]
+).map(
+  (item): Item => ({
+    ...item,
+    id: item.slug,
+    launch: { kind: "builtin" },
+    guideUrl: null,
+    author: "Nhóm Piochio",
+    source: null,
+  }),
 );
 export const allPosts = postData as Post[];
 

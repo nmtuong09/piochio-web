@@ -24,7 +24,11 @@ export function AppFrame({
   error: (retry: () => void) => ReactNode;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [state, setState] = useState<"loading" | "ready" | "slow">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  // File từ app-host tự báo "đã tới". Khung nạp xong mà không có tin này là trang lỗi.
+  const served = useRef(false);
+  const verdict = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(verdict.current), []);
   const [round, setRound] = useState(0);
   // Chỉ gắn khung sau khi trang đã chạy, để không lỡ sự kiện nạp xong.
   const [mounted, setMounted] = useState(false);
@@ -36,6 +40,7 @@ export function AppFrame({
   }, []);
 
   const ready = useCallback(() => {
+    clearTimeout(verdict.current);
     setState("ready");
     if (open) send({ type: "piochio:open", slug: open });
   }, [open, send]);
@@ -43,7 +48,10 @@ export function AppFrame({
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;
-      if (appMessage.safeParse(event.data).success) ready();
+      const message = appMessage.safeParse(event.data);
+      if (!message.success) return;
+      if (message.data.type === "piochio:served") served.current = true;
+      else ready();
     };
     const onHide = () => {
       if (document.hidden) send({ type: "piochio:pause" });
@@ -56,15 +64,23 @@ export function AppFrame({
     };
   }, [ready, send]);
 
+  const loaded = () => {
+    if (kind === "link" || served.current) return ready();
+    // Tin nhắn của khung có thể tới sau sự kiện nạp xong một chút.
+    clearTimeout(verdict.current);
+    verdict.current = setTimeout(() => (served.current ? ready() : setState("failed")), 1000);
+  };
+
   // Quá 10 giây chưa mở được thì hiện khung lỗi.
   useEffect(() => {
     if (state !== "loading") return;
-    const timer = setTimeout(() => setState("slow"), 10_000);
+    const timer = setTimeout(() => setState("failed"), 10_000);
     return () => clearTimeout(timer);
   }, [state]);
 
-  if (state === "slow") {
+  if (state === "failed") {
     return error(() => {
+      served.current = false;
       setState("loading");
       setRound(round + 1);
     });
@@ -80,19 +96,12 @@ export function AppFrame({
           sandbox={SANDBOX[kind]}
           allow="fullscreen"
           referrerPolicy="no-referrer"
-          onLoad={ready}
+          onLoad={loaded}
         />
       )}
       {state === "loading" && (
         <p className="dangmo dam" role="status">
           Đang mở ứng dụng…
-        </p>
-      )}
-      {kind === "link" && (
-        <p className="ghi">
-          <a href={src} target="_blank" rel="noopener noreferrer">
-            Mở tab mới
-          </a>
         </p>
       )}
     </div>

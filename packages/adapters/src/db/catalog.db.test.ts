@@ -1,9 +1,19 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { testDatabase } from "../test/database.ts";
 import { addItem } from "../test/fixtures.ts";
-import { listMarketItems, listRelatedItems, type MarketFilter } from "./catalog.ts";
+import {
+  findItemBySlug,
+  listExperiments,
+  listItemExperiments,
+  listMarketFacets,
+  listMarketItems,
+  listRelatedItems,
+  type MarketFilter,
+} from "./catalog.ts";
+import { experiments } from "./schema/index.ts";
 
 let env: Awaited<ReturnType<typeof testDatabase>>;
+let draftId: string;
 
 const slugs = async (filter: MarketFilter = {}, current = 1, size = 50) =>
   (await listMarketItems(env.db, filter, { current, size })).rows.map((row) => row.slug);
@@ -35,13 +45,28 @@ beforeAll(async () => {
     useCount: 5,
     publishedAt: new Date("2026-12-09T03:00:00Z"),
   });
-  await addItem(db, "luc", {
+  const lab = await addItem(db, "luc", {
     appGroup: "lab",
     grades: ["thcs", "thpt"],
     subjects: ["ly"],
     useCount: 1,
   });
-  await addItem(db, "nhap", { status: "draft", publishedAt: null });
+  const draft = await addItem(db, "nhap", {
+    status: "draft",
+    publishedAt: null,
+    appGroup: "lab",
+    grades: ["thpt"],
+    authorName: "Cô Lan",
+    sourceLicense: "MIT, tác giả gốc",
+    guideUrl: "https://example.com/video",
+  });
+  draftId = draft.id;
+  const row = { question: "Vì sao?", adjustable: "Độ dốc", subject: "ly" };
+  await db.insert(experiments).values([
+    { ...row, itemId: lab.id, slug: "hai", name: "Hai", position: 2 },
+    { ...row, itemId: lab.id, slug: "mot", name: "Một", position: 1, subject: "dia" },
+    { ...row, itemId: draft.id, slug: "nhap", name: "Nháp", position: 1 },
+  ]);
   await addItem(db, "an", { status: "hidden", useCount: 999 });
   await addItem(db, "live", { type: "livestream", appGroup: null, useCount: 999 });
 });
@@ -82,6 +107,30 @@ describe("chợ", () => {
     expect(await slugs({ q: "50%" })).toEqual(["phan-tram"]);
     expect(await slugs({ q: "%%" })).toEqual([]);
     expect(await slugs({ q: "__" })).toEqual([]);
+  });
+
+  test("FR-TC-01: số đếm theo cấp học không tính nháp, đã ẩn, livestream", async () => {
+    const grades = (await listMarketFacets(env.db)).flatMap((row) => row.grades);
+    // "luc" và bản nháp cùng cấp THPT: chỉ đếm một.
+    expect(grades.filter((grade) => grade === "thpt")).toHaveLength(1);
+  });
+
+  test("FR-CHO-04: chi tiết có tác giả, nguồn và link hướng dẫn", async () => {
+    expect(await findItemBySlug(env.db, "nhap")).toMatchObject({
+      author: "Cô Lan",
+      source: "MIT, tác giả gốc",
+      guideUrl: "https://example.com/video",
+    });
+    expect(await findItemBySlug(env.db, "khong-co")).toBeUndefined();
+  });
+
+  test("FR-CC-02: thí nghiệm của mục nháp không lộ, một mục có nhiều môn, đúng thứ tự", async () => {
+    const list = await listExperiments(env.db);
+    expect(list.map((row) => [row.slug, row.subject])).toEqual([
+      ["mot", "dia"],
+      ["hai", "ly"],
+    ]);
+    expect((await listItemExperiments(env.db, draftId)).map((row) => row.slug)).toEqual(["nhap"]);
   });
 
   test("phân trang: trang quá lớn thì về trang cuối", async () => {

@@ -3,6 +3,7 @@ import "server-only";
 import {
   findItemBySlug,
   listExperiments,
+  listItemExperiments,
   listLivestreamItems,
   listMarketFacets,
   listMarketItems,
@@ -45,6 +46,8 @@ function toItem(row: Row): Item {
     description: [],
     file: null,
     guide: null,
+    guideUrl: null,
+    source: null,
     launch: null,
   };
 }
@@ -73,11 +76,23 @@ export async function getMarket(filter: MarketFilter, page: { current: number; s
 export const getItem = cache(async (slug: string) => {
   const row = await findItemBySlug(await database(), slug);
   if (!row) return null;
-  const { description, launchKind, launchUrl, fileId, fileMime, fileSize, ...rest } = row;
+  const {
+    description,
+    guideUrl,
+    source,
+    launchKind,
+    launchUrl,
+    fileId,
+    fileMime,
+    fileSize,
+    ...rest
+  } = row;
   const { guideSlug, guideTitle, guideStatus, ...card } = rest;
   const item: Item = {
     ...toItem(card),
     description: description.split(/\n{2,}/).filter(Boolean),
+    guideUrl,
+    source,
     file:
       row.type === "material" && fileMime && fileSize
         ? { kind: FILE_KINDS[fileMime] ?? "tải về", size: sizeText(fileSize) }
@@ -116,23 +131,28 @@ export async function getPublishedItems(slugs: string[]) {
 
 export const getToolItems = cache(async () => (await listToolItems(await database())).map(toItem));
 
-export const getExperiments = cache(async (): Promise<Experiment[]> => {
-  const rows = await listExperiments(await database());
-  return rows.map((row) => {
-    const sample = allExperiments.find((e) => e.item === row.itemSlug && e.name === row.name);
-    return {
-      id: row.id,
-      slug: row.slug,
-      subject: row.subject as Experiment["subject"],
-      item: row.itemSlug,
-      itemId: row.itemId,
-      grades: row.grades as Experiment["grades"],
-      isTrial: row.betaSubject !== null,
-      name: row.name,
-      question: row.question,
-      adjustable: row.adjustable,
-      art: sample?.art ?? "live",
-      photo: sample?.photo ?? null,
-    };
-  });
-});
+function toExperiment(row: Awaited<ReturnType<typeof listExperiments>>[number]): Experiment {
+  const sample = allExperiments.find((e) => e.item === row.itemSlug && e.name === row.name);
+  return {
+    id: row.id,
+    slug: row.slug,
+    subject: row.subject as Experiment["subject"],
+    item: row.itemSlug,
+    itemId: row.itemId,
+    grades: row.grades as Experiment["grades"],
+    isTrial: row.betaSubject !== null,
+    name: row.name,
+    question: row.question,
+    adjustable: row.adjustable,
+    art: sample?.art ?? "live",
+    photo: sample?.photo ?? null,
+  };
+}
+
+export const getExperiments = cache(async () =>
+  (await listExperiments(await database())).map(toExperiment),
+);
+
+/** Kể cả khi mục còn nháp; nơi gọi đã kiểm quyền xem mục. */
+export const getItemExperiments = async (itemId: string) =>
+  (await listItemExperiments(await database(), itemId)).map(toExperiment);

@@ -46,7 +46,11 @@
 - 28/12 G2: `app-host` và web mới đọc kho file trên máy; S3 làm khi có nơi đặt máy chủ.
 - 28/12 G2: Thêm biến `APP_HOST_DB_PASSWORD` (cho `compose.yaml`) và `DATA_DIR`. `pnpm env:setup` tự thêm biến đầu vào `.env` cũ.
 - 28/12 G2: Công tắc `LESSON_PLANNER`, `EXAM_BUILDER`, `GAME_WORKSHOP`, `VIDEO_MAKER` chưa ẩn mục nào; làm ở G9 cùng API, để giao diện đã duyệt còn xem được.
-- 28/12 G2: Mục không tìm thấy vẫn có thể trả mã 200 do trang truyền dần; nội dung là trang "không tìm thấy". Xem lại ở G5.3.
+- 28/12 G2: `apps/web/src/proxy.ts` trả mã 404 cho mục không có, nháp hoặc đã ẩn, vì Next gửi mã 200 trước khi trang đọc database. Mỗi lần mở thẳng một mục thêm một câu truy vấn nhỏ. Proxy không thay việc kiểm quyền ở trang.
+- 28/12 G2: Đoạn `app-host` chèn vào file game gửi thêm tin `piochio:served` cho trang chính. Khung cô lập báo "load" cả khi lỗi, nên thiếu tin này sau 1 giây thì hiện hộp lỗi.
+- 28/12 G2: Trình duyệt gửi các lần đếm lượt nối tiếp nhau, để lần sau có sẵn `browser_id` của lần đầu.
+- 28/12 G2: Khai `sideEffects: false` ở `packages/core` và `packages/contracts` để bớt JavaScript gửi xuống trình duyệt.
+- 28/12 G2: Ảnh hỏng hiện tranh mặc định `public/mau/mac-dinh.svg`.
 
 ## Để ý ở giai đoạn sau
 

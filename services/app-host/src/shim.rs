@@ -1,10 +1,12 @@
 //! Khung `sandbox="allow-scripts"` không có `allow-same-origin`, nên đọc `window.localStorage`
 //! là báo lỗi. Chèn đoạn thay bằng bản lưu tạm trong bộ nhớ, chạy trước mọi mã của game.
+//! Đoạn này cũng báo cho trang chính là file đã tới, vì sự kiện `load` của khung có cả khi lỗi.
 
 /// Nằm trong ETag. Sửa `SHIM` thì phải tăng số này, không thì trình duyệt giữ bản cũ.
-pub const SHIM_VERSION: &str = "1";
+pub const SHIM_VERSION: &str = "2";
 
 pub const SHIM: &str = r#"<script>(function () {
+  if (window.parent !== window) window.parent.postMessage({ type: "piochio:served" }, "*");
   function memoryStorage() {
     var data = new Map();
     var methods = {

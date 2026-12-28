@@ -1,9 +1,10 @@
+import { canSeeItem } from "@piochio/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getViewer } from "@/app/viewer";
 import { HiddenItem, ItemDetail } from "@/features/catalog/item-detail";
 import { ItemReviews } from "@/features/community/item-reviews";
-import { getExperiments, getItem, getRelated } from "@/server/catalog";
+import { getItem, getItemExperiments, getRelated } from "@/server/catalog";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
 export const instant = false;
@@ -20,16 +21,14 @@ export default async function ItemPage({ params }: Props) {
   const { slug } = await params;
   const found = await getItem(slug);
   const viewer = await getViewer();
-  // Nháp chỉ thành viên nhóm xem trước được.
-  if (!found || (found.item.status === "draft" && viewer.kind !== "member")) notFound();
+  if (!found || !canSeeItem(found.item.status, viewer)) notFound();
   const { item, guide } = found;
   const related = await getRelated(item);
   if (item.status === "hidden") return <HiddenItem related={related} />;
-  const experiments = await getExperiments();
   return (
     <ItemDetail
       item={item}
-      experiments={experiments.filter((experiment) => experiment.item === slug)}
+      experiments={await getItemExperiments(item.id)}
       guide={guide}
       related={related}
       reviews={

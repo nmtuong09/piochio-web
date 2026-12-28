@@ -9,8 +9,20 @@ export function markUsed(slug: string) {
   }
 }
 
-/** Đếm lượt ở máy chủ. Lỗi ở bước đếm không được cản giáo viên dùng. */
+let last: Promise<unknown> = Promise.resolve();
+
+/**
+ * Đếm lượt ở máy chủ. Lỗi ở bước đếm không được cản giáo viên dùng.
+ * Gửi lần lượt: trình duyệt mới nhận mã ở câu trả lời đầu, gửi cùng lúc thì mỗi lần một mã
+ * và bấm nhanh sẽ bị đếm nhiều lượt (BR-09).
+ */
 export function recordUse(item: { id: string; slug: string }) {
   markUsed(item.slug);
-  fetch(`/api/items/${item.id}/use`, { method: "POST", keepalive: true }).catch(() => {});
+  const send = () =>
+    fetch(`/api/items/${item.id}/use`, {
+      method: "POST",
+      keepalive: true,
+      signal: AbortSignal.timeout(5000),
+    }).catch(() => {});
+  last = last.then(send);
 }

@@ -1,4 +1,5 @@
 import { GRADES, gradeTheme, PUBLISH_STATUSES, PURPOSES } from "@piochio/contracts";
+import { Art } from "@/art/art";
 import type { Item } from "@/data/types";
 import { Breadcrumb, Wrap } from "@/ui/layout";
 import { ShareButton } from "@/ui/share-button";
@@ -45,7 +46,7 @@ function Facts({ item }: { item: Item }) {
   return (
     <div className="nhanvo">
       <dl>
-        {[...rows, ["Người làm", "Nhóm Piochio"]].map(([term, value]) => (
+        {[...rows, ["Người làm", item.author]].map(([term, value]) => (
           <div key={term}>
             <dt>{term}</dt>
             <dd className="tay">{value}</dd>
@@ -65,9 +66,12 @@ export function ItemHead({ item }: { item: Item }) {
         <div className="ct">
           <ItemGallery
             use={{ id: item.id, slug: item.slug }}
-            art={item.art}
-            title={item.title}
-            images={item.images}
+            cover={<Art name={item.art} alt={`Ảnh minh họa ${item.title}`} />}
+            pictures={item.images.map((image) => ({
+              name: image,
+              large: <Art name={image} alt={`Ảnh minh họa ${item.title}`} />,
+              small: <Art name={image} />,
+            }))}
             openHref={isApp ? `/cho/${item.slug}/mo` : null}
             openLabel={`${item.appGroup === "ai_tool" ? "Mở" : "Chơi"} ${item.title}`}
           />

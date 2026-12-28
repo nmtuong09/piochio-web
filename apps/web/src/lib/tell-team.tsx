@@ -2,7 +2,7 @@
 
 import { showToast } from "@/ui/toast";
 
-/** "Báo cho nhóm" trong trình chơi: một lần bấm là xong, không hỏi thêm. */
+/** "Báo cho nhóm" khi ứng dụng hoặc file lỗi: một lần bấm là xong, không hỏi thêm. */
 export function TellTeam({ itemId, className }: { itemId: string; className?: string }) {
   const send = async () => {
     const response = await fetch(`/api/items/${itemId}/problem`, { method: "POST" }).catch(
