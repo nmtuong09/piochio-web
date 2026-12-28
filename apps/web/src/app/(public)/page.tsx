@@ -1,11 +1,22 @@
-export default function HomePage() {
+import { fakeParam } from "@/dev/fake";
+import type { SearchParams } from "@/features/catalog/filters";
+import { marketItems } from "@/mock";
+import { AiBand } from "./_home/ai-band";
+import { AudienceAndNews, TryQuestion } from "./_home/bottom";
+import { GradesAndTop, Hero } from "./_home/hero";
+
+// Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
+export const instant = false;
+
+export default async function HomePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
   return (
-    <section className="page-width py-16 text-center">
-      <h1>Hôm nay lớp mình chơi gì?</h1>
-      <p className="mx-auto mt-3 max-w-[36em] text-lg">
-        Game, thí nghiệm và học liệu mở là dùng, không cần tài khoản. Cần soạn bài thì có AI làm
-        giúp bản đầu.
-      </p>
-    </section>
+    <>
+      <Hero />
+      <GradesAndTop items={marketItems()} />
+      <AiBand />
+      <TryQuestion />
+      <AudienceAndNews hidePosts={fakeParam(params.tt) === "trong"} />
+    </>
   );
 }

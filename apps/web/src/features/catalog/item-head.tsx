@@ -1,0 +1,102 @@
+import { GRADES, gradeTheme, PUBLISH_STATUSES, PURPOSES } from "@piochio/contracts";
+import type { Item } from "@/mock";
+import { Breadcrumb, Wrap } from "@/ui/layout";
+import { ShareButton } from "@/ui/share-button";
+import { ItemAction } from "./item-action";
+import { ItemGallery } from "./item-gallery";
+import { kindLabel, subjectLabels, usageLabel } from "./item-view";
+
+function trail(item: Item) {
+  const root =
+    item.type === "livestream"
+      ? { label: "Game livestream", href: "/game-livestream" }
+      : item.appGroup === "lab"
+        ? { label: "Phòng thí nghiệm", href: "/cong-cu?phan=tn" }
+        : item.appGroup === "ai_tool"
+          ? { label: "Công cụ AI", href: "/cong-cu" }
+          : { label: "Chợ", href: "/cho" };
+  const grade = item.grades[0];
+  return [
+    root,
+    ...(grade ? [{ label: GRADES[grade], href: `/cho?cap=${grade}` }] : []),
+    { label: item.title },
+  ];
+}
+
+function useNote(item: Item) {
+  if (item.type === "material") {
+    return item.file
+      ? `File ${item.file.kind}, ${item.file.size}. Tải không cần tài khoản.`
+      : "Tải không cần tài khoản.";
+  }
+  if (item.toolKey === "video") return "Cần đăng nhập. Mỗi thầy cô làm được 1 phim mỗi tuần.";
+  if (item.appGroup === "ai_tool") return "Cần đăng nhập. Mỗi lần soạn dùng một lượt AI.";
+  return "Chạy ngay trên web, không cần tài khoản.";
+}
+
+function Facts({ item }: { item: Item }) {
+  const rows: [string, string][] = item.grades.length
+    ? [
+        ["Cấp học", item.grades.map((code) => GRADES[code]).join(", ")],
+        [item.subjects.length ? "Môn" : "Lĩnh vực", subjectLabels(item).join(", ")],
+        ["Dùng để", item.purposes.map((code) => PURPOSES[code]).join(", ")],
+      ]
+    : [["Dành cho", "Người livestream"]];
+  return (
+    <div className="nhanvo">
+      <dl>
+        {[...rows, ["Người làm", "Nhóm Piochio"]].map(([term, value]) => (
+          <div key={term}>
+            <dt>{term}</dt>
+            <dd className="tay">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export function ItemHead({ item }: { item: Item }) {
+  const isApp = item.type !== "material";
+  return (
+    <div className={`ctnen ${gradeTheme(item.grades)}`}>
+      <Wrap>
+        <Breadcrumb trail={trail(item)} />
+        <div className="ct">
+          <ItemGallery
+            art={item.art}
+            title={item.title}
+            images={item.images}
+            openHref={isApp ? `/cho/${item.slug}/mo` : null}
+            openLabel={`${item.appGroup === "ai_tool" ? "Mở" : "Chơi"} ${item.title}`}
+          />
+          <div className="tin">
+            <div className="hang">
+              <span className="dam">{kindLabel(item)}</span>
+              {item.betaSubject !== null && <span className="nhanthu">Bản thử</span>}
+              {(item.hasAiContent || item.callsAi) && (
+                <span className="nhanai">
+                  {item.appGroup === "ai_tool" ? "Gọi AI khi dùng" : "Có nội dung AI"}
+                </span>
+              )}
+              {item.status === "draft" && (
+                <span className="tt draft">{PUBLISH_STATUSES.draft}</span>
+              )}
+            </div>
+            <h1>{item.title}</h1>
+            <p className="mota">{item.summary}</p>
+            <Facts item={item} />
+            <div className="hang">
+              <ItemAction item={item} />
+              <ShareButton path={`/cho/${item.slug}`} />
+            </div>
+            <p className="phu nho" style={{ marginTop: 14 }}>
+              {useNote(item)}
+              {item.useCount > 0 && ` ${usageLabel(item.useCount)}.`}
+            </p>
+          </div>
+        </div>
+      </Wrap>
+    </div>
+  );
+}
