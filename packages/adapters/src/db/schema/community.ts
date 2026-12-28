@@ -55,6 +55,8 @@ export const reports = pgTable(
       enum: ["copyright", "wrong_knowledge", "not_for_children", "broken"],
     }).notNull(),
     note: text().notNull().default(""),
+    /** Chữ của bình luận lúc bị báo cáo, vì người viết sửa được sau đó. */
+    reportedText: text(),
     createdAt: createdAt(),
     decision: text({ enum: ["hidden", "kept"] }),
     decisionNote: text(),

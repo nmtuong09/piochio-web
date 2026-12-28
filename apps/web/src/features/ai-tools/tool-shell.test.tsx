@@ -36,9 +36,21 @@ const teacher = {
   needsTerms: false,
 } as const;
 
-function show(viewer: Parameters<typeof ToolShell>[0]["viewer"] = teacher, state = {}) {
+const RESET = "2027-02-08T00:00:00+07:00";
+const credits = { left: 2, total: 5, resetAt: RESET, freeCancels: 3 };
+
+function show(
+  viewer: Parameters<typeof ToolShell>[0]["viewer"] = teacher,
+  state = {},
+  has: Partial<typeof credits> = {},
+) {
   render(
-    <ToolShell tool={tool} viewer={viewer} state={state}>
+    <ToolShell
+      tool={tool}
+      viewer={viewer}
+      state={state}
+      credits={viewer.kind === "guest" ? undefined : { ...credits, ...has }}
+    >
       <ToolShell.Form<Values>>
         {(form) => <input aria-label="Tên" {...form.register("ten")} />}
       </ToolShell.Form>
@@ -71,10 +83,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const { push, refresh } = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 // Link đăng nhập hỏi địa chỉ đang xem; ngoài Next không có bộ định tuyến.
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
-  useRouter: () => ({ push: () => {} }),
+  useRouter: () => ({ push, refresh }),
 }));
 
 describe("ToolShell", () => {
@@ -85,6 +98,8 @@ describe("ToolShell", () => {
     await wait(100);
     expect(screen.getByText("bản nháp")).toBeTruthy();
     expect(screen.getByText("Còn 1 lượt tuần này.")).toBeTruthy();
+    // Đầu trang do máy chủ dựng, phải đọc lại mới đúng số lượt.
+    expect(refresh).toHaveBeenCalled();
   });
 
   it("hủy thì không mất lượt, kết quả về sau bị bỏ", async () => {
@@ -96,19 +111,54 @@ describe("ToolShell", () => {
     expect(screen.getByText(/còn 2 lượt/)).toBeTruthy();
   });
 
+  it("BR-07: hết lần hủy miễn phí thì nói trước, hủy là mất một lượt", async () => {
+    show(teacher, {}, { freeCancels: 1 });
+    await click("Soạn");
+    await click("Hủy, không mất lượt");
+    expect(screen.getByText(/còn 2 lượt/)).toBeTruthy();
+    await click("Soạn");
+    await click("Hủy, vẫn mất 1 lượt");
+    expect(screen.getByText(/còn 1 lượt/)).toBeTruthy();
+  });
+
+  it("ngày có lượt mới lấy từ máy chủ", () => {
+    show(teacher, {}, { left: 0 });
+    expect(screen.getByRole("alert").textContent).toContain("08/02/2027");
+    expect(screen.getAllByText(/Có lượt mới vào thứ Hai, 08\/02\/2027/)).toHaveLength(2);
+  });
+
+  it("FR-MSB-03: chưa tải bản soạn mà bấm link thì hỏi, bấm sửa yêu cầu cũng hỏi", async () => {
+    show(teacher, { b: "xong" });
+    const link = document.body.appendChild(document.createElement("a"));
+    link.href = "/blog";
+    await act(async () => void fireEvent.click(link));
+    expect(screen.getByRole("heading", { name: "Rời trang mà chưa tải bản này?" })).toBeTruthy();
+    await click("Ở lại");
+    expect(push).not.toHaveBeenCalled();
+    await act(async () => void fireEvent.click(link));
+    await click("Rời trang");
+    expect(push).toHaveBeenCalledWith("/blog");
+    await click("Sửa yêu cầu");
+    expect(screen.getByRole("heading", { name: "Bỏ bản này để sửa yêu cầu?" })).toBeTruthy();
+    await click("Quay lại biểu mẫu");
+    expect(screen.getByRole("button", { name: "Soạn" })).toBeTruthy();
+    link.remove();
+  });
+
   it("quá 60 giây thì báo lỗi, chữ đã nhập vẫn còn", async () => {
     generate = () => new Promise(() => {});
     show();
     fireEvent.change(screen.getByLabelText("Tên"), { target: { value: "Bài 1" } });
     await click("Soạn");
-    await wait(60_000);
+    // Máy chủ dừng ở 60 giây; trang đợi thêm 5 giây để đó không bị tính là thầy cô hủy.
+    await wait(65_000);
     expect(screen.getByRole("alert").textContent).toContain("AI chưa soạn xong");
     expect((screen.getByLabelText("Tên") as HTMLInputElement).value).toBe("Bài 1");
     expect(localStorage.getItem("piochio:draft:gv-1:thu")).toContain("Bài 1");
   });
 
   it("hết lượt thì khóa nút soạn", () => {
-    show({ ...teacher, creditsLeft: 0 });
+    show(teacher, {}, { left: 0 });
     expect(screen.getByRole("button", { name: "Soạn" }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("alert").textContent).toContain("hết lượt tuần này");
   });

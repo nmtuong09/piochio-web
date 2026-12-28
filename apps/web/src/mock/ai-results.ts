@@ -39,8 +39,6 @@ export const FAKE_AI_MS = 3000;
 export const fakeAi = <T>(value: T) =>
   new Promise<T>((resolve) => setTimeout(() => resolve(value), FAKE_AI_MS));
 
-export const WEEKLY_CREDITS = 5;
 export const MOCK_USER_ID = "mau";
-/** Lúc có lượt mới và lúc trang hết chạm trần (dữ liệu giả). */
-export const WEEK_RESET_AT = "2027-01-04T00:00:00+07:00";
+/** Lúc trang hết chạm trần, chỉ cho màn xem thử `?tt=tran`. */
 export const DAY_RESET_AT = "2026-12-29T00:00:00+07:00";

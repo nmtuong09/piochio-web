@@ -1,7 +1,7 @@
 "use client";
 
 /** Trang chính gọi AI hộ ứng dụng trong khung (kế hoạch 8.5): hỏi người dùng trước mỗi lượt. */
-import type { AiResult, AiToolKey, aiRequest } from "@piochio/contracts";
+import type { AiResult, AiToolKey, aiRequest, Credits } from "@piochio/contracts";
 import { useRef, useState } from "react";
 import type { z } from "zod";
 import { TeacherDialog } from "@/lib/teacher-dialog";
@@ -18,7 +18,7 @@ type Pending = {
   input: unknown;
   reply: AiReply;
   step: "login" | "confirm-teacher" | "ask" | "running";
-  left?: number;
+  credits?: Credits;
 };
 
 export function useAiBridge(toolKey: AiToolKey | undefined, viewer: Viewer) {
@@ -52,9 +52,7 @@ export function useAiBridge(toolKey: AiToolKey | undefined, viewer: Viewer) {
     const credits = await fetch("/api/ai/credits")
       .then((response) => (response.ok ? response.json() : undefined))
       .catch(() => undefined);
-    setPending((now) =>
-      now?.requestId === requestId ? { ...now, left: credits?.left as number } : now,
-    );
+    setPending((now) => (now?.requestId === requestId ? { ...now, credits } : now));
   }
 
   async function run() {
@@ -116,10 +114,12 @@ export function useAiBridge(toolKey: AiToolKey | undefined, viewer: Viewer) {
       >
         <p role="status">
           {pending?.step === "running"
-            ? "Thầy cô đợi một chút."
-            : pending?.left === undefined
+            ? pending.credits?.freeCancels === 0
+              ? "Thầy cô đợi một chút. Hủy lúc này vẫn mất 1 lượt."
+              : "Thầy cô đợi một chút."
+            : pending?.credits === undefined
               ? "Ứng dụng muốn nhờ AI."
-              : `Tuần này còn ${pending.left} lượt. Lỗi thì không bị trừ.`}
+              : `Tuần này còn ${pending.credits.left} lượt. Lỗi thì không bị trừ.`}
         </p>
         <div className="hang">
           {pending?.step === "ask" && <Button onClick={run}>Dùng 1 lượt</Button>}

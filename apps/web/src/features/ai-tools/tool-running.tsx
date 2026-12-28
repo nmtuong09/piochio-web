@@ -4,7 +4,16 @@ import { useEffect, useState } from "react";
 import { Mascot } from "../../art/figures";
 import { Button } from "../../ui/button";
 
-export function ToolRunning({ title, onCancel }: { title: string; onCancel: () => void }) {
+export function ToolRunning({
+  title,
+  free,
+  onCancel,
+}: {
+  title: string;
+  /** Hôm nay còn được hủy mà không mất lượt. */
+  free: boolean;
+  onCancel: () => void;
+}) {
   const [percent, setPercent] = useState(5);
   useEffect(() => {
     const timer = setInterval(() => setPercent((p) => Math.min(94, p + 22)), 600);
@@ -21,7 +30,7 @@ export function ToolRunning({ title, onCancel }: { title: string; onCancel: () =
         <i style={{ width: `${percent}%` }} />
       </div>
       <Button variant="text" onClick={onCancel}>
-        Hủy, không mất lượt
+        {free ? "Hủy, không mất lượt" : "Hủy, vẫn mất 1 lượt"}
       </Button>
     </div>
   );

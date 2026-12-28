@@ -1,5 +1,6 @@
 "use client";
 
+import type { Credits } from "@piochio/contracts";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type FieldValues, useForm } from "react-hook-form";
 import { Breadcrumb, Wrap } from "../../ui/layout";
@@ -18,11 +19,14 @@ export function ToolShell<V extends FieldValues, Out>({
   tool,
   viewer,
   state,
+  credits,
   children,
 }: {
   tool: ToolDef<V, Out>;
   viewer: Viewer;
   state: DemoState;
+  /** Số lượt lúc mở trang. Khách, hoặc đếm lỗi, thì không có. */
+  credits?: Credits | undefined;
   children: ReactNode;
 }) {
   const [defaults] = useState(() => tool.defaults);
@@ -35,6 +39,7 @@ export function ToolShell<V extends FieldValues, Out>({
   const run = useToolRun<V, Out>({
     viewer,
     state,
+    credits,
     defaults,
     generate: tool.generate,
     sample: tool.sample,
@@ -61,7 +66,13 @@ export function ToolShell<V extends FieldValues, Out>({
       <div ref={root}>
         <Wrap>
           <Breadcrumb trail={tool.trail} />
-          {view === "running" && <ToolRunning title={tool.runningTitle} onCancel={run.back} />}
+          {view === "running" && (
+            <ToolRunning
+              title={tool.runningTitle}
+              free={run.credits === undefined || run.credits.freeCancels > 0}
+              onCancel={run.cancel}
+            />
+          )}
           {children}
           {gate.dialog}
         </Wrap>

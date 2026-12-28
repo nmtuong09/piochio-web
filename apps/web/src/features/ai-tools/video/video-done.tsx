@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type VideoJobView, videoEditSchema } from "@piochio/contracts";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Icon } from "@/art/icon";
 import { downloadFilm, type FilmLinks, filmLinks } from "@/lib/film-links";
@@ -27,6 +27,30 @@ export function VideoDone({
   useEffect(() => {
     filmLinks(job.id).then(setLinks);
   }, [job.id]);
+  // Link sống 10 phút: hết hạn giữa chừng thì xin link mới, giữ chỗ đang xem.
+  const player = useRef<HTMLVideoElement>(null);
+  const resume = useRef<{ at: number; playing: boolean }>(undefined);
+  const renewed = useRef(0);
+  const [lost, setLost] = useState(false);
+  const renew = async () => {
+    const film = player.current;
+    // Vừa xin mà vẫn lỗi thì không phải do link hết hạn.
+    if (!film || Date.now() - renewed.current < 30_000) return setLost(true);
+    renewed.current = Date.now();
+    resume.current = { at: film.currentTime, playing: !film.paused };
+    const fresh = await filmLinks(job.id);
+    if (!fresh) return setLost(true);
+    // Link mới trùng link cũ thì React không đổi gì, phải tự nạp lại.
+    if (fresh.video === links?.video) film.load();
+    else setLinks(fresh);
+  };
+  const goOn = () => {
+    const film = player.current;
+    if (!film || !resume.current) return;
+    film.currentTime = resume.current.at;
+    if (resume.current.playing) film.play().catch(() => {});
+    resume.current = undefined;
+  };
   const download = async (kind: keyof FilmLinks) => {
     if (!(await downloadFilm(job.id, kind)))
       showToast("Chưa tải được. Thầy cô tải lại trang rồi thử lại.");
@@ -44,11 +68,19 @@ export function VideoDone({
             controls
             playsInline
             preload="metadata"
+            ref={player}
             src={links.video}
+            onError={renew}
+            onLoadedMetadata={goOn}
             aria-label={`Phim ${job.title}`}
           >
             <track kind="captions" srcLang="vi" label="Tiếng Việt" src={links.subtitle} default />
           </video>
+        )}
+        {lost && (
+          <p className="bao v" role="alert">
+            Chưa phát được phim. Thầy cô tải lại trang, hoặc bấm Tải phim.
+          </p>
         )}
         {job.reviseFailed && (
           <p className="bao v" role="alert">

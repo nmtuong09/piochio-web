@@ -59,6 +59,29 @@ describe("khung API", () => {
     expect((await call()).status).toBe(429);
     allowed = true;
   });
+  it("API bắt đăng nhập chặn khách trước khi đếm; giáo viên đếm theo tài khoản", async () => {
+    const counted: string[] = [];
+    const handler = createRoute(() => ({
+      ...deps,
+      actorOf: (headers: Headers) =>
+        headers.get("cookie") === "vai=gv"
+          ? { kind: "teacher" as const, userId: "gv-1" }
+          : { kind: "guest" as const },
+      hit: async (key: string) => {
+        counted.push(key);
+        return { allowed: true as const };
+      },
+    }))({
+      path: "/can-dang-nhap",
+      actor: "user",
+      rateLimit: { key: "thu", max: 1, total: 1, windowSeconds: 60 },
+      handler: async () => ({ ok: true, value: {} }),
+    });
+    expect((await call({}, handler)).status).toBe(401);
+    expect(counted).toEqual([]);
+    expect((await call({ cookie: "vai=gv" }, handler)).status).toBe(200);
+    expect(counted).toEqual(["thu:gv-1", "thu:*"]);
+  });
   it("API của nhóm trả 404 cho người ngoài", async () => {
     const team = createRoute(() => deps)({
       path: "/nhom",

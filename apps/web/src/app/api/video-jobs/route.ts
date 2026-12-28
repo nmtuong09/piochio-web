@@ -6,6 +6,7 @@ import { withVideo } from "@/server/video-route";
 export const POST = defineRoute({
   path: "/api/video-jobs",
   body: videoSchema,
+  actor: "user",
   rateLimit: { key: "video", max: 20, total: 200, windowSeconds: 3600 },
   handler: async ({ actor, body }) => withVideo((films) => films.request(actor, body)),
 });

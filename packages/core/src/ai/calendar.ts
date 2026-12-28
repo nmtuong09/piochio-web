@@ -22,6 +22,7 @@ export function aiCalendar(now: Date) {
     monthStart,
     nextMonth,
     daysInMonth: (utc(nextMonth) - utc(monthStart)) / DAY_MS,
+    dayStartAt: midnight(day),
     weekResetAt: midnight(addDays(weekStart, 7)),
     dayResetAt: midnight(addDays(day, 1)),
     monthResetAt: midnight(nextMonth),

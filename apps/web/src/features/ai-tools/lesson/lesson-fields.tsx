@@ -42,6 +42,7 @@ export function LessonFields({ form }: { form: UseFormReturn<LessonValues> }) {
       </div>
       <TextField
         label="Tên bài"
+        maxLength={200}
         placeholder="Hằng đẳng thức đáng nhớ"
         error={errors.ten?.message}
         {...register("ten")}

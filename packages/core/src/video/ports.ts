@@ -59,6 +59,11 @@ export type VideoTx = AiTx & {
     save(id: string, patch: VideoPatch): Promise<void>;
     /** Phim đang làm, hoặc đã tính vào số phim của tuần. */
     counts(userId: string, weekStart: string): Promise<{ active: boolean; thisWeek: number }>;
+    /**
+     * Số lần dừng phim từ `since`. Dừng khi đang dựng tính bằng `renderWeight` lần, vì tốn nhiều
+     * tiền nhất.
+     */
+    cancels(userId: string, since: Date, renderWeight: number): Promise<number>;
     email(userId: string): Promise<string | undefined>;
     addFile(file: StoredFile): Promise<string>;
     dropFile(id: string): Promise<void>;

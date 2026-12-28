@@ -2,7 +2,7 @@
 import { z } from "zod";
 
 const line = z.string().max(500);
-const block = z.string().max(5000);
+const block = z.string().max(20_000);
 const level = z.string().max(40);
 
 export const lessonDocSchema = z.object({

@@ -7,6 +7,7 @@ import { Dialog } from "../../ui/dialog";
 import { showToast } from "../../ui/toast";
 import { downloadWord } from "./download-word";
 import { useShell } from "./shell-context";
+import { useLeaveGuard } from "./use-leave-guard";
 
 export function ToolResultView<Out>({
   children,
@@ -15,8 +16,12 @@ export function ToolResultView<Out>({
 }) {
   const { tool, run } = useShell();
   const [confirming, setConfirming] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<unknown>();
   const { state, credits } = run;
+  const unsaved = state.step === "result" && state.output !== saved;
+  const guard = useLeaveGuard(unsaved);
   if (state.step !== "result") return null;
   return (
     <div className="gan">
@@ -38,9 +43,10 @@ export function ToolResultView<Out>({
             disabled={saving}
             onClick={async () => {
               setSaving(true);
-              const saved = await downloadWord(tool.wordPath, state.output);
+              const problem = await downloadWord(tool.wordPath, state.output);
               setSaving(false);
-              if (!saved) showToast("Chưa tải được file. Thầy cô thử lại, hoặc báo cho nhóm.");
+              if (problem) showToast(problem);
+              else setSaved(state.output);
             }}
           >
             <Icon name="tai" />
@@ -49,17 +55,41 @@ export function ToolResultView<Out>({
           <p className="phu nho" style={{ margin: "10px 0 18px" }}>
             {tool.wordNote}
           </p>
-          <Button variant="outline" wide disabled={credits < 1} onClick={() => setConfirming(true)}>
+          <Button
+            variant="outline"
+            wide
+            disabled={credits !== undefined && credits.left < 1}
+            onClick={() => setConfirming(true)}
+          >
             Soạn lại, dùng 1 lượt
           </Button>
-          <p className="phu nho" style={{ marginTop: 10 }}>
-            Còn {credits} lượt tuần này.
-          </p>
-          <Button variant="text" onClick={run.back}>
+          {credits && (
+            <p className="phu nho" style={{ marginTop: 10 }}>
+              Còn {credits.left} lượt tuần này.
+            </p>
+          )}
+          <Button variant="text" onClick={() => (unsaved ? setLeaving(true) : run.back())}>
             {tool.editLabel}
           </Button>
         </div>
       </div>
+      {guard}
+      <Dialog open={leaving} onClose={() => setLeaving(false)} title="Bỏ bản này để sửa yêu cầu?">
+        <p>Bản này chưa tải về. Quay lại biểu mẫu thì bản này mất.</p>
+        <div className="hang">
+          <Button
+            onClick={() => {
+              setLeaving(false);
+              run.back();
+            }}
+          >
+            Quay lại biểu mẫu
+          </Button>
+          <Button variant="outline" onClick={() => setLeaving(false)}>
+            Giữ bản này
+          </Button>
+        </div>
+      </Dialog>
       <Dialog open={confirming} onClose={() => setConfirming(false)} title="Soạn lại từ đầu?">
         <p>Dùng thêm 1 lượt. Những chỗ thầy cô đã sửa sẽ mất.</p>
         <div className="hang">

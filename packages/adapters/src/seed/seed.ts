@@ -118,7 +118,8 @@ export async function seedSample(
         "Database đã có mục, bài, thành viên hoặc tài khoản không phải mẫu. Không nạp đè.",
       );
     }
-    for (const table of [t.items, t.posts, t.needs, t.files, t.members, t.users]) {
+    // Phim của tài khoản mẫu giữ file, phải xóa trước `files`.
+    for (const table of [t.videoJobs, t.items, t.posts, t.needs, t.files, t.members, t.users]) {
       await tx.delete(table);
     }
     await tx.insert(t.members).values(SAMPLE_MEMBERS);

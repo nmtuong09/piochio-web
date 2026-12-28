@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { VideoStatus } from "@piochio/contracts";
-import type { VideoJob, VideoTx, VideoUnitOfWork } from "@piochio/core";
-import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { filmFailedMail, type VideoJob, type VideoTx, type VideoUnitOfWork } from "@piochio/core";
+import { and, desc, eq, gte, inArray, notInArray, or, sql } from "drizzle-orm";
 import { enqueue, type Queue } from "../jobs/queue.ts";
 import { aiRepos } from "./ai.ts";
 import type { Db, Tx } from "./client.ts";
@@ -42,12 +42,34 @@ const repos = (tx: Tx, queue: () => Promise<Queue>): VideoTx => ({
         .select({ status: videoJobs.status, weekStart: videoJobs.weekStart })
         .from(videoJobs)
         .where(
-          and(eq(videoJobs.userId, userId), notInArray(videoJobs.status, ["failed", "cancelled"])),
+          and(
+            eq(videoJobs.userId, userId),
+            or(
+              notInArray(videoJobs.status, ["failed", "cancelled"]),
+              eq(videoJobs.errorCode, "cancelled_charged"),
+            ),
+          ),
         );
       return {
         active: mine.some((job) => ACTIVE.includes(job.status)),
         thisWeek: mine.filter((job) => job.weekStart === weekStart).length,
       };
+    },
+    async cancels(userId, since, renderWeight) {
+      const [row] = await tx
+        .select({
+          made: sql<string>`coalesce(sum(case when ${videoJobs.errorCode} = 'cancelled_render'
+            then ${renderWeight}::int else 1 end), 0)`,
+        })
+        .from(videoJobs)
+        .where(
+          and(
+            eq(videoJobs.userId, userId),
+            eq(videoJobs.status, "cancelled"),
+            gte(videoJobs.finishedAt, since),
+          ),
+        );
+      return Number(row?.made ?? 0);
     },
     async email(userId) {
       const [row] = await tx.select({ email: users.email }).from(users).where(eq(users.id, userId));
@@ -127,22 +149,43 @@ export async function findStoredFile(db: Db, id: string) {
   return row;
 }
 
-/** Phim treo quá 3 giờ thì hỏng và trả lượt; dòng tiền chuyển quá hạn. */
-export async function failStuckVideos(db: Db) {
+/**
+ * Phim treo quá 3 giờ thì hỏng, trả lượt và báo qua email; dòng tiền chuyển quá hạn. Giờ tính từ lúc
+ * máy bắt đầu làm: phim còn xếp hàng chờ tới lượt thì không phải là treo.
+ */
+export async function failStuckVideos(db: Db, queue: () => Promise<Queue>, appOrigin: string) {
   await db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext('ai-budget'))`);
     const stuck = await tx.execute<{ video_job_id: string }>(sql`
-      update ai_requests set status = 'expired', actual_vnd = reserved_vnd, settled_at = now()
+      update ai_requests a
+      set status = 'expired', actual_vnd = reserved_vnd, settled_at = now()
       where status = 'reserved' and video_job_id is not null
         and created_at < now() - interval '3 hours'
+        and not exists (
+          select 1 from pgboss.job j
+          where j.name in ('video.storyboard', 'video.render')
+            and j.data->>'jobId' = a.video_job_id::text
+            and (j.state in ('created', 'retry')
+              or (j.state = 'active' and j.started_on > now() - interval '3 hours')))
       returning video_job_id`);
     for (const { video_job_id: id } of stuck.rows) {
-      await tx.execute(sql`
-        update video_jobs set status = 'failed', error_code = 'timeout', finished_at = now()
-        where id = ${id} and status in ('storyboarding', 'rendering')`);
-      await tx.execute(sql`
-        update video_jobs set status = 'done', error_code = 'revise_failed', revision_count = 0
-        where id = ${id} and status = 'revising'`);
+      const [film] = await tx
+        .select({ title: videoJobs.title, status: videoJobs.status, email: users.email })
+        .from(videoJobs)
+        .innerJoin(users, eq(users.id, videoJobs.userId))
+        .where(eq(videoJobs.id, id));
+      if (!film || !["storyboarding", "rendering", "revising"].includes(film.status)) continue;
+      const revising = film.status === "revising";
+      await tx
+        .update(videoJobs)
+        .set(
+          revising
+            ? { status: "done", errorCode: "revise_failed", revisionCount: 0 }
+            : { status: "failed", errorCode: "timeout", finishedAt: sql`now()` },
+        )
+        .where(eq(videoJobs.id, id));
+      const mail = { to: film.email, ...filmFailedMail(film.title, revising, appOrigin) };
+      await enqueue(await queue(), "email.send", mail, tx);
     }
   });
 }

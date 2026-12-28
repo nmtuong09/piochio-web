@@ -26,20 +26,20 @@ Nhận về:
 
 Chỉ nhận tin khi `event.source === window.parent` và `requestId` đúng lần đang chờ. `requestId` dài tối đa 100 ký tự.
 
-| `code`            | Nghĩa                                           |
-| ----------------- | ----------------------------------------------- |
-| `CANCELLED`       | Thầy cô bấm Thôi hoặc Hủy                       |
-| `BUSY`            | Đang có yêu cầu khác chưa xong                  |
-| `UNAUTHENTICATED` | Chưa đăng nhập                                  |
-| `NOT_CONFIRMED`   | Chưa xác nhận là giáo viên                      |
-| `TERMS_OUTDATED`  | Điều khoản đổi, chưa đồng ý lại                 |
-| `NO_CREDIT`       | Hết lượt tuần này                               |
-| `BUDGET_REACHED`  | Trang đã chạm trần chi phí                      |
-| `RATE_LIMITED`    | Gửi quá nhiều                                   |
-| `INVALID`         | `input` sai định dạng                           |
-| `AI_FAILED`       | AI lỗi hoặc trả kết quả hỏng; lượt không bị trừ |
-| `AI_TIMEOUT`      | AI quá 60 giây; lượt không bị trừ               |
-| `NOT_FOUND`       | Công cụ đang tắt                                |
+| `code`            | Nghĩa                                                          |
+| ----------------- | -------------------------------------------------------------- |
+| `CANCELLED`       | Thầy cô bấm Thôi hoặc Hủy; hủy quá 3 lần một ngày thì mất lượt |
+| `BUSY`            | Đang có yêu cầu khác chưa xong                                 |
+| `UNAUTHENTICATED` | Chưa đăng nhập                                                 |
+| `NOT_CONFIRMED`   | Chưa xác nhận là giáo viên                                     |
+| `TERMS_OUTDATED`  | Điều khoản đổi, chưa đồng ý lại                                |
+| `NO_CREDIT`       | Hết lượt tuần này                                              |
+| `BUDGET_REACHED`  | Trang đã chạm trần chi phí                                     |
+| `RATE_LIMITED`    | Gửi quá nhiều                                                  |
+| `INVALID`         | `input` sai định dạng                                          |
+| `AI_FAILED`       | AI lỗi hoặc trả kết quả hỏng; lượt không bị trừ                |
+| `AI_TIMEOUT`      | AI quá 60 giây; lượt không bị trừ                              |
+| `NOT_FOUND`       | Công cụ đang tắt                                               |
 
 Khung chạy file tải lên chỉ cho chạy script: **gửi biểu mẫu HTML bị chặn**, nên dùng nút `type="button"` và bắt sự kiện bấm.
 

@@ -66,6 +66,13 @@ const start = async (actor: Actor, over: Partial<VideoValues> = {}) => {
   return made.value.id;
 };
 const job = async (id: string) => (await rows("select * from video_jobs where id = $1", [id]))[0];
+const failStuck = () => failStuckVideos(env.db, async () => queue, "http://localhost:3000");
+const lastMail = async () =>
+  (
+    await rows(
+      "select data from pgboss.job where name = 'email.send' order by created_on desc, id desc limit 1",
+    )
+  )[0]?.data;
 const money = (id: string) =>
   rows(
     "select status, actual_vnd, uses_credit from ai_requests where video_job_id = $1 order by created_at, reserved_vnd",
@@ -155,6 +162,7 @@ describe("làm phim", () => {
     const broken = await start(actor, { nd: MOCK_VIDEO_FAIL });
     await writeStoryboard(deps())(broken);
     expect((await job(broken)).status).toBe("failed");
+    expect((await lastMail()).subject).toBe('Phim "Giọt nước" làm chưa được');
 
     const id = await start(actor, { duyet: false });
     await writeStoryboard(deps())(id);
@@ -168,13 +176,28 @@ describe("làm phim", () => {
       revision_count: 0,
       output_file_id: before,
     });
+    expect((await lastMail()).subject).toBe('Phim "Giọt nước" sửa chưa được');
   });
 
   test("phim treo quá 3 giờ thì hỏng và trả lượt", async () => {
     const actor = await teacher();
     const id = await start(actor);
     await rows("update ai_requests set created_at = now() - interval '4 hours'");
-    await failStuckVideos(env.db);
+    // Còn xếp hàng chờ tới lượt thì chưa phải là treo.
+    await failStuck();
+    expect((await job(id)).status).toBe("storyboarding");
+    const working = (since: string) =>
+      rows(
+        `update pgboss.job set state = 'active', started_on = now() - $2::interval
+         where data->>'jobId' = $1`,
+        [id, since],
+      );
+    await working("2 hours");
+    await failStuck();
+    expect((await job(id)).status).toBe("storyboarding");
+    await working("4 hours");
+    await failStuck();
+    expect((await lastMail()).subject).toBe('Phim "Giọt nước" làm chưa được');
     expect(await job(id)).toMatchObject({ status: "failed", error_code: "timeout" });
     expect((await requestVideo(deps())(actor, film())).ok).toBe(true);
   });
@@ -193,5 +216,54 @@ describe("làm phim", () => {
     expect(await rows("select 1 from files where storage_key like $1", [`phim/${id}%`])).toEqual(
       [],
     );
+  });
+
+  test("BR-15: dừng phim nhiều lần trong ngày thì mất lượt phim của tuần", async () => {
+    const actor = await teacher();
+    const quit = async (rendering: boolean) => {
+      const id = await start(actor, { duyet: !rendering });
+      await writeStoryboard(deps())(id);
+      expect((await cancelVideo(deps())(actor, id)).ok).toBe(true);
+      return (await job(id)).error_code;
+    };
+    // Dừng khi đang dựng tính bằng ba lần dừng.
+    expect(await quit(false)).toBe("cancelled");
+    expect(await quit(true)).toBe("cancelled_render");
+    expect(await quit(false)).toBe("cancelled_charged");
+    expect(await requestVideo(deps())(actor, film())).toMatchObject({
+      error: { code: "NO_CREDIT" },
+    });
+  });
+
+  test("BR-07: phim dựng xong mà lưu file lỗi, hoặc máy lỗi không rõ, thì tiền vẫn ghi", async () => {
+    const ready = async () => {
+      const id = await start(await teacher(), { duyet: false });
+      await writeStoryboard(deps())(id);
+      return id;
+    };
+    const saved = await ready();
+    const put = async () => {
+      throw new Error("đầy đĩa");
+    };
+    await renderVideo({ ...deps(), files: { put, delete: async () => {} } })(saved);
+    expect((await money(saved))[1]).toMatchObject({ status: "failed", actual_vnd: 5000 });
+    const crashed = await ready();
+    const maker = { ...mockVideoMaker({ delayMs: 1 }), render: put };
+    await renderVideo({ ...deps(), maker })(crashed);
+    expect((await money(crashed))[1]).toMatchObject({ status: "failed", actual_vnd: 10_000 });
+  });
+
+  test("BR-11: phim lỗi hoặc đã hủy thì xóa sau 30 ngày kể từ khi tạo", async () => {
+    const actor = await teacher();
+    const old = await start(actor);
+    await cancelVideo(deps())(actor, old);
+    const recent = await start(actor);
+    await cancelVideo(deps())(actor, recent);
+    await rows("update video_jobs set created_at = now() - interval '31 days' where id = $1", [
+      old,
+    ]);
+    await deleteExpired(env.db, localFileStore(dir));
+    expect(await job(old)).toBeUndefined();
+    expect(await job(recent)).toBeDefined();
   });
 });

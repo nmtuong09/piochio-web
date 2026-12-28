@@ -6,6 +6,7 @@ import { defineRoute } from "@/server/route";
 export const POST = defineRoute({
   path: "/api/ai/generate",
   body: generateInput,
+  actor: "user",
   rateLimit: { key: "ai-generate", max: 30, total: 600, windowSeconds: 3600 },
   handler: ({ actor, body, request }) => ai().generate(actor, body, request.signal),
 });

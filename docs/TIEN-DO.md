@@ -221,7 +221,7 @@ Chưa kiểm: công tắc tắt trên trang đang chạy (mới kiểm ở truy 
 
 Muốn xem: đặt `LESSON_PLANNER`, `EXAM_BUILDER`, `VIDEO_MAKER` thành `true` trong `.env`, chạy `pnpm dev` và `pnpm worker`, đăng nhập thử vai giáo viên.
 
-## G10. Bình luận và báo cáo (28/12/2026): xong, chờ duyệt
+## G10. Bình luận và báo cáo (28/12/2026): xong, đã duyệt
 
 | Việc                                                                | Trạng thái | Cách đã kiểm                              |
 | ------------------------------------------------------------------- | ---------- | ----------------------------------------- |
@@ -232,6 +232,19 @@ Muốn xem: đặt `LESSON_PLANNER`, `EXAM_BUILDER`, `VIDEO_MAKER` thành `true`
 "Xong khi": báo cáo đã mở xem mà chưa quyết định vẫn nằm trong danh sách chưa xong; thành viên nhóm và người chưa dùng thử không chấm sao được.
 
 Chưa kiểm: việc nhắc quá 48 giờ mới kiểm bằng đồng hồ giả, chưa chờ worker chạy theo giờ; email chỉ ghi ra file, chưa gửi thật.
+
+## Rà lại G8, G9, G10 (28/12/2026): đã sửa 16 lỗi, chờ duyệt
+
+Máy đang có database cũ thì chạy `pnpm db:migrate` (thêm một cột ở `reports`).
+
+- AI: giới hạn số lần hủy; số lượt và ngày có lượt mới lấy từ máy chủ; đầu trang cập nhật sau khi soạn.
+- Phim: email khi lỗi, xóa phim lỗi và đã hủy sau 30 ngày, ghi đủ tiền, không báo hỏng khi còn xếp hàng, link hết hạn thì tự xin lại, nói ngày gửi lại được.
+- Giáo án, đề: hiện và sửa được cách chấm, đổi được đáp án, nhắc khi rời trang mà chưa tải, số câu phải là số nguyên, báo rõ khi chữ quá dài.
+- Cộng đồng: khách không làm đầy giới hạn chung, chặn link dạng `bit.ly/abc`, giữ chữ lúc bị báo cáo, điểm của người đã vào nhóm thôi tính.
+
+`pnpm check` đạt 173/173, các bộ kiểm trình duyệt G2 đến G10 và bảy luồng đều đạt.
+
+Chưa kiểm: nút Lùi của trình duyệt khi đang có bản chưa tải (chỉ nhắc khi bấm link, đóng hoặc tải lại trang); link phim hết hạn sau đúng 10 phút (mới thử bằng cách cho link trả lỗi).
 
 ## Kế tiếp
 

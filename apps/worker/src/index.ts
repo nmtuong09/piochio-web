@@ -56,7 +56,7 @@ async function main() {
 
   await queue.work("cron.minutely", async () => {
     await expireAiReservations(db);
-    await failStuckVideos(db);
+    await failStuckVideos(db, async () => queue, env.APP_ORIGIN);
   });
   const reports = {
     uow: communityUnitOfWork(db, async () => queue),

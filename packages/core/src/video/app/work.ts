@@ -1,9 +1,11 @@
 /** Việc nền của phim. Chạy lại từ đầu không tạo hai phim: chỉ làm khi trạng thái còn đúng. */
+
+import { AiProviderError } from "../../ai/index.ts";
 import type { Clock } from "../../shared/clock.ts";
 import { ok } from "../../shared/result.ts";
 import { nextVideoState, type VideoEvent } from "../domain/state.ts";
 import type { VideoJob, VideoMaker, VideoTx, VideoUnitOfWork } from "../ports.ts";
-import { reserve } from "./requests.ts";
+import { reserve, VIDEO_MAX_COST } from "./requests.ts";
 
 export type WorkDeps = {
   uow: VideoUnitOfWork;
@@ -42,10 +44,32 @@ async function finish(
   return done.ok && done.value;
 }
 
+/** FR-PH-02: phim lỗi thì báo qua email. Gửi trong cùng giao dịch với việc đổi trạng thái. */
+export const filmFailedMail = (title: string, revising: boolean, appOrigin: string) =>
+  revising
+    ? {
+        subject: `Phim "${title}" sửa chưa được`,
+        text: `Phim cũ còn nguyên, thầy cô vào nhờ sửa lại được: ${appOrigin}/tai-khoan`,
+      }
+    : {
+        subject: `Phim "${title}" làm chưa được`,
+        text: `Thầy cô không mất lượt phim, gửi lại yêu cầu được: ${appOrigin}/cho/lam-phim-ngan/mo`,
+      };
+
+async function mailFailure(deps: WorkDeps, tx: VideoTx, job: VideoJob, revising = false) {
+  const to = await tx.videos.email(job.userId);
+  if (to) await tx.jobs.mail({ to, ...filmFailedMail(job.title, revising, deps.appOrigin) });
+}
+
+/** Hãng báo lỗi kèm tiền thì theo số đó; không biết thì ghi mức đã giữ, như gọi AI (kế hoạch 6.4). */
+const costOf = (error: unknown, step: keyof typeof VIDEO_MAX_COST) =>
+  error instanceof AiProviderError ? error.costVnd : VIDEO_MAX_COST[step];
+
 async function giveUp(deps: WorkDeps, job: VideoJob, actualVnd: number) {
   const revising = job.status === "revising";
   await finish(deps, job, revising ? "revise_failed" : "fail", async (tx) => {
     await tx.spending.settle(job.id, { status: "failed", actualVnd, at: deps.clock.now() });
+    await mailFailure(deps, tx, job, revising);
     // Sửa lỗi thì giữ phim cũ và trả lại lần sửa.
     return revising
       ? { errorCode: "revise_failed", revisionCount: 0 }
@@ -59,8 +83,8 @@ export const writeStoryboard = (deps: WorkDeps) => async (jobId: string) => {
   let written: Awaited<ReturnType<VideoMaker["writeStoryboard"]>>;
   try {
     written = await deps.maker.writeStoryboard(job);
-  } catch {
-    return giveUp(deps, job, 0);
+  } catch (error) {
+    return giveUp(deps, job, costOf(error, "storyboard"));
   }
   const skip = !job.options.duyet;
   await finish(deps, job, skip ? "storyboard_skipped" : "storyboard_ready", async (tx) => {
@@ -73,6 +97,7 @@ export const writeStoryboard = (deps: WorkDeps) => async (jobId: string) => {
     // Bỏ qua duyệt thì giữ tiền dựng phim ngay; hết phần AI thì dừng, không mất lượt.
     const held = await reserve(tx, deps, job.userId, jobId, "render");
     if (!held.ok) {
+      await mailFailure(deps, tx, job);
       return {
         scenes: written.scenes,
         status: "failed",
@@ -94,10 +119,15 @@ export const renderVideo = (deps: WorkDeps) => async (jobId: string) => {
   let made: Awaited<ReturnType<VideoMaker["render"]>>;
   try {
     made = await deps.maker.render(job);
+  } catch (error) {
+    return giveUp(deps, job, costOf(error, "render"));
+  }
+  try {
     await deps.files.put(keys.video, made.video);
     await deps.files.put(keys.subtitle, made.subtitle);
   } catch {
-    return giveUp(deps, job, 0);
+    // Phim đã dựng xong nên hãng đã tính tiền.
+    return giveUp(deps, job, made.costVnd);
   }
   const old: string[] = [];
   const kept = await finish(

@@ -244,4 +244,27 @@ describe("gọi AI", () => {
     });
     expect(lesson.ok).toBe(true);
   });
+
+  test("BR-07: hủy quá 3 lần một ngày thì mất lượt, một người không làm cả trang hết phần AI", async () => {
+    const actor = await teacher();
+    const lesson = () => ({
+      toolKey: "lesson" as const,
+      input: { mon: "toan", lop: "8", sach: "a", tiet: "1", ten: "Bài", nd: "" },
+      idempotencyKey: randomUUID(),
+    });
+    const cancelOne = () => {
+      const cancel = new AbortController();
+      setTimeout(() => cancel.abort(), 5);
+      return generateWithAi(deps())(actor, lesson(), cancel.signal);
+    };
+    for (let i = 0; i < 3; i += 1) await cancelOne();
+    expect(await getCredits(deps())(actor)).toMatchObject({ value: { left: 5, freeCancels: 0 } });
+    await cancelOne();
+    expect(await getCredits(deps())(actor)).toMatchObject({ value: { left: 4 } });
+    for (let i = 0; i < 4; i += 1) await cancelOne();
+    expect(await cancelOne()).toMatchObject({ error: { code: "NO_CREDIT" } });
+    expect((await generateWithAi(deps())(await teacher(), lesson())).ok).toBe(true);
+    now = new Date("2026-12-29T02:00:00Z");
+    expect(await getCredits(deps())(actor)).toMatchObject({ value: { left: 0, freeCancels: 3 } });
+  });
 });

@@ -10,6 +10,7 @@ import { ExamTool } from "@/features/ai-tools/exam/exam-tool";
 import { LessonTool } from "@/features/ai-tools/lesson/lesson-tool";
 import { VideoTool } from "@/features/ai-tools/video/video-tool";
 import type { PlayerState } from "@/features/player/player-shell";
+import { ai } from "@/server/ai";
 import { getItem, getItemExperiments, getPublishedItems } from "@/server/catalog";
 import { server } from "@/server/context";
 import { video } from "@/server/video";
@@ -61,7 +62,7 @@ export default async function OpenItemPage({ params, searchParams }: Props) {
     // Mở lại trang thì thấy phim đang làm hoặc phim mới nhất.
     const films = video();
     const owner = await films.userId(await getActor());
-    const job = owner ? (await films.list(owner))[0] : undefined;
+    const job = owner ? await films.latest(owner) : undefined;
     return (
       <SiteShell>
         <VideoTool viewer={viewer} job={job ?? null} />
@@ -70,9 +71,10 @@ export default async function OpenItemPage({ params, searchParams }: Props) {
   }
   if (item.toolKey && item.toolKey !== "game-workshop") {
     const Tool = TOOLS[item.toolKey];
+    const credits = viewer.kind === "guest" ? undefined : await ai().credits(await getActor());
     return (
       <SiteShell>
-        <Tool viewer={viewer} state={state} />
+        <Tool viewer={viewer} state={state} credits={credits?.ok ? credits.value : undefined} />
       </SiteShell>
     );
   }

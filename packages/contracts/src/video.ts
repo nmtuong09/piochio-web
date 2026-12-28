@@ -35,6 +35,8 @@ export type VideoJobView = {
   revised: boolean;
   /** Lần nhờ sửa gần nhất không làm được, phim cũ còn nguyên. */
   reviseFailed: boolean;
+  /** Dừng lúc này thì mất lượt phim của tuần. */
+  stopCosts: boolean;
   createdAt: string;
   expiresAt: string | null;
 };

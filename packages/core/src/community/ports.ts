@@ -18,12 +18,16 @@ export type Report = {
   itemId: string | null;
   commentId: string | null;
   decided: boolean;
+  decision: "hidden" | "kept" | null;
+  decisionNote: string | null;
 };
 
 export type Target = { itemId: string } | { commentId: string };
 
 /** Nội dung bị báo cáo, để viết email. */
 export type TargetInfo = { label: string; path: string };
+/** `text`: chữ của bình luận lúc bị báo cáo. */
+export type ReportedInfo = TargetInfo & { text?: string };
 
 export type CommunityTx = {
   /** Mã tài khoản của người gọi. */
@@ -42,11 +46,17 @@ export type CommunityTx = {
   };
   reports: {
     /** Chỉ mục đang đăng, hoặc bình luận đang hiện ở bài đang đăng. */
-    target(target: Target): Promise<TargetInfo | undefined>;
-    exists(userId: string, target: Target): Promise<boolean>;
+    target(target: Target): Promise<ReportedInfo | undefined>;
+    /** Báo cáo cũ của tài khoản này về nội dung đó, khóa dòng. */
+    earlier(userId: string, target: Target): Promise<Report | undefined>;
     sentSince(userId: string, since: Date): Promise<number>;
     add(
-      row: Target & { userId: string; reason: ReportCode; note: string; at: Date },
+      row: Target & { userId: string; text?: string; reason: ReportCode; note: string; at: Date },
+    ): Promise<void>;
+    /** Mở lại báo cáo đã quyết định: tính như vừa nhận. */
+    reopen(
+      id: string,
+      row: { text?: string; reason: ReportCode; note: string; at: Date },
     ): Promise<void>;
     lock(id: string): Promise<Report | undefined>;
     decide(

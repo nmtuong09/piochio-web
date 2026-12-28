@@ -33,7 +33,9 @@ export const ratingSchema = z.object({
   text: z.string().trim().max(500),
 });
 
-const LINK = /https?:|www\.|\b[\w-]+\.(com|vn|net|org|io|info|xyz|edu)\b/i;
+/** Có `https:`, `www.`, tên miền quen (`abc.com`), hoặc dạng `bit.ly/abc`. */
+const LINK =
+  /https?:|www\.|\b[\w-]+\.(com|vn|net|org|io|info|xyz|edu|app|site|online|shop|link)\b|\b[\w-]+\.[a-z]{2,10}\/\w/i;
 
 export const commentSchema = z.object({
   text: z

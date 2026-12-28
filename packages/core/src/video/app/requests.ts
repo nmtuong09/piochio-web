@@ -1,6 +1,6 @@
 /** Việc giáo viên làm với phim: gửi, duyệt phân cảnh, nhờ sửa, dừng (FR-PH-01, 02). */
 import type { Scene, VideoValues } from "@piochio/contracts";
-import { aiCalendar } from "../../ai/index.ts";
+import { aiCalendar, FREE_CANCELS_PER_DAY } from "../../ai/index.ts";
 import type { Actor } from "../../shared/actor.ts";
 import type { Clock } from "../../shared/clock.ts";
 import { err, ok, type Result } from "../../shared/result.ts";
@@ -142,6 +142,11 @@ export const reviseVideo = (deps: VideoDeps) => (actor: Actor, id: string, note:
     return ok({ revisionNote: note, revisionCount: 1, errorCode: null });
   });
 
+/** Hôm nay đã dừng quá số lần cho phép thì lần dừng kế tiếp mất lượt phim của tuần. */
+export const stopCostsFilm = async (tx: VideoTx, userId: string, now: Date) =>
+  (await tx.videos.cancels(userId, aiCalendar(now).dayStartAt, FREE_CANCELS_PER_DAY)) >=
+  FREE_CANCELS_PER_DAY;
+
 export const cancelVideo = (deps: VideoDeps) => (actor: Actor, id: string) =>
   change(deps)(actor, id, "cancel", async (tx, job) => {
     // Máy đang làm thì không biết hãng tính bao nhiêu: ghi theo mức đã giữ.
@@ -152,5 +157,13 @@ export const cancelVideo = (deps: VideoDeps) => (actor: Actor, id: string) =>
           ? VIDEO_MAX_COST.render
           : 0;
     await tx.spending.settle(id, { status: "failed", actualVnd, at: deps.clock.now() });
-    return ok({ finishedAt: deps.clock.now() });
+    const costs = await stopCostsFilm(tx, job.userId, deps.clock.now());
+    return ok({
+      finishedAt: deps.clock.now(),
+      errorCode: costs
+        ? "cancelled_charged"
+        : job.status === "rendering"
+          ? "cancelled_render"
+          : "cancelled",
+    });
   });

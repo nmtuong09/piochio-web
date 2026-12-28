@@ -47,8 +47,8 @@ export function ToolFormView<V extends FieldValues>({
             </Button>
           </div>
           <p className="phu nho" style={{ marginTop: 12 }}>
-            {!blocked && !isGuest && `Dùng 1 lượt, còn ${credits} lượt. `}Bản nháp chỉ lưu trên máy
-            này. Dùng máy chung thì nhớ đăng xuất.
+            {!blocked && credits && `Dùng 1 lượt, còn ${credits.left} lượt. `}Bản nháp chỉ lưu trên
+            máy này. Dùng máy chung thì nhớ đăng xuất.
           </p>
         </form>
       </div>
@@ -57,7 +57,9 @@ export function ToolFormView<V extends FieldValues>({
           <p>{tool.guest.text}</p>
         </div>
       ) : (
-        <CreditBox credits={credits} />
+        credits && (
+          <CreditBox credits={credits.left} total={credits.total} resetAt={credits.resetAt} />
+        )
       )}
       <Dialog open={askLogin} onClose={() => setAskLogin(false)} title={tool.guest.title}>
         <p>Thầy cô đăng nhập bằng tài khoản Google, xong sẽ quay lại đúng trang này.</p>

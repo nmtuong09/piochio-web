@@ -12,6 +12,9 @@ export async function expireAiReservations(db: Db) {
 
 /** Thời hạn giữ dữ liệu ở thiết kế database mục 6. */
 export async function deleteExpired(db: Db, files: FileStore) {
+  // Phim lỗi hoặc đã hủy: 30 ngày sau khi tạo, vì còn giữ nội dung thầy cô đã gửi.
+  await db.execute(sql`delete from video_jobs
+    where status in ('failed', 'cancelled') and created_at < now() - interval '30 days'`);
   // FR-PH-02: phim quá 30 ngày thì xóa; file của nó được dọn ngay ở vòng dưới.
   const films = await db.execute<{ output_file_id: string; subtitle_file_id: string | null }>(
     sql`delete from video_jobs where status = 'done' and expires_at < now()

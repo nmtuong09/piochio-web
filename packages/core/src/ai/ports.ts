@@ -28,8 +28,10 @@ export type AiTx = {
     lock(): Promise<void>;
     user(actor: Exclude<Actor, { kind: "guest" }>): Promise<AiUser | undefined>;
     hasKey(userId: string, idempotencyKey: string): Promise<AiStatus | undefined>;
-    /** Số lượt đang giữ và đã dùng trong tuần. */
+    /** Số lượt đang giữ và đã dùng trong tuần, gồm lần hủy bị tính lượt. */
     creditsUsed(userId: string, weekStart: string): Promise<number>;
+    /** Số lần hủy của một ngày. */
+    cancels(userId: string, day: string): Promise<number>;
     /** Tiền đang giữ và đã tiêu của cả trang, từ ngày `from` tới trước ngày `to`. */
     spent(from: string, to: string): Promise<number>;
     reserve(row: Reservation): Promise<string>;

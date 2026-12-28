@@ -196,6 +196,39 @@ describe("báo cáo", () => {
     ).toBe(true);
   });
 
+  test("người viết sửa bình luận đang bị báo cáo: nhóm thấy cả chữ cũ và chữ mới", async () => {
+    const author = await teacher();
+    const commentId = await comment(author, "Chữ xấu");
+    await sendReport(deps())(await teacher(), { commentId }, note);
+    expect((await listReports(env.db))[0]?.label).not.toContain("đã sửa");
+    await editComment(deps())(author, commentId, "Chữ hiền");
+    const label = (await listReports(env.db))[0]?.label;
+    expect(label).toContain("Chữ xấu");
+    expect(label).toContain('đã sửa thành: "Chữ hiền"');
+  });
+
+  test("mục bị ẩn rồi đăng lại: người từng báo cáo gửi tiếp thì tính là báo cáo mới", async () => {
+    const actor = await teacher();
+    const itemId = await item();
+    const decide = async (decision: "hidden" | "kept") =>
+      decideReport(deps())(member, (await listReports(env.db))[0]?.id ?? "", {
+        decision,
+        note: "Sai công thức",
+      });
+    await sendReport(deps())(actor, { itemId }, note);
+    await decide("hidden");
+    await rows("update items set status = 'published' where id = $1", [itemId]);
+    await rows("delete from pgboss.job");
+    expect((await sendReport(deps())(actor, { itemId }, note)).ok).toBe(true);
+    expect(await countOpenReports(env.db)).toBe(1);
+    expect(await mails()).toHaveLength(1);
+    expect((await listReports(env.db))[0]?.note).toBe("Lần trước đã ẩn: Sai công thức");
+    // Nhóm đã xem và giữ nguyên thì báo lại vẫn chỉ tính một.
+    await decide("kept");
+    expect((await sendReport(deps())(actor, { itemId }, note)).ok).toBe(true);
+    expect(await countOpenReports(env.db)).toBe(0);
+  });
+
   test("FR-QT-01: giờ 47 chưa nhắc; quá 48 giờ nhắc đúng một lần, vẫn chưa xong", async () => {
     await sendReport(deps())(await teacher(), { itemId: await item() }, note);
     await rows("delete from pgboss.job");
@@ -224,5 +257,17 @@ describe("chấm sao", () => {
     expect(await rate(member, itemId, { stars: 5, text: "" })).toMatchObject({
       error: { code: "FORBIDDEN" },
     });
+  });
+
+  test("BR-04: người đã chấm mà sau đó vào nhóm thì điểm thôi tính", async () => {
+    const actor = await teacher();
+    const itemId = await item();
+    await used(itemId, actor.userId);
+    await rateItem(deps())(actor, itemId, { stars: 5, text: "" });
+    expect(await listRatings(env.db, itemId)).toHaveLength(1);
+    await rows("insert into members (email, name) select email, 'x' from users where id = $1", [
+      actor.userId,
+    ]);
+    expect(await listRatings(env.db, itemId)).toHaveLength(0);
   });
 });

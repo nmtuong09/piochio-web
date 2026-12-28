@@ -26,6 +26,14 @@ const DEFAULTS: VideoValues = {
 const INTRO = "/cho/lam-phim-ngan";
 const POLL_MS = 2000;
 
+const RESET = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  weekday: "long",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
 async function send(path: string, body?: unknown) {
   const response = await fetch(path, {
     method: "POST",
@@ -34,6 +42,13 @@ async function send(path: string, body?: unknown) {
   }).catch(() => undefined);
   const result = await response?.json().catch(() => undefined);
   if (response?.ok) return result;
+  const until = result?.resetAt && RESET.format(new Date(result.resetAt)).replace("Thứ", "thứ");
+  if (result?.code === "NO_CREDIT") {
+    throw new Error(`Thầy cô đã dùng hết lượt tuần này cho phim. Gửi lại được từ ${until}.`);
+  }
+  if (result?.code === "BUDGET_REACHED") {
+    throw new Error(`Trang đã dùng hết phần AI, lượt phim vẫn còn. Gửi lại được từ ${until}.`);
+  }
   throw new Error(result?.message ?? "Không gửi được. Thầy cô kiểm tra mạng rồi thử lại.");
 }
 
@@ -131,6 +146,7 @@ export function VideoTool({ viewer, job: saved }: { viewer: Viewer; job?: VideoJ
           <Storyboard
             key={job.id}
             scenes={job.scenes}
+            stopCosts={job.stopCosts}
             onAccept={(scenes) => onJob("approve", { scenes })}
             onBack={() => onJob("cancel")}
           />

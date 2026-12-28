@@ -8,11 +8,12 @@ import {
   ok,
   requestVideo,
   reviseVideo,
+  stopCostsFilm,
   type VideoJob,
 } from "@piochio/core";
 import { queue, server } from "./context";
 
-export const toView = (job: VideoJob): VideoJobView => ({
+const toView = (job: VideoJob, stopCosts = false): VideoJobView => ({
   id: job.id,
   title: job.title,
   length: job.options.dai,
@@ -20,6 +21,7 @@ export const toView = (job: VideoJob): VideoJobView => ({
   scenes: job.scenes,
   revised: job.revisionCount > 0,
   reviseFailed: job.errorCode === "revise_failed",
+  stopCosts,
   createdAt: job.createdAt.toISOString(),
   expiresAt: job.expiresAt?.toISOString() ?? null,
 });
@@ -42,6 +44,13 @@ export function video() {
     );
     return found.ok ? found.value : undefined;
   };
+  /** Một phim kèm lời báo dừng có mất lượt không. */
+  const withStop = async (job: VideoJob) => {
+    const costs = await uow.run<boolean, never>(async (tx) =>
+      ok(await stopCostsFilm(tx, job.userId, clock.now())),
+    );
+    return toView(job, costs.ok && costs.value);
+  };
   return {
     enabled: env.VIDEO_MAKER,
     userId,
@@ -49,7 +58,12 @@ export function video() {
     approve: approveStoryboard(deps),
     revise: reviseVideo(deps),
     cancel: cancelVideo(deps),
-    list: async (id: string) => (await listVideoJobs(db, id)).map(toView),
+    list: async (id: string) => (await listVideoJobs(db, id)).map((job) => toView(job)),
+    /** Phim mới nhất của một tài khoản. */
+    async latest(id: string) {
+      const [job] = await listVideoJobs(db, id);
+      return job && withStop(job);
+    },
     /** Một phim của chính người gọi; phim người khác coi như không có. */
     async find(actor: Actor, jobId: string) {
       const owner = await userId(actor);
@@ -57,7 +71,7 @@ export function video() {
       const found = await uow.run<VideoJob | undefined, never>(async (tx) =>
         ok(await tx.videos.lock(jobId)),
       );
-      return found.ok && found.value?.userId === owner ? toView(found.value) : undefined;
+      return found.ok && found.value?.userId === owner ? withStop(found.value) : undefined;
     },
   };
 }

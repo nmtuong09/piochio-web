@@ -1,15 +1,13 @@
-import { WEEK_RESET_AT, WEEKLY_CREDITS } from "../../mock/ai-results";
-
 /** Khối số lượt AI của tuần, dùng cạnh biểu mẫu và ở trang Tài khoản. */
 export function CreditBox({
   credits,
-  total = WEEKLY_CREDITS,
-  resetAt = WEEK_RESET_AT,
+  total,
+  resetAt,
 }: {
   credits: number;
-  total?: number;
+  total: number;
   /** Lúc có lượt mới. */
-  resetAt?: string;
+  resetAt: string;
 }) {
   const date = new Intl.DateTimeFormat("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",

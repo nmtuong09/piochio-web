@@ -36,14 +36,22 @@ export const sendReport =
         await tx.lockUser(userId);
         const info = await tx.reports.target(target);
         if (!info) return err({ code: "NOT_FOUND" });
-        // Báo lại cùng một nội dung chỉ tính một.
-        if (await tx.reports.exists(userId, target)) return ok({});
+        // Báo lại cùng một nội dung chỉ tính một. Nội dung từng bị ẩn mà nay hiện lại thì là chuyện mới.
+        const earlier = await tx.reports.earlier(userId, target);
+        if (earlier && earlier.decision !== "hidden") return ok({});
         const now = deps.clock.now();
         const today = vnMidnight(aiCalendar(now).day);
         if ((await tx.reports.sentSince(userId, today)) >= REPORTS_PER_DAY) {
           return err({ code: "REPORT_LIMIT" });
         }
-        await tx.reports.add({ ...target, ...report, userId, at: now });
+        const text = info.text === undefined ? {} : { text: info.text };
+        if (earlier) {
+          const before = `Lần trước đã ẩn: ${earlier.decisionNote ?? ""}`;
+          const note = [report.note, before].filter(Boolean).join("\n").slice(0, 1000);
+          await tx.reports.reopen(earlier.id, { ...text, reason: report.reason, note, at: now });
+        } else {
+          await tx.reports.add({ ...target, ...text, ...report, userId, at: now });
+        }
         const urgent = report.reason === "not_for_children" ? "GẤP " : "";
         for (const to of new Set([deps.teamEmail, (await onCall(tx, now)) ?? deps.teamEmail])) {
           await tx.mail({

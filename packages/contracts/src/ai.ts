@@ -13,7 +13,9 @@ export const generateInput = z.object({
 });
 export type GenerateInput = z.infer<typeof generateInput>;
 
-const text = z.string().trim().min(1);
+/** Trần độ dài khớp với bản tải Word (`documents.ts`). */
+const text = z.string().trim().min(1).max(20_000);
+const title = text.max(500);
 const level = z.enum(["Nhận biết", "Thông hiểu", "Vận dụng"]);
 
 const activity = z.object({
@@ -24,7 +26,7 @@ const activity = z.object({
 });
 
 export const lessonOutput = z.object({
-  title: text,
+  title,
   goals: z.object({ knowledge: text, ability: text, quality: text }),
   equipment: text,
   /** Đúng bốn hoạt động: Mở đầu, Hình thành kiến thức mới, Luyện tập, Vận dụng. */
@@ -53,4 +55,10 @@ export const demoOutput = z.object({ lines: z.array(text).min(1) });
 export type LessonOutput = z.infer<typeof lessonOutput>;
 export type ExamOutput = z.infer<typeof examOutput>;
 
-export type Credits = { left: number; total: number; resetAt: string };
+export type Credits = {
+  left: number;
+  total: number;
+  resetAt: string;
+  /** Số lần hủy còn lại hôm nay mà không mất lượt. */
+  freeCancels: number;
+};

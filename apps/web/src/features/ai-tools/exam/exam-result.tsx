@@ -85,9 +85,8 @@ export function ExamResult({ exam, onChange }: { exam: Exam; onChange: (exam: Ex
       })}
       <ExamAnswers
         exam={exam}
-        onSolution={(i, solution) =>
-          onChange({ ...exam, essays: patch(exam.essays, i, { solution }) })
-        }
+        onAnswer={(i, answer) => onChange({ ...exam, choices: patch(exam.choices, i, { answer }) })}
+        onEssay={(i, change) => onChange({ ...exam, essays: patch(exam.essays, i, change) })}
       />
       <AiFootnote />
     </div>

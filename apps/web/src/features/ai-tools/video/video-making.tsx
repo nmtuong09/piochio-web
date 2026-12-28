@@ -29,7 +29,7 @@ export function VideoMaking({ job, onStop }: { job: VideoJobView; onStop: () => 
       {job.status !== "revising" && (
         <div className="hang" style={{ justifyContent: "center" }}>
           <Button variant="text" onClick={onStop}>
-            Dừng lại
+            {job.stopCosts ? "Dừng lại, mất lượt phim tuần này" : "Dừng lại"}
           </Button>
         </div>
       )}

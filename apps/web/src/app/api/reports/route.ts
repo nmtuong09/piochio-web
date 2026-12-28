@@ -6,6 +6,7 @@ export const POST = defineRoute({
   path: "/api/reports",
   body: reportRequest,
   // Giới hạn 5 báo cáo mỗi ngày đếm trong database; đây chỉ chặn gửi dồn dập.
+  actor: "user",
   rateLimit: { key: "report", max: 30, total: 200, windowSeconds: 3600 },
   handler: ({ actor, body }) =>
     community().report(

@@ -4,7 +4,7 @@ import type { Clock } from "../../shared/clock.ts";
 import { err, ok, type Result } from "../../shared/result.ts";
 import { aiCalendar } from "../calendar.ts";
 import type { AiUnitOfWork, Settlement } from "../ports.ts";
-import { type AiProvider, AiProviderError, type AiTool } from "../tool.ts";
+import { type AiProvider, AiProviderError, type AiTool, FREE_CANCELS_PER_DAY } from "../tool.ts";
 
 export type GenerateDeps = {
   uow: AiUnitOfWork;
@@ -59,7 +59,10 @@ export const generateWithAi =
     const calendar = aiCalendar(deps.clock.now());
 
     // Giao dịch 1: giữ lượt. Đóng rồi mới gọi AI.
-    const reserved = await deps.uow.run<{ id: string; left: number }, GenerateError>(async (tx) => {
+    const reserved = await deps.uow.run<
+      { id: string; left: number; userId: string },
+      GenerateError
+    >(async (tx) => {
       await tx.ai.lock();
       const user = await tx.ai.user(actor);
       if (!user) return err({ code: "UNAUTHENTICATED" });
@@ -88,7 +91,7 @@ export const generateWithAi =
         reservedVnd: tool.maxCostVnd,
         at: deps.clock.now(),
       });
-      return ok({ id, left: deps.weeklyCredits - used - 1 });
+      return ok({ id, userId: user.id, left: deps.weeklyCredits - used - 1 });
     });
     if (!reserved.ok) return reserved;
 
@@ -104,6 +107,20 @@ export const generateWithAi =
       return err({ code });
     };
 
+    const cancelled = () =>
+      deps.uow.run<boolean, never>(async (tx) => {
+        await tx.ai.lock();
+        const before = await tx.ai.cancels(reserved.value.userId, calendar.day);
+        const done = await tx.ai.settle(reserved.value.id, {
+          status: "failed",
+          // Không biết hãng tính bao nhiêu: ghi theo mức đã giữ.
+          actualVnd: tool.maxCostVnd,
+          errorCode: before < FREE_CANCELS_PER_DAY ? "cancelled" : "cancelled_charged",
+          at: deps.clock.now(),
+        });
+        return ok(done);
+      });
+
     let answer: Awaited<ReturnType<typeof call>>;
     try {
       answer = await call(deps.provider, tool, parsed.data, cancel);
@@ -112,7 +129,10 @@ export const generateWithAi =
       // Ngắt giữa chừng thì không biết hãng tính bao nhiêu: ghi theo mức đã giữ.
       const name = (error as { name?: string }).name;
       if (name === "TimeoutError") return failed("AI_TIMEOUT", tool.maxCostVnd, "timeout");
-      if (cancel?.aborted) return failed("AI_FAILED", tool.maxCostVnd, "cancelled");
+      if (cancel?.aborted) {
+        await cancelled();
+        return err({ code: "AI_FAILED" });
+      }
       return failed("AI_FAILED", tool.maxCostVnd, "unknown");
     }
     const output = tool.output.safeParse(answer.output);

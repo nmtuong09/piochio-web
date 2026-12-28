@@ -1,28 +1,40 @@
 "use client";
 
+import type { Credits } from "@piochio/contracts";
+import { useRouter } from "next/navigation";
 import { useEffect, useReducer, useRef, useState } from "react";
-import { DAY_RESET_AT, WEEK_RESET_AT, WEEKLY_CREDITS } from "../../mock/ai-results";
+import { DAY_RESET_AT } from "../../mock/ai-results";
 import type { Viewer } from "../../ui/viewer";
 import { ToolError } from "./ai-call";
 import { type ToolEvent, type ToolState, toolReducer } from "./tool-state";
 
-export const AI_TIMEOUT_MS = 60_000;
+/** Máy chủ tự dừng ở 60 giây. Chờ thêm một chút, để lần quá giờ không bị tính là thầy cô hủy. */
+export const AI_TIMEOUT_MS = 65_000;
+/** Đợi máy chủ ghi xong lần hủy rồi mới đọc lại số lượt ở đầu trang. */
+const CANCEL_SETTLE_MS = 1500;
 export type DemoState = Record<string, string | undefined>;
 
 type Options<V, Out> = {
   viewer: Viewer;
   state: DemoState;
+  credits: Credits | undefined;
   defaults: V;
   generate: (values: V, signal: AbortSignal) => Promise<Out>;
   sample: (values: V) => Out;
 };
 
-function initialState<Out>(demo: DemoState, sample: () => Out, noCredit: boolean): ToolState<Out> {
+function initialState<Out>(
+  demo: DemoState,
+  sample: () => Out,
+  credits: Credits | undefined,
+): ToolState<Out> {
   if (demo.b === "xong") return { step: "result", output: sample(), edited: false };
   if (demo.b === "cho") return { step: "running", requestId: "mau", startedAt: 0 };
   if (demo.tt === "loi") return { step: "failed", code: "AI_FAILED" };
   if (demo.tt === "tran") return { step: "blocked", code: "BUDGET_REACHED", resetAt: DAY_RESET_AT };
-  if (noCredit) return { step: "blocked", code: "NO_CREDIT", resetAt: WEEK_RESET_AT };
+  if (credits && credits.left < 1) {
+    return { step: "blocked", code: "NO_CREDIT", resetAt: credits.resetAt };
+  }
   return { step: "form" };
 }
 
@@ -30,30 +42,24 @@ function initialState<Out>(demo: DemoState, sample: () => Out, noCredit: boolean
 export function useToolRun<V, Out>(options: Options<V, Out>) {
   const { viewer, defaults, generate, sample } = options;
   const demo = viewer.kind === "guest" ? {} : options.state;
-  const [credits, setCredits] = useState(() => {
-    if (demo.tt === "het") return 0;
-    if (viewer.kind === "teacher") return viewer.creditsLeft;
-    // Khách không bị chặn ở biểu mẫu. Thành viên nhóm: hỏi máy chủ ngay dưới đây.
-    return WEEKLY_CREDITS;
-  });
+  const [credits, setCredits] = useState(
+    () =>
+      options.credits && (demo.tt === "het" ? { ...options.credits, left: 0 } : options.credits),
+  );
+  const change = (patch: (now: Credits) => Partial<Credits>) =>
+    setCredits((now) => now && { ...now, ...patch(now) });
+  const out = credits !== undefined && credits.left < 1;
+  const router = useRouter();
   const [state, dispatch] = useReducer(
     (s: ToolState<Out>, e: ToolEvent<Out>) => toolReducer(s, e),
     null,
-    () => initialState(demo, () => sample(defaults), credits < 1),
+    () => initialState(demo, () => sample(defaults), credits),
   );
   const current = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastValues = useRef<V>(defaults);
   const count = useRef(0);
   const controller = useRef<AbortController | null>(null);
-  const isMember = viewer.kind === "member";
-  useEffect(() => {
-    if (!isMember) return;
-    fetch("/api/ai/credits")
-      .then((response) => (response.ok ? response.json() : undefined))
-      .then((found) => found && setCredits(found.left))
-      .catch(() => {});
-  }, [isMember]);
 
   function request(requestId: string, values: V) {
     current.current = requestId;
@@ -71,7 +77,11 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
       if (current.current !== requestId) return;
       current.current = null;
       clearTimeout(timer.current);
-      if (event.type === "succeeded") setCredits((left) => Math.max(0, left - 1));
+      if (event.type === "succeeded") {
+        change((now) => ({ left: Math.max(0, now.left - 1) }));
+        // Số lượt ở đầu trang do máy chủ dựng.
+        router.refresh();
+      }
       dispatch(event);
     };
     generate(values, abort.signal).then(
@@ -84,7 +94,7 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
     if (!(error instanceof ToolError)) return { type: "failed", requestId, code: "AI_FAILED" };
     const { code, message, resetAt } = error;
     if (code === "NO_CREDIT" || code === "BUDGET_REACHED") {
-      if (code === "NO_CREDIT") setCredits(0);
+      if (code === "NO_CREDIT") change(() => ({ left: 0, resetAt }));
       return { type: "blocked", code, resetAt };
     }
     if (code === "AI_FAILED" || code === "AI_TIMEOUT") return { type: "failed", requestId, code };
@@ -105,7 +115,7 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
     credits,
     lastValues: () => lastValues.current,
     submit(values: V) {
-      if (state.step === "running" || credits < 1) return;
+      if (state.step === "running" || out) return;
       count.current += 1;
       const requestId = `${Date.now()}-${count.current}`;
       dispatch({ type: "submit", requestId, at: Date.now() });
@@ -115,12 +125,21 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
     again() {
       this.submit(lastValues.current);
     },
-    back() {
+    cancel() {
       controller.current?.abort();
       current.current = null;
       clearTimeout(timer.current);
       dispatch({ type: "back" });
-      if (credits < 1) dispatch({ type: "blocked", code: "NO_CREDIT", resetAt: WEEK_RESET_AT });
+      if (!credits) return;
+      const free = credits.freeCancels > 0;
+      const left = free ? credits.left : Math.max(0, credits.left - 1);
+      change((now) => ({ left, freeCancels: Math.max(0, now.freeCancels - 1) }));
+      if (left < 1) dispatch({ type: "blocked", code: "NO_CREDIT", resetAt: credits.resetAt });
+      if (!free) setTimeout(() => router.refresh(), CANCEL_SETTLE_MS);
+    },
+    back() {
+      dispatch({ type: "back" });
+      if (out) dispatch({ type: "blocked", code: "NO_CREDIT", resetAt: credits.resetAt });
     },
     edit: (output: Out) => dispatch({ type: "edit", output }),
   };

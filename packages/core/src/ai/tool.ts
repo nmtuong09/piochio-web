@@ -38,3 +38,6 @@ export class AiProviderError extends Error {
 }
 
 export const AI_TIMEOUT_MS = 60_000;
+
+/** Hủy vẫn tốn tiền của cả trang, nên mỗi ngày chỉ vài lần đầu được trả lượt. */
+export const FREE_CANCELS_PER_DAY = 3;

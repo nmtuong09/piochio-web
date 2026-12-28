@@ -1,6 +1,6 @@
 /** Giữ lượt và quyết toán (thiết kế database mục 4.1). */
 import type { AiUnitOfWork } from "@piochio/core";
-import { and, count, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, count, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
 import type { Db, Tx } from "./client.ts";
 import { aiRequests, users } from "./schema/index.ts";
 import { unitOfWork } from "./unit-of-work.ts";
@@ -47,10 +47,26 @@ export const aiRepos = (tx: Tx) => ({
             eq(aiRequests.userId, userId),
             eq(aiRequests.weekStart, weekStart),
             eq(aiRequests.usesCredit, true),
-            inArray(aiRequests.status, ["reserved", "succeeded"]),
+            or(
+              inArray(aiRequests.status, ["reserved", "succeeded"]),
+              eq(aiRequests.errorCode, "cancelled_charged"),
+            ),
           ),
         );
       return row?.used ?? 0;
+    },
+    async cancels(userId: string, day: string) {
+      const [row] = await tx
+        .select({ made: count() })
+        .from(aiRequests)
+        .where(
+          and(
+            eq(aiRequests.userId, userId),
+            eq(aiRequests.day, day),
+            inArray(aiRequests.errorCode, ["cancelled", "cancelled_charged"]),
+          ),
+        );
+      return row?.made ?? 0;
     },
     async spent(from: string, to: string) {
       const [row] = await tx

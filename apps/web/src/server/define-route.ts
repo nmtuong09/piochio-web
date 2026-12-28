@@ -84,7 +84,8 @@ export type RouteSpec<P, B> = {
   path: string;
   params?: z.ZodType<P>;
   body?: z.ZodType<B>;
-  actor?: "anyone" | "member";
+  /** `user`: phải đăng nhập, chặn khách trước khi đếm để khách không làm đầy trần chung. */
+  actor?: "anyone" | "user" | "member";
   rateLimit?: RateLimit;
   handler(context: Context<P, B>): Promise<Result<unknown, ApiError> | Response>;
 };
@@ -130,11 +131,21 @@ export const createRoute =
       role = actor.kind;
       if (spec.actor === "member" && actor.kind !== "member") return fail({ code: "NOT_FOUND" });
 
+      if (spec.actor === "user" && actor.kind === "guest") {
+        return fail({ code: "UNAUTHENTICATED" });
+      }
+
       const known = cookies.get(BROWSER_COOKIE);
       const browserId = known && UUID.test(known) ? known.toLowerCase() : randomUUID();
 
-      // Thành viên nhóm không có mã trình duyệt, đếm theo tên.
-      const who = actor.kind === "member" ? actor.name : browserId;
+      // Thành viên nhóm không có mã trình duyệt, đếm theo tên. API bắt đăng nhập thì đếm theo tài
+      // khoản, để bỏ cookie cũng không thành người mới.
+      const who =
+        actor.kind === "member"
+          ? actor.name
+          : actor.kind === "teacher" && spec.actor === "user"
+            ? actor.userId
+            : browserId;
       if (spec.rateLimit) {
         const { key, max, windowSeconds, total } = spec.rateLimit;
         // Trình duyệt bỏ cookie thì có mã mới mỗi lần, nên có thêm trần chung.

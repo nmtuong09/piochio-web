@@ -8,6 +8,7 @@ import { wordResponse } from "@/server/word-response";
 export const POST = defineRoute({
   path: "/api/exam/docx",
   body: examDocSchema,
+  actor: "user",
   rateLimit: { key: "docx-exam", max: 60, total: 600, windowSeconds: 3600 },
   handler: async ({ actor, body }) =>
     actor.kind === "guest"

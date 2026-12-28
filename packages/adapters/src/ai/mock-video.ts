@@ -1,6 +1,6 @@
 /** Bộ làm phim giả lập: phân cảnh mẫu và một phim 10 giây có sẵn. */
 import { readFile } from "node:fs/promises";
-import type { VideoJob, VideoMaker } from "@piochio/core";
+import { AiProviderError, type VideoJob, type VideoMaker } from "@piochio/core";
 
 const SCENES = [
   ["Mở đầu", "Giới thiệu câu hỏi của bài.", "0 đến 3 giây"],
@@ -17,7 +17,7 @@ export function mockVideoMaker({ delayMs = 2000 } = {}): VideoMaker {
   const work = async (job: VideoJob) => {
     await new Promise((resolve) => setTimeout(resolve, delayMs));
     const asked = `${job.brief} ${job.status === "revising" ? job.revisionNote : ""}`;
-    if (asked.includes(MOCK_VIDEO_FAIL)) throw new Error("Bộ làm phim giả báo lỗi");
+    if (asked.includes(MOCK_VIDEO_FAIL)) throw new AiProviderError("Bộ làm phim giả báo lỗi");
   };
   return {
     async writeStoryboard(job) {

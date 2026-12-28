@@ -34,7 +34,7 @@
 - 28/12 G1: Kiểm bảy luồng bằng `scripts/thu-luong.ts` (`pnpm flows`), chưa dựng bộ Playwright đầy đủ.
 - 28/12 G1: Sửa khác bản mẫu cho đạt trợ năng: chữ nhỏ trên bảng đen sáng hơn; thêm tiêu đề cấp 2 ẩn trước các lưới thẻ.
 - 28/12 G1: Chợ chia 12 mục một trang theo kế hoạch (bản mẫu 9).
-- 28/12 G2: `items.beta_subject` là cột thêm duy nhất so với `schema.sql` (nhãn "Bản thử" đã duyệt).
+- 28/12 G2: `items.beta_subject` là cột thêm so với `schema.sql` (nhãn "Bản thử" đã duyệt).
 - 28/12 G2: Không dùng bộ chạy migration của Drizzle vì nó đòi quyền tạo schema; `migrate.ts` tự chạy các file SQL, ghi vào `public.migrations`. Phần Drizzle không tả được (`unlogged`, `deferrable`, `include`, view, quyền) viết tay ở cuối migration đầu.
 - 28/12 G2: Bản chép `schema.sql` và `quyen.sql` nằm trong `packages/adapters/src/db/` để kiểm thử so được mà không cần repo tài liệu.
 - 28/12 G2: Kiểm thử database dùng Testcontainers với `postgres:18`, tắt container dọn dẹp (Ryuk) để khỏi tải thêm image. `pnpm check` cần Docker.
@@ -112,7 +112,14 @@
 - 28/12 G10: Báo cáo lại cùng một nội dung thì trả lời như đã gửi, không tạo dòng mới.
 - 28/12 G10: Email nhắc quá 48 giờ gửi người trực tuần; chưa phân công thì gửi `TEAM_EMAIL`.
 - 28/12 G10: Bình luận và đánh giá hiện tên tài khoản, như bản mẫu. Không đòi xác nhận giáo viên (BR-10 chỉ nói về AI).
-- 28/12 G10: Giới hạn gửi: 20 bình luận và 30 đánh giá một giờ mỗi trình duyệt.
+- 28/12 G10: Giới hạn gửi: 20 bình luận và 30 đánh giá một giờ mỗi tài khoản.
+- 28/12 Rà G8, G9, G10: Hủy AI giữa chừng: mỗi tài khoản 3 lần đầu trong ngày không mất lượt, từ lần thứ 4 mất 1 lượt, nút Hủy nói trước. Thêm ngoại lệ vào "hủy không mất lượt", người giao việc đã đồng ý. Lý do: mỗi lần hủy vẫn trừ vào trần tiền chung.
+- 28/12 Rà G8, G9, G10: Dừng phim cũng theo mức 3 lần một ngày, đếm riêng với soạn bài; dừng khi đang dựng tính bằng 3 lần, vì mỗi lần giữ 10.000đ. Quá mức thì mất lượt phim của tuần, trang nói trước khi bấm.
+- 28/12 Rà G8, G9, G10: Phim treo 3 giờ tính từ lúc máy bắt đầu làm (đọc `pgboss.job`), không tính lúc xếp hàng.
+- 28/12 Rà G8, G9, G10: Bộ làm phim lỗi mà không rõ hãng tính bao nhiêu thì ghi mức đã giữ, như gọi AI.
+- 28/12 Rà G8, G9, G10: Thêm cột `reports.reported_text` (khác `schema.sql`): chữ của bình luận lúc bị báo cáo, vì người viết sửa được sau đó.
+- 28/12 Rà G8, G9, G10: Nội dung từng bị ẩn vì báo cáo mà đăng lại thì người đó báo tiếp được: mở lại dòng cũ, chép lý do ẩn lần trước vào phần ghi thêm. Đã quyết định giữ nguyên thì báo lại vẫn chỉ tính một.
+- 28/12 Rà G8, G9, G10: Trang đề thêm phần sửa được mà bản mẫu chưa có: chọn lại đáp án trắc nghiệm, cách chấm câu tự luận (FR-DE-03).
 
 ## Để ý ở giai đoạn sau
 

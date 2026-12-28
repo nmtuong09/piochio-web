@@ -8,10 +8,12 @@ import { SceneArt } from "./video-art";
 
 export function Storyboard({
   scenes: written,
+  stopCosts,
   onAccept,
   onBack,
 }: {
   scenes: Scene[];
+  stopCosts: boolean;
   onAccept: (scenes: Scene[]) => void;
   onBack: () => void;
 }) {
@@ -53,6 +55,11 @@ export function Storyboard({
           Sửa lại yêu cầu
         </Button>
       </div>
+      {stopCosts && (
+        <p className="phu nho">
+          Hôm nay thầy cô đã dừng phim nhiều lần. Bấm "Sửa lại yêu cầu" thì mất lượt phim tuần này.
+        </p>
+      )}
     </>
   );
 }

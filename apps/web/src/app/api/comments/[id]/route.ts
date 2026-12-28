@@ -10,6 +10,7 @@ export const PATCH = defineRoute({
   path: "/api/comments/[id]",
   params,
   body: commentSchema,
+  actor: "user",
   rateLimit,
   handler: (c) => community().editComment(c.actor, c.params.id, c.body.text),
 });
@@ -17,6 +18,7 @@ export const PATCH = defineRoute({
 export const DELETE = defineRoute({
   path: "/api/comments/[id]",
   params,
+  actor: "user",
   rateLimit,
   handler: (c) => community().deleteComment(c.actor, c.params.id),
 });

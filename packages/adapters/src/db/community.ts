@@ -23,7 +23,10 @@ const targetWhere = (target: Target) =>
 /** Lời gọi tên nội dung bị báo cáo, kèm đường dẫn để mở. */
 const described = sql<string>`case when ${reports.itemId} is not null
   then 'Mục "' || ${items.title} || '"'
-  else 'Bình luận ở bài "' || ${posts.title} || '": "' || ${comments.content} || '"' end`;
+  else 'Bình luận ở bài "' || ${posts.title} || '": "' ||
+    coalesce(${reports.reportedText}, ${comments.content}) || '"' ||
+    case when ${reports.reportedText} <> ${comments.content}
+      then ' (người viết đã sửa thành: "' || ${comments.content} || '")' else '' end end`;
 const path = sql<string>`case when ${reports.itemId} is not null
   then '/cho/' || ${items.slug} else '/blog/' || ${posts.slug} end`;
 
@@ -108,15 +111,17 @@ const repos = (tx: Tx, queue: () => Promise<Queue>): CommunityTx => ({
         comment && {
           label: `Bình luận ở bài "${comment.title}": "${comment.content}"`,
           path: `/blog/${comment.slug}`,
+          text: comment.content,
         }
       );
     },
-    async exists(userId, target) {
+    async earlier(userId, target) {
       const [row] = await tx
-        .select({ id: reports.id })
+        .select()
         .from(reports)
-        .where(and(eq(reports.userId, userId), targetWhere(target)));
-      return Boolean(row);
+        .where(and(eq(reports.userId, userId), targetWhere(target)))
+        .for("update");
+      return row && { ...row, decided: row.decision !== null };
     },
     async sentSince(userId, since) {
       const [row] = await tx
@@ -125,8 +130,24 @@ const repos = (tx: Tx, queue: () => Promise<Queue>): CommunityTx => ({
         .where(and(eq(reports.userId, userId), gte(reports.createdAt, since)));
       return row?.sent ?? 0;
     },
-    async add({ at, ...row }) {
-      await tx.insert(reports).values({ ...row, createdAt: at });
+    async add({ at, text, ...row }) {
+      await tx.insert(reports).values({ ...row, reportedText: text ?? null, createdAt: at });
+    },
+    async reopen(id, { at, text, reason, note }) {
+      await tx
+        .update(reports)
+        .set({
+          reason,
+          note,
+          reportedText: text ?? null,
+          createdAt: at,
+          remindedAt: null,
+          decision: null,
+          decisionNote: null,
+          decidedByName: null,
+          decidedAt: null,
+        })
+        .where(eq(reports.id, id));
     },
     async lock(id) {
       const [row] = await tx.select().from(reports).where(eq(reports.id, id)).for("update");
@@ -239,7 +260,9 @@ export const listRatings = (db: Db, itemId: string) =>
     })
     .from(ratings)
     .leftJoin(users, eq(users.id, ratings.userId))
-    .where(eq(ratings.itemId, itemId))
+    .leftJoin(members, eq(members.email, users.email))
+    // BR-04: người chấm sau đó vào nhóm thì điểm của họ thôi tính.
+    .where(and(eq(ratings.itemId, itemId), isNull(members.email)))
     .orderBy(desc(ratings.updatedAt), asc(ratings.id));
 
 /** Chưa quyết định lên trước, chờ lâu nhất trên cùng; đã quyết định thì mới nhất trước. */
