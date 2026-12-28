@@ -1,0 +1,229 @@
+/* Bản mẫu, phần 6/20, từ ".than". Giữ nguyên thứ tự khi nạp. */
+.than {
+  max-width: 44em;
+}
+
+.than h2 {
+  margin: 40px 0 12px;
+  font-size: 23px;
+}
+
+.than p {
+  margin-bottom: 14px;
+}
+
+.than ul,
+.than ol {
+  padding-left: 22px;
+  margin-bottom: 14px;
+}
+
+.than li {
+  margin: 6px 0;
+}
+
+.dinh {
+  display: none;
+}
+
+.danhgia {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.danhgia li,
+.bl li {
+  list-style: none;
+  border-top: 1px solid var(--ke);
+  padding-top: 16px;
+}
+
+.sao {
+  color: var(--color-p-a86b00);
+  font-size: 19px;
+  letter-spacing: 2px;
+}
+
+.chonsao {
+  display: flex;
+  gap: 4px;
+}
+
+.chonsao button {
+  border: 0;
+  background: none;
+  font-size: 38px;
+  line-height: 1;
+  color: var(--color-p-b3becc);
+  padding: 4px;
+  min-width: 46px;
+}
+
+.chonsao .co {
+  color: var(--color-p-e09a00);
+}
+
+.choi {
+  background: var(--color-p-0f1d33);
+  min-height: calc(100vh - 46px);
+  display: flex;
+  flex-direction: column;
+}
+
+.choi .thanh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  color: var(--color-white);
+}
+
+.choi .thanh h1 {
+  font-size: 18px;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.choi .thanh a,
+.choi .thanh button,
+.choi .day button {
+  color: var(--color-white);
+  background: var(--color-p-253447);
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 14px;
+  min-height: 44px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.choi :focus-visible {
+  outline-color: var(--vang);
+}
+
+.san {
+  flex: 1;
+  background: var(--color-white);
+  margin: 0 10px;
+  border-radius: 14px;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  min-height: 460px;
+}
+
+.san > div {
+  width: 100%;
+  max-width: 780px;
+  padding: 20px;
+}
+
+.choi .day {
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  color: var(--color-p-d3deec);
+}
+
+.diem {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.hinh {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.hinh button {
+  border: 3px solid var(--ke);
+  background: var(--color-white);
+  border-radius: 22px;
+  padding: 18px;
+  aspect-ratio: 1;
+}
+
+.hinh button:hover {
+  border-color: var(--chinh);
+}
+
+.hinh svg {
+  width: 100%;
+  height: 100%;
+}
+
+.doc {
+  max-width: 44em;
+  margin: 0 auto;
+}
+
+.doc h1 {
+  font-size: clamp(30px, 4.4vw, 44px);
+  margin: 10px 0 14px;
+}
+
+.bia2 {
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 26px 0 34px;
+}
+
+.bia2 svg {
+  width: 100%;
+}
+
+.noidung {
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+.noidung p {
+  margin-bottom: 20px;
+}
+
+.noidung h2 {
+  margin: 38px 0 12px;
+}
+
+.noidung ol,
+.noidung ul {
+  padding-left: 24px;
+  margin-bottom: 20px;
+}
+
+.noidung li {
+  margin: 8px 0;
+}
+
+.dungngay {
+  border: 2px solid var(--muc);
+  border-radius: 18px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 190px 1fr auto;
+  gap: 20px;
+  align-items: center;
+  margin: 28px 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.dungngay .bia {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.dungngay h3 {
+  margin-bottom: 4px;
+}

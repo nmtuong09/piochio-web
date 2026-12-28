@@ -1,0 +1,232 @@
+/* Bản mẫu, phần 19/20, từ ".canhp svg". Giữ nguyên thứ tự khi nạp. */
+.canhp svg {
+  width: 100%;
+  display: block;
+  border-radius: 14px;
+  margin-bottom: 10px;
+}
+
+.canhp b,
+.canhp p,
+.canhp small {
+  display: block;
+  margin: 4px 6px;
+}
+
+.canhp b {
+  font-size: 18px;
+}
+
+.canhp [contenteditable]:hover {
+  background: var(--color-white);
+}
+
+.tiendo {
+  list-style: none;
+  padding: 0;
+  max-width: 420px;
+  margin: 22px auto;
+  text-align: left;
+}
+
+.tiendo li {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-radius: 14px;
+  margin-bottom: 8px;
+  background: var(--color-p-eef3f9);
+}
+
+.tiendo .roi {
+  background: var(--color-thcs-tint);
+}
+
+.tiendo .dang {
+  background: var(--color-p-ffe59b);
+  font-weight: 700;
+}
+
+.manphim {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.manphim svg {
+  display: block;
+  width: 100%;
+}
+
+.manphim i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--chinh);
+  display: grid;
+  place-items: center;
+}
+
+.manphim i svg {
+  width: 40px;
+}
+
+.manphim span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  color: var(--color-white);
+  font-weight: 700;
+  font-size: 20px;
+  text-shadow:
+    0 1px 4px var(--color-p-000),
+    0 0 2px var(--color-p-000);
+}
+
+@media (max-width: 1000px) {
+  .canhp {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cc3 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .cc3,
+  .bacot {
+    grid-template-columns: 1fr;
+  }
+  .kieu {
+    grid-template-columns: 1fr 1fr;
+  }
+  .khoiCC {
+    margin-top: 52px;
+    padding: 36px 0 44px;
+  }
+  .loaicho {
+    margin-top: 18px;
+  }
+  .loaicho a {
+    font-size: 18px;
+    padding: 9px 16px;
+  }
+  .dauCC .w > svg,
+  .dauCC .w > .banvo {
+    width: 92px;
+  }
+}
+
+.choithu .canh img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.nhaycc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.nhaycc a {
+  background: var(--color-white);
+  color: var(--muc);
+  text-decoration: none;
+  font: 700 19px var(--f-display);
+  border-radius: 999px;
+  padding: 10px 20px;
+  min-height: 46px;
+}
+
+.nhaycc a:hover {
+  background: var(--muc);
+  color: var(--color-white);
+}
+
+#phan-tn {
+  scroll-margin-top: 60px;
+}
+
+.tnnho {
+  margin-top: 28px;
+  background: var(--color-p-17304a);
+  color: var(--color-white);
+  border-radius: 34px;
+  padding: 0 28px 28px;
+}
+
+.tnnho .dautn > div {
+  padding: 34px 0 26px;
+}
+
+.tnnho .dautn h3 {
+  font-size: clamp(28px, 3.4vw, 40px);
+}
+
+.tnnho .nut.vang {
+  background: var(--vang) !important;
+  color: var(--muc) !important;
+  margin-top: 14px;
+}
+
+.tnnho :focus-visible {
+  outline-color: var(--vang);
+}
+
+@media (max-width: 720px) {
+  .tnnho {
+    padding: 0 14px 16px;
+    border-radius: 26px;
+  }
+}
+
+.cc4 {
+  margin-top: 28px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.cc4 .cc h3 {
+  font-size: 25px;
+}
+
+.ccphim {
+  margin-top: 20px;
+}
+
+.ccphim .cc {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) 1fr 1.4fr auto;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 12px 22px 12px 12px;
+}
+
+.ccphim .cc h3 {
+  margin: 0;
+}
+
+.ccphim .cc dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.ccphim .cc .bam {
+  align-self: center;
+  margin: 0;
+}

@@ -1,22 +1,62 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "formatter": { "indentStyle": "space", "lineWidth": 100 },
-  "css": { "parser": { "tailwindDirectives": true } },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "linter": {
     "rules": {
       "preset": "recommended",
-      "style": { "noProcessEnv": "error" }
+      "style": {
+        "noProcessEnv": "error"
+      }
     }
   },
   "overrides": [
     {
       "includes": ["apps/*/src/env.ts", "scripts/**"],
-      "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
+      "linter": {
+        "rules": {
+          "style": {
+            "noProcessEnv": "off"
+          }
+        }
+      }
     },
     {
       "includes": ["apps/web/src/styles/globals.css"],
-      "linter": { "rules": { "complexity": { "noImportantStyles": "off" } } }
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/src/styles/mau/**"],
+      "linter": {
+        "enabled": false
+      }
     }
-  ]
+  ],
+  "files": {
+    "includes": [
+      "**",
+      "!apps/web/src/art/mau/*.js",
+      "!apps/web/src/mock/*.json",
+      "!apps/web/src/art/photos.json",
+      "!apps/web/src/art/video-art.json"
+    ]
+  }
 }

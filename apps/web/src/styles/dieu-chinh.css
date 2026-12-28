@@ -1,0 +1,23 @@
+/* Chỗ thẻ HTML khác bản mẫu (liên kết thay nút, fieldset thay div) cần chỉnh lại cho giống. */
+.chocap {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.trang a {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+.dachon a.v {
+  text-decoration: none;
+}
+/* Chữ nhỏ trên bảng đen của bản mẫu chỉ đạt tương phản 4,24; làm sáng thêm cho đủ 4,5. */
+.bangden .phan small {
+  color: var(--color-board-tint);
+}
+/* Chữ sửa được nằm trong span bên trong tiêu đề, cho khung sửa phủ cả dòng. */
+h2 > [role="textbox"] {
+  display: block;
+}

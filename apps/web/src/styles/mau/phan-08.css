@@ -1,0 +1,235 @@
+/* Bản mẫu, phần 8/20, từ ".thieu". Giữ nguyên thứ tự khi nạp. */
+.thieu {
+  list-style: none;
+  margin: 10px 0;
+}
+
+.thieu li {
+  padding: 3px 0;
+}
+
+.congcu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border: 1.5px solid var(--color-p-a2b0c2);
+  border-bottom: 0;
+  border-radius: var(--r) var(--r) 0 0;
+  padding: 6px;
+  background: var(--giay2);
+}
+
+.congcu button {
+  border: 0;
+  background: none;
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 7px;
+  font-weight: 600;
+  padding: 0 11px;
+}
+
+.congcu button:hover {
+  background: var(--color-p-e2ebf6);
+}
+
+.soan {
+  border: 1.5px solid var(--color-p-a2b0c2);
+  border-radius: 0 0 var(--r) var(--r);
+  min-height: 260px;
+  padding: 18px 20px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.soan p {
+  margin-bottom: 14px;
+}
+
+.soan h2 {
+  margin: 20px 0 10px;
+}
+
+.gan {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 44px;
+  align-items: start;
+  padding-top: 26px;
+}
+
+.luot {
+  border: 2px solid var(--chinh);
+  border-radius: 16px;
+  padding: 18px 20px;
+  position: sticky;
+  top: 92px;
+}
+
+.luot .cham {
+  display: flex;
+  gap: 7px;
+  margin: 12px 0;
+}
+
+.luot .cham i {
+  flex: 1;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--ke);
+}
+
+.luot .cham .c {
+  background: var(--chinh);
+}
+
+.giaoan {
+  border: 1px solid var(--ke);
+  border-radius: 16px;
+  padding: 34px 40px;
+  box-shadow: 0 10px 30px var(--color-p-20-36-66-07);
+}
+
+.giaoan h2 {
+  font-size: 21px;
+  margin: 28px 0 8px;
+  color: var(--chinhdam);
+}
+
+.giaoan h3 {
+  margin: 20px 0 6px;
+}
+
+.giaoan p,
+.giaoan li {
+  margin: 6px 0;
+}
+
+.giaoan ul {
+  padding-left: 22px;
+}
+
+.giaoan [contenteditable] {
+  border-radius: 8px;
+  padding: 3px 8px;
+  margin-left: -8px;
+}
+
+.giaoan [contenteditable]:hover {
+  background: var(--giay2);
+}
+
+.giaoan [contenteditable]:focus {
+  outline: 2px solid var(--chinh);
+  background: var(--color-white);
+}
+
+.hd {
+  border-left: 0;
+  border-top: 1px solid var(--ke);
+  padding-top: 8px;
+  margin-top: 20px;
+}
+
+.dangsoan {
+  text-align: center;
+  padding: 50px 20px;
+}
+
+.dangsoan svg {
+  width: 220px;
+  margin: 0 auto 20px;
+}
+
+.dangsoan .but {
+  animation: v 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes v {
+  from {
+    transform: translateX(-16px);
+  }
+  to {
+    transform: translateX(34px);
+  }
+}
+
+.vach {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--ke);
+  max-width: 360px;
+  margin: 18px auto;
+  overflow: hidden;
+}
+
+.vach i {
+  display: block;
+  height: 100%;
+  background: var(--chinh);
+  width: 5%;
+  transition: width 0.6s;
+}
+
+dialog {
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+  width: min(520px, calc(100vw - 32px));
+  color: var(--muc);
+  max-height: 86vh;
+}
+
+dialog::backdrop {
+  background: var(--color-p-15-29-51-55);
+}
+
+dialog .trongd {
+  padding: 26px 28px;
+}
+
+dialog h2 {
+  margin-bottom: 10px;
+}
+
+dialog .hang {
+  margin-top: 20px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  background: var(--muc);
+  color: var(--color-white);
+  padding: 13px 22px;
+  border-radius: 12px;
+  font-weight: 600;
+  z-index: 60;
+  max-width: calc(100vw - 32px);
+  width: max-content;
+}
+
+.toast:empty {
+  display: none;
+}
+
+.mh {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+.mh ul {
+  list-style: none;
+}
+
+.mh li {
+  border-top: 1px solid var(--ke);
+}
+
+.mh a {
+  display: block;
+  padding: 10px 0;
+}

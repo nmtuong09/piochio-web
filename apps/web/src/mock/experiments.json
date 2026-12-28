@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "subject": "ly",
+    "item": "phong-thi-nghiem-luc",
+    "name": "Mặt nghiêng",
+    "question": "Buông tay ra thì vật sẽ thế nào?",
+    "adjustable": "Độ dốc, ma sát, khối lượng",
+    "art": "luc",
+    "photo": "luc-full"
+  },
+  {
+    "id": 2,
+    "subject": "ly",
+    "item": "phong-thi-nghiem-luc",
+    "name": "Tấm ván trên hai gối",
+    "question": "Đứng lệch một bên thì gối nào đỡ nặng hơn?",
+    "adjustable": "Vị trí đứng, khối lượng",
+    "art": "tam-van",
+    "photo": null
+  },
+  {
+    "id": 3,
+    "subject": "ly",
+    "item": "phong-thi-nghiem-luc",
+    "name": "Thả rơi và nảy",
+    "question": "Lần nảy sau có cao bằng lần trước không?",
+    "adjustable": "Độ cao thả, độ nảy",
+    "art": "tha-roi",
+    "photo": null
+  },
+  {
+    "id": 4,
+    "subject": "dia",
+    "item": "phong-thi-nghiem-dia-hinh",
+    "name": "Các đai theo độ cao",
+    "question": "Đi từ chân núi lên đỉnh, thiên nhiên đổi thế nào?",
+    "adjustable": "Độ tách các đai, cách tô màu",
+    "art": "dai",
+    "photo": "dai-full"
+  },
+  {
+    "id": 5,
+    "subject": "dia",
+    "item": "phong-thi-nghiem-dia-hinh",
+    "name": "Núi đôi",
+    "question": "Nâng mức cắt lên thì có mấy mảnh núi?",
+    "adjustable": "Mức cắt, khoảng cao đều",
+    "art": "dia",
+    "photo": "dia-full"
+  }
+]

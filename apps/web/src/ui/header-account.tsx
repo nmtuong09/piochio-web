@@ -1,34 +1,25 @@
 import Link from "next/link";
-import { buttonVariants } from "@/ui/button-variants";
+import { LinkButton } from "@/ui/button";
 import type { Viewer } from "@/ui/viewer";
 
 export function HeaderAccount({ viewer }: { viewer: Viewer }) {
   if (viewer.kind === "teacher") {
+    const initial = viewer.name.trim().split(/\s+/).at(-1)?.charAt(0).toLocaleUpperCase("vi");
     return (
       <>
-        <Link
-          href="/tai-khoan"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-action underline underline-offset-3 sm:text-base"
-        >
+        <Link href="/tai-khoan" className="lien">
           Còn {viewer.creditsLeft} lượt AI
         </Link>
-        <Link
-          href="/tai-khoan"
-          aria-label={`Tài khoản của ${viewer.name}`}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-board font-semibold text-white no-underline"
-        >
-          {viewer.name.trim().split(/\s+/).at(-1)?.charAt(0).toLocaleUpperCase("vi")}
+        <Link href="/tai-khoan" className="ava" aria-label={`Tài khoản của ${viewer.name}`}>
+          {initial}
         </Link>
       </>
     );
   }
   const member = viewer.kind === "member";
   return (
-    <Link
-      href={member ? "/nhom" : "/dang-nhap"}
-      className={`${buttonVariants({ variant: "outline" })} shrink-0 max-sm:px-3 max-sm:text-base`}
-    >
+    <LinkButton href={member ? "/nhom" : "/dang-nhap"} variant="outline">
       {member ? "Khu của nhóm" : "Đăng nhập"}
-    </Link>
+    </LinkButton>
   );
 }

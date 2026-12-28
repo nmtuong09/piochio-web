@@ -1,0 +1,109 @@
+[
+  {
+    "slug": "choi-dua-thuyen",
+    "title": "Cho lớp chơi Đua thuyền hằng đẳng thức trong 10 phút",
+    "category": "huong-dan",
+    "art": "dua-thuyen",
+    "publishedAt": "2026-12-22",
+    "summary": "Cách chia đội, chiếu màn hình và dừng lại đúng chỗ học sinh hay sai.",
+    "items": [
+      "dua-thuyen-hang-dang-thuc"
+    ],
+    "hasVideo": true,
+    "hasAiContent": false,
+    "status": "published",
+    "body": [
+      "Trò chơi hợp với 10 phút cuối tiết, sau khi học sinh đã gặp ba hằng đẳng thức đầu. Thầy cô chỉ cần một máy chiếu.",
+      "*Chuẩn bị",
+      "-Mở game trước giờ học, thử một câu để chắc là mạng ổn.|Chia lớp thành ba đội theo dãy bàn.|Mỗi đội cử một bạn ghi kết quả.",
+      "*Khi chơi",
+      "Đọc to câu hỏi, cho các đội bàn trong 20 giây rồi giơ bảng. Đội nào nhiều bạn đúng nhất thì được chọn đáp án trên màn hình.",
+      "Học sinh hay quên số hạng 2ab. Khi có đội chọn sai câu này, thầy cô nên dừng lại và nhờ một bạn khai triển trên bảng."
+    ]
+  },
+  {
+    "slug": "kiem-tra-giao-an-ai",
+    "title": "Kiểm tra lại giáo án do AI soạn: năm chỗ nên nhìn trước",
+    "category": "day-hoc-voi-ai",
+    "art": "cham-bai",
+    "publishedAt": "2026-12-20",
+    "summary": "Công thức, đáp án, thời lượng, học liệu và câu chữ là năm chỗ AI hay sai.",
+    "items": [],
+    "hasVideo": false,
+    "hasAiContent": true,
+    "status": "published",
+    "body": [
+      "AI soạn nhanh nhưng không chịu trách nhiệm về nội dung. Thầy cô nên xem năm chỗ dưới đây trước khi dùng.",
+      "-Công thức và đáp án: giải lại từng câu.|Thời lượng: cộng số phút của bốn hoạt động.|Học liệu: xem trường mình có thật không.|Yêu cầu cần đạt: so với chương trình.|Câu chữ: đọc to một lượt."
+    ]
+  },
+  {
+    "slug": "gioi-thieu-piochio",
+    "title": "Piochio có gì cho thầy cô?",
+    "category": "tin-piochio",
+    "art": "lop-hoc",
+    "publishedAt": "2026-12-18",
+    "summary": "Game chạy ngay trên web, thí nghiệm, học liệu sửa được và công cụ AI.",
+    "items": [
+      "ban-be-hinh-khoi"
+    ],
+    "hasVideo": false,
+    "hasAiContent": false,
+    "status": "published",
+    "body": [
+      "Piochio là nơi nhóm chia sẻ game và học liệu tự làm cho giáo viên mầm non và THCS.",
+      "Thầy cô chơi game, làm thí nghiệm, tải học liệu mà không cần tài khoản. Chỉ công cụ AI mới cần đăng nhập. Chưa thấy thứ mình cần thì gửi nhu cầu, nhóm chọn việc làm tiếp từ đó."
+    ]
+  },
+  {
+    "slug": "ban-be-hinh-khoi",
+    "title": "Dùng Bạn bè hình khối với lớp mẫu giáo",
+    "category": "huong-dan",
+    "art": "hinh-khoi",
+    "publishedAt": "2026-12-16",
+    "summary": "Cho từng bé lên chạm, cả lớp cùng gọi tên khối.",
+    "items": [
+      "ban-be-hinh-khoi"
+    ],
+    "hasVideo": false,
+    "hasAiContent": false,
+    "status": "published",
+    "body": [
+      "Mở game trên màn hình cảm ứng hoặc máy tính bảng. Cô đọc tên khối, bé lên chạm.",
+      "Sau ba lượt, cho các bé tìm đồ vật trong lớp có hình giống vậy."
+    ]
+  },
+  {
+    "slug": "gui-link-cho-hoc-sinh",
+    "title": "Gửi link cho học sinh tự ôn ở nhà",
+    "category": "huong-dan",
+    "art": "dien-thoai",
+    "publishedAt": "2026-12-14",
+    "summary": "Học sinh mở bằng điện thoại, không cần tài khoản.",
+    "items": [
+      "cat-banh-phan-so"
+    ],
+    "hasVideo": false,
+    "hasAiContent": false,
+    "status": "published",
+    "body": [
+      "Bấm Chia sẻ ở trang của game, chép link rồi gửi vào nhóm lớp. Học sinh mở link là chơi được.",
+      "Trang không hỏi tên hay lớp của học sinh. Thầy cô muốn biết em nào đã làm thì nhờ các em chụp màn hình kết quả."
+    ]
+  },
+  {
+    "slug": "bai-dang-soan",
+    "title": "Ba cách mở đầu tiết học bằng câu đố",
+    "category": "day-hoc-voi-ai",
+    "art": "vong-quay",
+    "publishedAt": "2026-12-28",
+    "summary": "Bản nháp.",
+    "items": [],
+    "hasVideo": false,
+    "hasAiContent": false,
+    "status": "draft",
+    "body": [
+      "Đang soạn."
+    ]
+  }
+]

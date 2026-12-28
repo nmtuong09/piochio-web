@@ -1,53 +1,7 @@
-@import "tailwindcss";
+/* Không nạp preflight của Tailwind: CSS của bản mẫu dựa trên kiểu mặc định của trình duyệt. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 @import "./tokens.css";
-
-@layer base {
-  body {
-    background: var(--color-white);
-    color: var(--color-ink);
-    font-family: var(--font-sans);
-    line-height: 1.6;
-  }
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-    font-weight: 800;
-    line-height: 1.22;
-    text-wrap: balance;
-  }
-  h1 {
-    font-size: clamp(32px, 4.4vw, 48px);
-  }
-  h2 {
-    font-size: clamp(26px, 3vw, 36px);
-  }
-  h3 {
-    font-size: 21px;
-    font-weight: 700;
-  }
-  :focus-visible {
-    outline: 3px solid var(--color-action);
-    outline-offset: 2px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation: none !important;
-      transition: none !important;
-      scroll-behavior: auto !important;
-    }
-  }
-}
-
-/* Một chỗ định nghĩa khung nội dung: rộng tối đa 1160px. */
-@utility page-width {
-  margin-inline: auto;
-  width: 100%;
-  max-width: var(--container-page);
-  padding-inline: 18px;
-  @variant sm {
-    padding-inline: 24px;
-  }
-}
+@import "./mau/index.css" layer(components);
+@import "./dieu-chinh.css" layer(components);

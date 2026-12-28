@@ -1,0 +1,7 @@
+/* Khu của nhóm: chỗ trình soạn Tiptap và thẻ HTML khác bản mẫu. */
+.soan li p {
+  margin: 0;
+}
+fieldset.o legend {
+  padding: 0;
+}

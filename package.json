@@ -20,12 +20,20 @@
     "deps": "depcruise apps packages scripts --config .dependency-cruiser.cjs",
     "colors": "node scripts/check-colors.ts",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm lint && pnpm deps && pnpm colors && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm lint && pnpm deps && pnpm colors && pnpm test && pnpm build",
+    "shots": "node scripts/chup-man-hinh.ts",
+    "flows": "node scripts/thu-luong.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "2.6.12",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^24.19.5",
+    "@vitejs/plugin-react": "^6.4.0",
     "dependency-cruiser": "18.9.1",
+    "jsdom": "^31.3.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

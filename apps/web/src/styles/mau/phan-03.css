@@ -1,0 +1,230 @@
+/* Bản mẫu, phần 3/20, từ ".timkiem". Giữ nguyên thứ tự khi nạp. */
+.timkiem {
+  display: flex;
+  gap: 8px;
+}
+
+.timkiem input {
+  flex: 1;
+  min-width: 0;
+}
+
+.mo {
+  border-bottom: 1px solid var(--ke);
+  position: relative;
+}
+
+.mo:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: max(12px, calc(50% - 604px));
+  width: 2px;
+  background: var(--color-p-ee9aa5);
+}
+
+.mo .w {
+  display: grid;
+  grid-template-columns: 1.02fr 1fr;
+  gap: 56px;
+  align-items: center;
+  padding-top: 60px;
+  padding-bottom: 64px;
+}
+
+.mo h1 {
+  font-size: clamp(34px, 5.1vw, 58px);
+  line-height: 1.17;
+  letter-spacing: -0.03em;
+}
+
+.mo h1 + p {
+  font-size: 19px;
+  margin: 18px 0 26px;
+  max-width: 30em;
+}
+
+.mo .timkiem input {
+  min-height: 58px;
+  font-size: 17px;
+  border-color: var(--chinh);
+}
+
+.mo .timkiem .nut {
+  min-height: 58px;
+}
+
+.thu {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+}
+
+.thu a {
+  padding: 8px 0;
+}
+
+.choithu {
+  background: var(--color-white);
+  border-radius: 20px;
+  border: 2px solid var(--muc);
+  overflow: hidden;
+}
+
+.choithu .canh {
+  border-bottom: 2px solid var(--muc);
+}
+
+.choithu .duoi {
+  padding: 18px 20px 20px;
+}
+
+.cauhoi {
+  font-weight: 600;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.dapan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.dapan button {
+  min-height: 54px;
+  border-radius: 12px;
+  border: 2px solid var(--ke);
+  background: var(--color-white);
+  font-weight: 600;
+  font-size: 17px;
+  padding: 8px;
+}
+
+.dapan button:hover {
+  border-color: var(--chinh);
+}
+
+.dapan .dung {
+  background: var(--bangnhat);
+  border-color: var(--bang);
+  color: var(--bangdam);
+}
+
+.dapan .sai {
+  background: var(--donhat);
+  border-color: var(--do);
+  color: var(--do);
+}
+
+.phanhoi {
+  min-height: 28px;
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.thuyen {
+  transition: transform 0.7s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.khoi {
+  padding: 60px 0 0;
+}
+
+.khoi > .hang {
+  margin-bottom: 22px;
+}
+
+.cap {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.cap a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  border-radius: var(--r2);
+  padding: 20px;
+  min-height: 164px;
+  text-decoration: none;
+  color: var(--muc);
+  font-weight: 800;
+  font-size: 21px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s;
+}
+
+.cap a:hover {
+  transform: translateY(-3px);
+}
+
+.cap small {
+  display: block;
+  font-weight: 400;
+  font-size: 15px;
+}
+
+.cap svg {
+  position: absolute;
+  right: -6px;
+  bottom: -8px;
+  width: 112px;
+  height: 112px;
+}
+
+.luoi {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px 24px;
+}
+
+.the {
+  position: relative;
+}
+
+.the .bia {
+  border-radius: var(--r2);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--giay2);
+  transition: transform 0.2s;
+}
+
+.the .bia svg {
+  width: 100%;
+  height: 100%;
+}
+
+.the:hover .bia {
+  transform: translateY(-4px);
+}
+
+.the h3 {
+  margin: 12px 0 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.the h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.the h3 a:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.the:hover h3 a {
+  color: var(--chinh);
+}

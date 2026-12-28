@@ -1,0 +1,223 @@
+/* Bản mẫu, phần 1/20, từ "*". Giữ nguyên thứ tự khi nạp. */
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-padding-top: 90px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--giay);
+  color: var(--muc);
+  font: 400 16px / 1.6 var(--f-sans);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(28px, 4vw, 40px);
+}
+
+h2 {
+  font-size: clamp(22px, 2.6vw, 28px);
+}
+
+h3 {
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+a {
+  color: var(--chinh);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--chinh);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.w {
+  max-width: var(--w);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.tay {
+  font-family: var(--f-hand);
+  font-weight: 500;
+}
+
+.phu {
+  color: var(--muc2);
+}
+
+.nho {
+  font-size: 14px;
+}
+
+.dam {
+  font-weight: 600;
+}
+
+.oly {
+  background-color: var(--color-white);
+  background-image:
+    linear-gradient(var(--oly) 1px, transparent 1px),
+    linear-gradient(90deg, var(--oly) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.mau .w {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.mau span.nhom {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.mau button[aria-pressed="true"] {
+  background: var(--color-p-ffc83d);
+  color: var(--color-p-1a2a3f);
+  font-weight: 600;
+}
+
+.dau {
+  border-bottom: 1px solid var(--ke);
+  background: var(--color-white);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.dau .w {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 68px;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--chinh);
+  text-decoration: none;
+  margin-right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.logo svg {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.nhanai {
+  white-space: nowrap;
+}
+
+.dau nav {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+}
+
+.dau nav a {
+  color: var(--muc);
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.dau nav a:hover {
+  background: var(--giay2);
+}
+
+.dau nav a[aria-current] {
+  color: var(--chinh);
+  box-shadow: inset 0 -3px var(--chinh);
+  border-radius: 8px 8px 0 0;
+}
+
+.nutmenu {
+  display: none;
+}
+
+.ava {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bang);
+  color: var(--color-white);
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  text-decoration: none;
+}

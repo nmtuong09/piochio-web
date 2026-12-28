@@ -1,0 +1,235 @@
+/* Bản mẫu, phần 2/20, từ ".nut". Giữ nguyên thứ tự khi nạp. */
+.nut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: var(--r);
+  border: 0;
+  background: var(--chinh);
+  color: var(--color-white);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: inset 0 -3px var(--chinhdam);
+  transition:
+    background 0.15s,
+    transform 0.1s;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.nut:hover {
+  background: var(--chinhdam);
+}
+
+.nut:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.nut.vien {
+  background: var(--color-white);
+  color: var(--chinh);
+  box-shadow: inset 0 0 0 1.5px var(--chinh);
+}
+
+.nut.vien:hover {
+  background: var(--chinhnhat);
+}
+
+.nut.vang {
+  background: var(--vang);
+  color: var(--muc);
+  box-shadow: inset 0 -3px var(--color-p-dfa41a);
+}
+
+.nut.vang:hover {
+  background: var(--color-p-ffd566);
+}
+
+.nut.doi {
+  background: var(--color-white);
+  color: var(--do);
+  box-shadow: inset 0 0 0 1.5px var(--do);
+}
+
+.nut.doi:hover {
+  background: var(--donhat);
+}
+
+.nut.to {
+  min-height: 56px;
+  font-size: 18px;
+  padding: 12px 30px;
+}
+
+.nut.rong {
+  width: 100%;
+}
+
+.nut[disabled] {
+  background: var(--color-p-e3e9f1);
+  color: var(--color-p-657385);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.nut svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.lien {
+  background: none;
+  border: 0;
+  color: var(--chinh);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 10px 4px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.lien.d {
+  color: var(--do);
+}
+
+.hang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.hang.giua {
+  justify-content: space-between;
+}
+
+.o {
+  display: block;
+  margin-bottom: 22px;
+}
+
+.o > span,
+.nhan {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.o small,
+.goiy {
+  display: block;
+  color: var(--muc2);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="search"],
+input[type="url"],
+input[type="number"],
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-p-a2b0c2);
+  border-radius: var(--r);
+  background: var(--color-white);
+}
+
+textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 3px solid var(--chinh);
+  outline-offset: 0;
+  border-color: var(--chinh);
+}
+
+::placeholder {
+  color: var(--color-p-6c7a8c);
+}
+
+.sai input,
+.sai textarea,
+.sai select {
+  border-color: var(--do);
+}
+
+.loi {
+  color: var(--do);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.tich {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 8px 0;
+  min-height: 44px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  accent-color: var(--chinh);
+  flex: none;
+}
+
+.chon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chon label {
+  position: relative;
+  cursor: pointer;
+}
+
+.chon input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.chon span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--color-p-a2b0c2);
+  border-radius: var(--r);
+  background: var(--color-white);
+  font-weight: 600;
+}
+
+.chon input:checked + span {
+  background: var(--chinhnhat);
+  border-color: var(--chinh);
+  color: var(--chinhdam);
+  box-shadow: inset 0 0 0 1px var(--chinh);
+}
+
+.chon input:focus-visible + span {
+  outline: 3px solid var(--chinh);
+  outline-offset: 2px;
+}

@@ -1,0 +1,99 @@
+/* Bản mẫu, phần 20/20, từ ".mucde". Giữ nguyên thứ tự khi nạp. */
+.mucde {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--chinhnhat);
+  color: var(--chinhdam);
+  border-radius: 999px;
+  padding: 1px 10px;
+  white-space: nowrap;
+}
+
+.dekt .cau {
+  margin: 18px 0;
+}
+
+.dekt .cau ul {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 24px;
+}
+
+.dekt [contenteditable] {
+  margin-left: 0;
+}
+
+.dapande {
+  border-top: 2px dashed var(--ke);
+  margin-top: 30px;
+}
+
+.bangda {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bangda li {
+  background: var(--giay2);
+  border-radius: 10px;
+  padding: 6px 14px;
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .cc4 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ccphim .cc {
+    grid-template-columns: minmax(0, 260px) 1fr;
+  }
+  .ccphim .cc dl {
+    grid-column: 1 / -1;
+    margin: 0 10px;
+  }
+  .ccphim .cc .bam {
+    margin: 0 10px 8px;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 720px) {
+  .cc4 {
+    grid-template-columns: 1fr;
+  }
+  .ccphim .cc {
+    display: flex;
+    padding: 12px 12px 22px;
+    align-items: stretch;
+  }
+  .ccphim .cc h3 {
+    margin: 8px 10px 0;
+  }
+  .ccphim .cc .bam {
+    align-self: flex-start;
+  }
+  .dekt .cau ul {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .dauCC .w > .banvo,
+  .dauCC .w > svg {
+    display: none;
+  }
+  .dauCC .w > div:first-child {
+    padding: 34px 0 30px;
+  }
+  .nhaycc a {
+    font-size: 17px;
+    padding: 9px 16px;
+  }
+}

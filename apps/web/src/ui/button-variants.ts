@@ -1,17 +1,17 @@
 import { cva } from "class-variance-authority";
 
-/* Đủ cho khung chung. Bộ trạng thái đầy đủ của Button làm ở G1.1. */
-export const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center rounded-full px-6 py-2 text-center font-display text-lg font-bold leading-snug no-underline",
-  {
-    variants: {
-      variant: {
-        primary:
-          "bg-action text-white shadow-[0_4px_0_var(--color-action-dark)] hover:bg-action-dark active:translate-y-0.5",
-        outline:
-          "bg-white text-action shadow-[inset_0_0_0_2px_var(--color-action)] hover:bg-action-tint",
-      },
+/** Nút theo tên lớp của bản mẫu (styles/mau). `text` là nút trông như liên kết. */
+export const buttonVariants = cva("", {
+  variants: {
+    variant: {
+      primary: "nut",
+      outline: "nut vien",
+      yellow: "nut vang",
+      danger: "nut doi",
+      text: "lien",
     },
-    defaultVariants: { variant: "primary" },
+    size: { normal: "", large: "to" },
+    wide: { true: "rong", false: "" },
   },
-);
+  defaultVariants: { variant: "primary", size: "normal", wide: false },
+});

@@ -1,0 +1,235 @@
+/* Bản mẫu, phần 5/20, từ ".loc fieldset". Giữ nguyên thứ tự khi nạp. */
+.loc fieldset {
+  border: 0;
+  border-top: 1px solid var(--ke);
+  padding: 16px 0;
+}
+
+.loc fieldset:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.loc legend {
+  font-weight: 800;
+  padding: 0;
+  float: left;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.loc legend + * {
+  clear: both;
+}
+
+.loc label {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  min-height: 40px;
+  align-items: center;
+}
+
+.loc label input {
+  margin: 0;
+}
+
+.loc label small {
+  color: var(--muc2);
+  margin-left: auto;
+}
+
+.dachon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dachon .v {
+  border: 0;
+  background: var(--chinhnhat);
+  color: var(--chinhdam);
+  border-radius: 8px;
+  padding: 6px 12px;
+  min-height: 40px;
+  font-weight: 600;
+}
+
+.thanhcho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 22px;
+}
+
+.thanhcho select {
+  width: auto;
+  min-height: 44px;
+}
+
+.nutloc {
+  display: none;
+}
+
+.trang {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 44px;
+}
+
+.trang :is(a, button) {
+  min-width: 46px;
+  min-height: 46px;
+  border-radius: var(--r);
+  border: 1.5px solid var(--ke);
+  background: var(--color-white);
+  font-weight: 600;
+}
+
+.trang [aria-current] {
+  background: var(--chinh);
+  color: var(--color-white);
+  border-color: var(--chinh);
+}
+
+.trong {
+  text-align: center;
+  padding: 56px 24px;
+  border-radius: var(--r2);
+  border: 1px solid var(--ke);
+}
+
+.trong svg {
+  width: 170px;
+  margin: 0 auto 18px;
+}
+
+.trong p {
+  max-width: 32em;
+  margin: 8px auto 20px;
+  color: var(--muc2);
+}
+
+.trong .hang {
+  justify-content: center;
+}
+
+.xuong {
+  border-radius: var(--r2);
+  background: linear-gradient(
+    100deg,
+    var(--color-p-ecf0f6) 40%,
+    var(--color-p-f6f9fd) 50%,
+    var(--color-p-ecf0f6) 60%
+  );
+  background-size: 300% 100%;
+  animation: x 1.6s infinite;
+}
+
+@keyframes x {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.ct {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0 48px;
+  align-items: start;
+  padding-top: 18px;
+  grid-template-rows: auto 1fr;
+}
+
+.ct .tin {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.ct .than {
+  grid-column: 1;
+}
+
+.ct .anh {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.ct .anh svg {
+  width: 100%;
+}
+
+.anhnho {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.anhnho button {
+  border: 2px solid var(--ke);
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 0;
+  width: 92px;
+  background: var(--color-white);
+}
+
+.anhnho [aria-current] {
+  border-color: var(--chinh);
+}
+
+.ct h1 {
+  margin: 10px 0 12px;
+}
+
+.ct .mota {
+  font-size: 18px;
+  color: var(--muc2);
+}
+
+.nhanvo {
+  border: 2px solid var(--chinh);
+  border-radius: 14px;
+  padding: 5px;
+  margin: 24px 0;
+  background: var(--color-white);
+}
+
+.nhanvo dl {
+  border: 1px solid var(--chinh);
+  border-radius: 9px;
+  margin: 0;
+  padding: 10px 18px;
+}
+
+.nhanvo dl > div {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1.5px dotted var(--color-p-8aa8d0);
+}
+
+.nhanvo dl > div:last-child {
+  border: 0;
+}
+
+.nhanvo dt {
+  color: var(--chinh);
+  font-weight: 600;
+  flex: 0 0 88px;
+}
+
+.nhanvo dd {
+  margin: 0;
+}
+
+.nhanvo .tay {
+  font-size: 16.5px;
+}

@@ -1,0 +1,224 @@
+/* Bản mẫu, phần 13/20, từ ".bangmau .dautrang". Giữ nguyên thứ tự khi nạp. */
+.bangmau .dautrang {
+  padding: 34px 0 30px;
+}
+
+.bangmau .dautrang p {
+  color: var(--muc);
+  font-size: 17px;
+}
+
+.bangmau .w > svg {
+  width: 270px;
+  flex: none;
+  margin-bottom: -2px;
+}
+
+.chocap {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 26px 0 30px;
+}
+
+.chocap label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--mm);
+  border-radius: 22px;
+  padding: 8px 16px 8px 10px;
+  cursor: pointer;
+  font: 700 22px var(--f-display);
+  line-height: 1.1;
+}
+
+.chocap label:hover {
+  background: var(--m);
+}
+
+.chocap input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.chocap svg {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--m);
+  flex: none;
+}
+
+.chocap small {
+  display: block;
+  font: 400 14px var(--f-sans);
+}
+
+.chocap label:has(:checked) {
+  background: var(--m);
+  box-shadow: inset 0 0 0 3px var(--muc);
+}
+
+.chocap label:has(:focus-visible) {
+  outline: 3px solid var(--chinh);
+  outline-offset: 3px;
+}
+
+.chocap :checked ~ svg {
+  background: var(--color-white);
+}
+
+.loc legend {
+  font: 700 20px var(--f-display);
+}
+
+.cho .timkiem input {
+  border-radius: 999px;
+  padding-left: 22px;
+}
+
+.trang :is(a, button) {
+  border-radius: 50%;
+}
+
+.nut3 a {
+  border-radius: 999px;
+  border-width: 2px;
+}
+
+.trong {
+  border: 0;
+  background: var(--giay2);
+  border-radius: 30px;
+  padding: 36px 24px 44px;
+}
+
+.trong .banvo {
+  width: 170px;
+  margin: 0 auto 10px;
+}
+
+.ctnen {
+  background: var(--mm);
+}
+
+.ctnen .vun {
+  padding-top: 20px;
+}
+
+.ctnen .ct {
+  padding: 18px 0 40px;
+  grid-template-rows: auto;
+}
+
+.ctnen .ct .tin {
+  grid-row: auto;
+}
+
+.ct .anh {
+  position: relative;
+  border-radius: 28px;
+}
+
+.ct .anh a,
+.ct .anh button {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  width: 100%;
+}
+
+.ct .anh i {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--color-white);
+  display: grid;
+  place-items: center;
+  color: var(--chinh);
+  box-shadow: 0 5px 0 var(--color-p-27-42-74-25);
+  transition: transform 0.15s;
+}
+
+.ct .anh a:hover i {
+  transform: scale(1.08);
+}
+
+.ct .anh i svg {
+  width: 46px;
+}
+
+.ct h1 {
+  font-size: clamp(34px, 4.6vw, 54px);
+  line-height: 1.1;
+}
+
+.ct .mota {
+  color: var(--muc);
+}
+
+.nhanvo {
+  border-radius: 22px;
+  border-width: 3px;
+  padding: 6px;
+}
+
+.nhanvo dl {
+  border-radius: 15px;
+}
+
+.choi {
+  background: var(--m, var(--color-p-8fd8ff));
+}
+
+.choi .thanh h1 {
+  color: var(--muc);
+  font-size: 24px;
+}
+
+.choi .thanh a,
+.choi .thanh button,
+.choi .day button {
+  background: var(--color-white);
+  color: var(--muc);
+  border-radius: 999px;
+  font-family: inherit;
+}
+
+.choi .day {
+  color: var(--muc);
+}
+
+.choi :focus-visible {
+  outline-color: var(--chinh);
+}
+
+.san {
+  border-radius: 30px;
+  position: relative;
+  overflow: hidden auto;
+}
+
+.san .cauhoi {
+  font-size: clamp(26px, 3.4vw, 38px) !important;
+  text-align: center;
+}
+
+.san .dapan button {
+  min-height: 76px;
+  font-size: 27px;
+}
+
+.san .diem {
+  font: 700 20px var(--f-display);
+}

@@ -1,0 +1,235 @@
+/* Bản mẫu, phần 15/20, từ "@media (max-width: 720px)". Giữ nguyên thứ tự khi nạp. */
+@media (max-width: 720px) {
+  .dau .w {
+    height: 62px;
+  }
+  .dau nav.mo2 {
+    top: 62px;
+  }
+  .logo {
+    font-size: 26px;
+  }
+  .logo svg {
+    width: 32px;
+    height: 32px;
+  }
+  .hero .w {
+    padding-top: 32px;
+  }
+  .hero h1 + p {
+    font-size: 17px;
+  }
+  .hero > svg {
+    height: 250px;
+  }
+  .cap {
+    gap: 12px;
+  }
+  .cap a {
+    padding: 14px 14px 0;
+    font-size: 24px;
+    border-radius: 22px;
+    min-height: 0;
+  }
+  .cap svg {
+    width: 100%;
+    height: auto;
+  }
+  .cap small {
+    font-size: 14px;
+  }
+  .khoi {
+    padding-top: 52px;
+  }
+  .dai {
+    margin-top: 52px;
+    padding: 40px 0;
+  }
+  .dai .ban svg {
+    width: 112px;
+  }
+  .ai3 {
+    gap: 14px;
+  }
+  .ai3 > div,
+  .ai3 > div:first-child {
+    padding: 22px 20px 0;
+  }
+  .ai3 > div svg {
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .bangden {
+    padding: 26px 20px;
+    border-width: 9px;
+  }
+  .bangmau .w > svg {
+    display: none;
+  }
+  .bangmau .dautrang {
+    padding: 26px 0;
+  }
+  .chocap {
+    gap: 10px;
+    margin: 18px 0 22px;
+  }
+  .chocap label {
+    font-size: 18px;
+    padding: 6px 10px 6px 6px;
+    gap: 8px;
+  }
+  .chocap svg {
+    width: 44px;
+    height: 44px;
+  }
+  .chocap small {
+    font-size: 13px;
+  }
+  .ctnen .ct {
+    padding-bottom: 26px;
+  }
+  .san .dapan button {
+    font-size: 21px;
+    min-height: 66px;
+  }
+  .traloi .banvo {
+    width: 76px;
+  }
+  .san {
+    border-radius: 22px;
+  }
+  .nut.to {
+    font-size: 19px;
+    padding: 10px 26px;
+  }
+  .chantren {
+    height: 60px;
+    margin-top: 60px;
+  }
+  .bai h3,
+  .bai.ngang h3 {
+    font-size: 19px;
+  }
+  .bai.lon h3 {
+    font-size: 26px;
+  }
+}
+
+.bia img,
+.anh img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ct .anh {
+  aspect-ratio: 16 / 10;
+}
+
+.goc.thu {
+  left: auto;
+  right: 10px;
+  background: var(--vang);
+}
+
+.nhanthu {
+  background: var(--vang);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 2px 12px;
+}
+
+.anhnho button {
+  border-radius: 16px;
+  width: 112px;
+  aspect-ratio: 16 / 10;
+  border-width: 3px;
+}
+
+.anhnho img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.phongtn {
+  margin-top: 72px;
+  background: var(--color-p-17304a);
+  color: var(--color-white);
+  padding: 0 0 60px;
+}
+
+.dautn {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.dautn > div {
+  padding: 52px 0 30px;
+}
+
+.dautn h2 {
+  font-size: clamp(32px, 4.4vw, 52px);
+}
+
+.dautn p {
+  font-size: 18px;
+  margin-top: 6px;
+}
+
+.dautn svg {
+  width: 190px;
+  flex: none;
+}
+
+.phongtn + .dai {
+  margin-top: 0;
+}
+
+.haitn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+
+.haitn a {
+  color: var(--color-white);
+  text-decoration: none;
+  background: var(--color-p-234663);
+  border-radius: 28px;
+  padding: 12px 12px 22px;
+  transition: transform 0.18s;
+}
+
+.haitn a:hover {
+  transform: translateY(-5px);
+}
+
+.haitn a > div {
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--color-p-0f1d28);
+}
+
+.haitn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.haitn h3 {
+  font-size: 27px;
+  margin: 16px 12px 2px;
+}
+
+.haitn p {
+  margin: 0 12px;
+  color: var(--color-p-dceaf5);
+}

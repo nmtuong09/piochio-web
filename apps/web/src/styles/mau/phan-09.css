@@ -1,0 +1,102 @@
+/* Bản mẫu, phần 9/20, từ "@media (max-width: 1000px)". Giữ nguyên thứ tự khi nạp. */
+@media (max-width: 1000px) {
+  .mo .w {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding-top: 44px;
+  }
+  .luoi {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ct,
+  .dn,
+  .gan {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .cap {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bangden {
+    grid-template-columns: 1fr;
+  }
+  .luot {
+    position: static;
+  }
+  .mh {
+    grid-template-columns: 1fr 1fr;
+  }
+  .gan .luot {
+    order: -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .cho {
+    grid-template-columns: 1fr;
+  }
+  .loc {
+    display: none;
+  }
+  .loc.mo2 {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: var(--color-white);
+    z-index: 50;
+    overflow: auto;
+    padding: 20px 20px 100px;
+  }
+  .loc .cuoi {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-white);
+    border-top: 1px solid var(--ke);
+    padding: 12px 20px;
+  }
+  .nutloc {
+    display: inline-flex;
+  }
+  .nh {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-top: 14px;
+  }
+  .nh aside {
+    position: static;
+    display: flex;
+    overflow: auto;
+    gap: 6px;
+  }
+  .nh aside a {
+    white-space: nowrap;
+    gap: 8px;
+  }
+  .blog3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1000px) {
+  .ct .tin,
+  .ct .than {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .ct {
+    grid-template-rows: none !important;
+    gap: 0;
+  }
+  .ct .tin {
+    margin-top: 22px;
+  }
+}
+
+@media (min-width: 901px) {
+  .loc .cuoi,
+  .loc .daumo {
+    display: none;
+  }
+}

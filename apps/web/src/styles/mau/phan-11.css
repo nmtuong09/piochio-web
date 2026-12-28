@@ -1,0 +1,231 @@
+/* Bản mẫu, phần 11/20, từ ".logo svg". Giữ nguyên thứ tự khi nạp. */
+.logo svg {
+  width: 36px;
+  height: 36px;
+}
+
+.nut {
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 var(--chinhdam);
+  padding: 8px 24px;
+  line-height: 1.3;
+}
+
+.nut:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--chinhdam);
+}
+
+.nut.to {
+  font-size: 21px;
+  padding: 10px 34px;
+}
+
+.nut.vien {
+  box-shadow: inset 0 0 0 2px var(--chinh);
+}
+
+.nut.vien:active {
+  box-shadow: inset 0 0 0 2px var(--chinh);
+}
+
+.nut.vang {
+  box-shadow: 0 4px 0 var(--color-p-d99a00);
+}
+
+.nut.doi {
+  box-shadow: inset 0 0 0 2px var(--do);
+}
+
+.dau .w {
+  height: 72px;
+}
+
+.dau nav a {
+  border-radius: 999px;
+  font-size: 17px;
+}
+
+.dau nav a[aria-current] {
+  border-radius: 999px;
+  box-shadow: none;
+  background: var(--chinhnhat);
+}
+
+.goc {
+  border-radius: 999px;
+}
+
+.nhanai {
+  border-radius: 999px;
+}
+
+.mn {
+  --m: var(--mn);
+  --mm: var(--mnn);
+}
+
+.th {
+  --m: var(--th);
+  --mm: var(--thn);
+}
+
+.cs {
+  --m: var(--cs);
+  --mm: var(--csn);
+}
+
+.pt {
+  --m: var(--pt);
+  --mm: var(--ptn);
+}
+
+.lv {
+  --m: var(--lv);
+  --mm: var(--lvn);
+}
+
+.hero {
+  background: var(--color-shared);
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero .w {
+  padding-top: 54px;
+}
+
+.hero h1 {
+  font-size: clamp(42px, 7vw, 84px);
+  line-height: 1.12;
+}
+
+.hero h1 + p {
+  font-size: 20px;
+  margin: 10px auto 24px;
+  max-width: 32em;
+}
+
+.hero .timkiem {
+  max-width: 620px;
+  margin: 0 auto;
+  background: var(--color-white);
+  border-radius: 999px;
+  padding: 7px;
+}
+
+.hero .timkiem input {
+  border: 0;
+  background: none;
+  min-height: 52px;
+  font-size: 18px;
+  padding-left: 22px;
+  border-radius: 999px;
+}
+
+.hero .timkiem .nut {
+  min-height: 52px;
+}
+
+.hero .thu {
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.hero .thu a {
+  color: var(--muc);
+  font-weight: 600;
+}
+
+.hero > svg {
+  width: 100%;
+  height: clamp(250px, 27vw, 400px);
+  margin-top: -14px;
+}
+
+.hero .cobay {
+  animation: lac 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@keyframes lac {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.cap {
+  gap: 20px;
+}
+
+.cap a {
+  background: var(--m);
+  border-radius: 28px;
+  min-height: 250px;
+  padding: 20px 24px 0;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.cap small {
+  font: 600 16px var(--f-sans);
+  margin-top: 4px;
+}
+
+.cap a:hover {
+  transform: translateY(-6px) rotate(-0.6deg);
+}
+
+.cap svg {
+  position: static;
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+}
+
+.dai {
+  margin-top: 72px;
+  background: var(--color-p-8fd8ff);
+  padding: 58px 0;
+}
+
+.dai .w {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.dai h2 {
+  font-size: clamp(32px, 4.4vw, 52px);
+}
+
+.dai p.lead {
+  font-size: 18px;
+  margin: 10px 0 22px;
+  max-width: 24em;
+}
+
+.dai .ban {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.dai .ban svg {
+  width: 170px;
+  flex: none;
+}
+
+.choithu {
+  border: 0;
+  border-radius: 30px;
+  box-shadow: 0 8px 0 var(--color-p-4fa9db);
+}

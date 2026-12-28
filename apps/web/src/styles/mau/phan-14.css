@@ -1,0 +1,199 @@
+/* Bản mẫu, phần 14/20, từ ".traloi". Giữ nguyên thứ tự khi nạp. */
+.traloi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 112px;
+}
+
+.traloi .banvo {
+  width: 104px;
+  flex: none;
+}
+
+.traloi .phanhoi {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+}
+
+.traloi .phanhoi b {
+  font: 800 30px var(--f-display);
+  display: block;
+  line-height: 1.1;
+}
+
+.nhay {
+  animation: nhay 0.5s 3;
+}
+
+@keyframes nhay {
+  50% {
+    transform: translateY(-14px) rotate(4deg);
+  }
+}
+
+.phao {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.phao i {
+  position: absolute;
+  top: -20px;
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+  animation: roi 1.8s ease-in forwards;
+}
+
+@keyframes roi {
+  to {
+    transform: translateY(900px) rotate(720deg);
+  }
+}
+
+.hinh button {
+  border: 0;
+  background: var(--giay2);
+  border-radius: 34px;
+}
+
+.hinh button:nth-child(1) {
+  background: var(--color-shared-tint);
+}
+
+.hinh button:nth-child(2) {
+  background: var(--color-tieu-hoc-tint);
+}
+
+.hinh button:nth-child(3) {
+  background: var(--color-thpt-tint);
+}
+
+.haimat {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 56px;
+  align-items: start;
+}
+
+.haimat aside {
+  position: sticky;
+  top: 96px;
+  background: var(--cs);
+  border-radius: 30px;
+  padding: 26px 24px 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.haimat aside svg {
+  width: 100%;
+}
+
+.chon span {
+  border-radius: 999px;
+  border-width: 2px;
+}
+
+.bao {
+  border-radius: 20px;
+}
+
+.dn .tranh {
+  border-radius: 32px;
+}
+
+.luot {
+  border: 0;
+  background: var(--lvn);
+  border-radius: 26px;
+}
+
+.luot .cham i {
+  background: var(--color-white);
+  height: 18px;
+  border-radius: 9px;
+}
+
+.nh aside a {
+  border-radius: 999px;
+  padding: 11px 18px;
+}
+
+.viec > li {
+  border-radius: 22px;
+  border-width: 2px;
+}
+
+.phanf {
+  border-top: 3px dotted var(--color-p-b9d0ee);
+}
+
+.giaoan {
+  border-radius: 26px;
+}
+
+.dangsoan .banvo {
+  width: 210px;
+  margin: 0 auto;
+  animation: nhay 1s infinite;
+}
+
+.vach {
+  height: 16px;
+  border-radius: 9px;
+}
+
+dialog {
+  border-radius: 30px;
+}
+
+.toast {
+  border-radius: 999px;
+}
+
+.dungngay {
+  border: 0;
+  background: var(--mm, var(--csn));
+  border-radius: 26px;
+}
+
+.bia2 {
+  border-radius: 30px;
+}
+
+.video {
+  border-radius: 28px;
+}
+
+.mh section {
+  background: var(--giay2);
+  border-radius: 24px;
+  padding: 20px 22px;
+}
+
+@media (max-width: 1000px) {
+  .dai .w,
+  .haimat {
+    grid-template-columns: 1fr;
+  }
+  .haimat aside {
+    display: none;
+  }
+  .chocap {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cap a {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .dau nav a[aria-current] {
+    background: var(--chinhnhat);
+  }
+}

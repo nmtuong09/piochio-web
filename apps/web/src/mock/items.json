@@ -1,0 +1,801 @@
+[
+  {
+    "slug": "phong-thi-nghiem-luc",
+    "title": "Phòng thí nghiệm lực",
+    "type": "app",
+    "appGroup": "lab",
+    "toolKey": null,
+    "art": "luc",
+    "images": [],
+    "summary": "Đổi độ dốc, ma sát, khối lượng rồi buông tay xem vật trượt thế nào.",
+    "description": [
+      "Ba thí nghiệm: mặt nghiêng, tấm ván trên hai gối, thả rơi và nảy. Các lực hiện bằng mũi tên kèm số đo.",
+      "Học sinh chọn dự đoán trước, rồi mới bấm cho chạy. Có chế độ chiếu chậm 4 lần để cả lớp cùng nhìn."
+    ],
+    "grades": [
+      "thcs",
+      "thpt"
+    ],
+    "subjects": [
+      "khtn",
+      "ly"
+    ],
+    "areas": [],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 265,
+    "publishedAt": "2026-12-27",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": false,
+    "betaSubject": "Vật lí",
+    "player": "anh",
+    "quiz": null,
+    "photo": "luc-full",
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "phong-thi-nghiem-dia-hinh",
+    "title": "Phòng thí nghiệm địa hình",
+    "type": "app",
+    "appGroup": "lab",
+    "toolKey": null,
+    "art": "dai",
+    "images": [
+      "dai",
+      "dia"
+    ],
+    "summary": "Xoay núi 3D, cắt lớp, đọc đường đồng mức và các đai theo độ cao.",
+    "description": [
+      "Hai phần: các đai theo độ cao ở vùng Phan Xi Păng, và đọc bản đồ với núi đơn, núi đôi.",
+      "Học sinh viết dự đoán, khóa lại, rồi mới tách núi ra đo. Có nút xuất bài dạy cho thầy cô."
+    ],
+    "grades": [
+      "thcs"
+    ],
+    "subjects": [
+      "sudia"
+    ],
+    "areas": [],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 231,
+    "publishedAt": "2026-12-27",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": false,
+    "betaSubject": "Địa lí",
+    "player": "anh",
+    "quiz": null,
+    "photo": "dai-full",
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "cho-ban-an",
+    "title": "Cho bạn ăn",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "x-an",
+    "images": [],
+    "summary": "Bé lấy đúng số quả cho bạn siêu nhân. Có lời đọc, sai thì được gợi ý.",
+    "description": [
+      "Bé tự tay kéo từng quả vào đĩa, không phải chọn đáp án nên không đoán mò được.",
+      "Không thua, không đếm ngược. Bé lấy sai thì được nhắc, rồi máy làm mẫu."
+    ],
+    "grades": [
+      "mam-non"
+    ],
+    "subjects": [],
+    "areas": [
+      "nhan-thuc"
+    ],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 214,
+    "publishedAt": "2026-12-27",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": false,
+    "betaSubject": "mầm non",
+    "player": "anh",
+    "quiz": null,
+    "photo": "x-an",
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "goi-ban-len-thuyen",
+    "title": "Gọi bạn lên thuyền",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "x-thuyen",
+    "images": [],
+    "summary": "Đếm đủ số bạn rồi mời lên thuyền ra khơi.",
+    "description": [
+      "Cùng luyện đếm như trò Cho bạn ăn nhưng khác cách chơi. Bé làm được ở cả hai trò thì mới chắc là đã hiểu."
+    ],
+    "grades": [
+      "mam-non"
+    ],
+    "subjects": [],
+    "areas": [
+      "nhan-thuc"
+    ],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 166,
+    "publishedAt": "2026-12-27",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": false,
+    "betaSubject": "mầm non",
+    "player": "anh",
+    "quiz": null,
+    "photo": "x-thuyen",
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "nhay-tung-o",
+    "title": "Nhảy từng ô tới đích",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "x-nhay",
+    "images": [],
+    "summary": "Bé đưa bạn sóc nhảy đúng số ô để về nhà.",
+    "description": [
+      "Mỗi lần chạm là một bước nhảy, bé vừa nhảy vừa đếm theo lời đọc."
+    ],
+    "grades": [
+      "mam-non"
+    ],
+    "subjects": [],
+    "areas": [
+      "nhan-thuc"
+    ],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 143,
+    "publishedAt": "2026-12-27",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": false,
+    "betaSubject": "mầm non",
+    "player": "anh",
+    "quiz": null,
+    "photo": "x-nhay",
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "xuong-tro-choi",
+    "title": "Xưởng game",
+    "type": "app",
+    "appGroup": "ai_tool",
+    "toolKey": "game-workshop",
+    "art": "x-nhanvat",
+    "images": [],
+    "summary": "Cô gõ một câu, máy chọn ba trò từ kho 105 bài cho trẻ 3 đến 6 tuổi.",
+    "description": [
+      "Ví dụ cô gõ “Đếm 5 quả táo cùng siêu nhân”, máy đưa ra ba trò cùng luyện đếm, mỗi trò một cách chơi. Cô chơi thử, chỉnh số lượng rồi mở cho trẻ.",
+      "AI chỉ chọn và lắp từ kho có sẵn, không tự nghĩ ra trò. Nhân vật do nhóm tự vẽ."
+    ],
+    "grades": [
+      "mam-non"
+    ],
+    "subjects": [],
+    "areas": [
+      "nhan-thuc",
+      "ngon-ngu"
+    ],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 0,
+    "publishedAt": "2026-12-27",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": true,
+    "betaSubject": "mầm non",
+    "player": "anh",
+    "quiz": null,
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "dua-thuyen-hang-dang-thuc",
+    "title": "Đua thuyền hằng đẳng thức",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "dua-thuyen",
+    "images": [],
+    "summary": "Trả lời đúng thì thuyền tiến. Ôn ba hằng đẳng thức đầu trong 10 phút.",
+    "description": [
+      "Mỗi câu đúng đưa thuyền tiến một chặng. Sai thì thuyền đứng yên và hiện cách làm đúng, để cả lớp cùng xem lại.",
+      "Chiếu lên màn hình cho cả lớp trả lời, hoặc gửi link để học sinh tự ôn ở nhà."
+    ],
+    "grades": [
+      "thcs"
+    ],
+    "subjects": [
+      "toan"
+    ],
+    "areas": [],
+    "purposes": [
+      "day",
+      "on"
+    ],
+    "useCount": 342,
+    "publishedAt": "2026-12-22",
+    "status": "published",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": "thuyen",
+    "quiz": null,
+    "photo": null,
+    "file": null,
+    "guide": "choi-dua-thuyen"
+  },
+  {
+    "slug": "ban-be-hinh-khoi",
+    "title": "Bạn bè hình khối",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "hinh-khoi",
+    "images": [],
+    "summary": "Bé nghe tên khối rồi chạm vào khối đúng. Nút to, không cần biết đọc.",
+    "description": [
+      "Ba khối quen thuộc: khối vuông, khối cầu, khối trụ. Bé chạm đúng thì khối nhảy lên, chạm sai thì được thử lại."
+    ],
+    "grades": [
+      "mam-non"
+    ],
+    "subjects": [],
+    "areas": [
+      "nhan-thuc"
+    ],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 287,
+    "publishedAt": "2026-12-21",
+    "status": "published",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": "hinh",
+    "quiz": null,
+    "photo": null,
+    "file": null,
+    "guide": "ban-be-hinh-khoi"
+  },
+  {
+    "slug": "cat-banh-phan-so",
+    "title": "Cắt bánh phân số",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "phan-so",
+    "images": [],
+    "summary": "Nhìn phần bánh còn lại, chọn phân số đúng.",
+    "description": [],
+    "grades": [
+      "tieu-hoc",
+      "thcs"
+    ],
+    "subjects": [
+      "toan"
+    ],
+    "areas": [],
+    "purposes": [
+      "day",
+      "on"
+    ],
+    "useCount": 198,
+    "publishedAt": "2026-12-20",
+    "status": "published",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": "quiz",
+    "quiz": "ps",
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "vong-quay-goi-so",
+    "title": "Vòng quay gọi số thứ tự",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "vong-quay",
+    "images": [],
+    "summary": "Quay để gọi học sinh lên bảng theo số thứ tự, không cần nhập tên.",
+    "description": [],
+    "grades": [
+      "tieu-hoc",
+      "thcs",
+      "thpt"
+    ],
+    "subjects": [
+      "khac"
+    ],
+    "areas": [],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 176,
+    "publishedAt": "2026-12-19",
+    "status": "published",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": "quay",
+    "quiz": null,
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "phieu-on-toan-8-chuong-1",
+    "title": "Phiếu ôn Toán 8: Đa thức",
+    "type": "material",
+    "appGroup": null,
+    "toolKey": null,
+    "art": "phieu",
+    "images": [],
+    "summary": "20 câu từ dễ đến khó, có đáp án ở trang cuối. Sửa được bằng Word.",
+    "description": [
+      "Phiếu gồm 12 câu trắc nghiệm và 8 câu tự luận. Đáp án và cách chấm nằm ở trang riêng để thầy cô tách khi in."
+    ],
+    "grades": [
+      "thcs"
+    ],
+    "subjects": [
+      "toan"
+    ],
+    "areas": [],
+    "purposes": [
+      "on",
+      "de"
+    ],
+    "useCount": 154,
+    "publishedAt": "2026-12-18",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": null,
+    "quiz": null,
+    "photo": null,
+    "file": {
+      "kind": "DOCX",
+      "size": "1,2 MB"
+    },
+    "guide": null
+  },
+  {
+    "slug": "cau-ca-ghep-van",
+    "title": "Câu cá ghép vần",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "cau-chu",
+    "images": [],
+    "summary": "Câu con cá mang tiếng đúng với vần cô đọc.",
+    "description": [],
+    "grades": [
+      "tieu-hoc"
+    ],
+    "subjects": [
+      "van"
+    ],
+    "areas": [],
+    "purposes": [
+      "day",
+      "on"
+    ],
+    "useCount": 121,
+    "publishedAt": "2026-12-17",
+    "status": "published",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": "quiz",
+    "quiz": "van",
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "slide-thoi-tiet-cho-be",
+    "title": "Slide: Hôm nay trời thế nào?",
+    "type": "material",
+    "appGroup": null,
+    "toolKey": null,
+    "art": "thoi-tiet",
+    "images": [],
+    "summary": "12 trang hình lớn về thời tiết: nắng, mưa, gió.",
+    "description": [],
+    "grades": [
+      "mam-non"
+    ],
+    "subjects": [],
+    "areas": [
+      "nhan-thuc",
+      "ngon-ngu"
+    ],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 98,
+    "publishedAt": "2026-12-16",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": null,
+    "quiz": null,
+    "photo": null,
+    "file": {
+      "kind": "PPTX",
+      "size": "8,4 MB"
+    },
+    "guide": null
+  },
+  {
+    "slug": "the-tu-trai-cay",
+    "title": "Thẻ từ trái cây",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "the-tu",
+    "images": [],
+    "summary": "Xem hình, chọn từ tiếng Anh đúng.",
+    "description": [],
+    "grades": [
+      "tieu-hoc",
+      "thcs"
+    ],
+    "subjects": [
+      "anh"
+    ],
+    "areas": [],
+    "purposes": [
+      "day",
+      "on"
+    ],
+    "useCount": 87,
+    "publishedAt": "2026-12-15",
+    "status": "published",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": "quiz",
+    "quiz": "anh",
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "ke-chuyen-theo-tranh",
+    "title": "Kể chuyện theo tranh: Đêm trong rừng",
+    "type": "material",
+    "appGroup": null,
+    "toolKey": null,
+    "art": "ke-chuyen",
+    "images": [],
+    "summary": "8 tranh khổ lớn và gợi ý câu hỏi cho giờ kể chuyện.",
+    "description": [],
+    "grades": [
+      "mam-non"
+    ],
+    "subjects": [],
+    "areas": [
+      "ngon-ngu",
+      "tham-my"
+    ],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 52,
+    "publishedAt": "2026-12-13",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": null,
+    "quiz": null,
+    "photo": null,
+    "file": {
+      "kind": "PDF",
+      "size": "5,1 MB"
+    },
+    "guide": null
+  },
+  {
+    "slug": "ke-hoach-bai-day-thcs",
+    "title": "Mẫu soạn kế hoạch bài dạy THCS",
+    "type": "app",
+    "appGroup": "ai_tool",
+    "toolKey": "lesson",
+    "art": "soan-bai",
+    "images": [],
+    "summary": "Điền tên bài, AI soạn theo khung Công văn 5512, sửa rồi tải file Word.",
+    "description": [
+      "Thầy cô chọn môn, lớp, bộ sách và tên bài. AI soạn bản nháp có đủ mục tiêu, thiết bị, bốn hoạt động. Thầy cô sửa ngay trên trang rồi tải file Word.",
+      "Bản nháp cần thầy cô kiểm tra lại kiến thức trước khi dùng."
+    ],
+    "grades": [
+      "thcs"
+    ],
+    "subjects": [
+      "toan",
+      "van",
+      "anh",
+      "khtn",
+      "sudia",
+      "tin"
+    ],
+    "areas": [],
+    "purposes": [
+      "soan"
+    ],
+    "useCount": 0,
+    "publishedAt": "2026-12-28",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": true,
+    "betaSubject": null,
+    "player": null,
+    "quiz": null,
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "soan-de",
+    "title": "Soạn đề kiểm tra",
+    "type": "app",
+    "appGroup": "ai_tool",
+    "toolKey": "exam",
+    "art": "soan-de",
+    "images": [],
+    "summary": "Chọn môn, phạm vi và số câu. AI soạn đề kèm đáp án, sửa rồi tải file Word.",
+    "description": [
+      "Thầy cô chọn môn, lớp, loại đề, phạm vi kiến thức, số câu và độ khó. AI soạn câu trắc nghiệm, câu tự luận, đáp án và cách chấm.",
+      "Thầy cô giải lại từng câu trước khi phát cho học sinh. File Word để đề và đáp án ở hai trang riêng."
+    ],
+    "grades": [
+      "thcs"
+    ],
+    "subjects": [
+      "toan",
+      "van",
+      "anh",
+      "khtn",
+      "sudia",
+      "tin"
+    ],
+    "areas": [],
+    "purposes": [
+      "de",
+      "on"
+    ],
+    "useCount": 0,
+    "publishedAt": "2026-12-28",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": true,
+    "betaSubject": null,
+    "player": null,
+    "quiz": null,
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "lam-phim-ngan",
+    "title": "Làm phim ngắn cho bài học",
+    "type": "app",
+    "appGroup": "ai_tool",
+    "toolKey": "video",
+    "art": "lam-phim",
+    "images": [],
+    "summary": "Kể nội dung và chọn kiểu hình. AI vẽ hình, đọc lời, dựng phim có phụ đề.",
+    "description": [
+      "Thầy cô viết nội dung như kể cho bạn nghe, chọn khung hình, thời lượng và giọng đọc. AI viết phân cảnh, vẽ hình, thu lời đọc, làm nhạc rồi dựng thành phim.",
+      "Một phim mất khoảng 30 đến 60 phút. Thầy cô có thể duyệt phân cảnh trước khi AI làm tiếp, phim xong muốn sửa chỗ nào thì nhắn chỗ đó."
+    ],
+    "grades": [
+      "tieu-hoc",
+      "thcs",
+      "thpt"
+    ],
+    "subjects": [
+      "khac"
+    ],
+    "areas": [],
+    "purposes": [
+      "phim",
+      "day"
+    ],
+    "useCount": 0,
+    "publishedAt": "2026-12-28",
+    "status": "published",
+    "hasAiContent": true,
+    "callsAi": true,
+    "betaSubject": "bộ môn",
+    "player": null,
+    "quiz": null,
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "phieu-tinh-nhanh-lop-6",
+    "title": "Phiếu tính nhanh lớp 6",
+    "type": "material",
+    "appGroup": null,
+    "toolKey": null,
+    "art": "cham-bai",
+    "images": [],
+    "summary": "30 phép tính, in vừa một mặt giấy A4.",
+    "description": [],
+    "grades": [
+      "thcs"
+    ],
+    "subjects": [
+      "toan"
+    ],
+    "areas": [],
+    "purposes": [
+      "on"
+    ],
+    "useCount": 18,
+    "publishedAt": "2026-12-11",
+    "status": "published",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": null,
+    "quiz": null,
+    "photo": null,
+    "file": {
+      "kind": "PDF",
+      "size": "0,6 MB"
+    },
+    "guide": null
+  },
+  {
+    "slug": "doi-dau-kien-thuc",
+    "title": "Đối đầu kiến thức",
+    "type": "livestream",
+    "appGroup": null,
+    "toolKey": null,
+    "art": "live-2",
+    "images": [],
+    "summary": "Khán giả bình luận chọn đội, đội nào nhiều câu đúng hơn thì thắng.",
+    "description": [],
+    "grades": [],
+    "subjects": [],
+    "areas": [],
+    "purposes": [],
+    "useCount": 45,
+    "publishedAt": "2026-12-20",
+    "status": "published",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": "quiz",
+    "quiz": "anh",
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "doan-nhanh-cung-live",
+    "title": "Đoán nhanh cùng livestream",
+    "type": "livestream",
+    "appGroup": null,
+    "toolKey": null,
+    "art": "live-1",
+    "images": [],
+    "summary": "Mỗi câu 15 giây, đáp án hiện khi hết giờ.",
+    "description": [],
+    "grades": [],
+    "subjects": [],
+    "areas": [],
+    "purposes": [],
+    "useCount": 22,
+    "publishedAt": "2026-12-19",
+    "status": "published",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": "quiz",
+    "quiz": "su",
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "do-vui-hoa-qua",
+    "title": "Đố vui hoa quả",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "the-tu",
+    "images": [],
+    "summary": "Bản đang soạn, chưa có ảnh minh họa đủ.",
+    "description": [],
+    "grades": [
+      "mam-non"
+    ],
+    "subjects": [],
+    "areas": [
+      "nhan-thuc"
+    ],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 0,
+    "publishedAt": "2026-12-28",
+    "status": "draft",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": null,
+    "quiz": null,
+    "photo": null,
+    "file": null,
+    "guide": null
+  },
+  {
+    "slug": "xep-hinh-cu",
+    "title": "Xếp hình (bản cũ)",
+    "type": "app",
+    "appGroup": "game",
+    "toolKey": null,
+    "art": "hinh-khoi",
+    "images": [],
+    "summary": "Đã thay bằng Bạn bè hình khối.",
+    "description": [],
+    "grades": [
+      "mam-non"
+    ],
+    "subjects": [],
+    "areas": [
+      "nhan-thuc"
+    ],
+    "purposes": [
+      "day"
+    ],
+    "useCount": 12,
+    "publishedAt": "2026-12-02",
+    "status": "hidden",
+    "hasAiContent": false,
+    "callsAi": false,
+    "betaSubject": null,
+    "player": null,
+    "quiz": null,
+    "photo": null,
+    "file": null,
+    "guide": null
+  }
+]

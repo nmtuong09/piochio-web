@@ -1,0 +1,365 @@
+{
+  "quizzes": {
+    "thuyen": [
+      [
+        "(x + 3)² bằng bao nhiêu?",
+        [
+          "x² + 9",
+          "x² + 6x + 9",
+          "x² + 3x + 9",
+          "2x + 6"
+        ],
+        1,
+        "Đừng quên số hạng giữa: 2 · x · 3 = 6x."
+      ],
+      [
+        "(2x − 5)² bằng bao nhiêu?",
+        [
+          "4x² − 25",
+          "4x² − 10x + 25",
+          "4x² − 20x + 25",
+          "2x² − 20x + 25"
+        ],
+        2,
+        "Số hạng giữa là 2 · 2x · 5 = 20x."
+      ],
+      [
+        "x² − 16 viết thành tích nào?",
+        [
+          "(x − 4)²",
+          "(x − 8)(x + 8)",
+          "(x − 4)(x + 4)",
+          "x(x − 16)"
+        ],
+        2,
+        "16 = 4², dùng hiệu hai bình phương."
+      ],
+      [
+        "Tính nhanh 101²",
+        [
+          "10201",
+          "10001",
+          "10101",
+          "10200"
+        ],
+        0,
+        "(100 + 1)² = 10000 + 200 + 1."
+      ]
+    ],
+    "ps": [
+      [
+        "Bánh cắt 6 phần, còn 5 phần. Còn lại mấy phần bánh?",
+        [
+          "1/6",
+          "5/6",
+          "6/5",
+          "5/5"
+        ],
+        1,
+        "Còn 5 trên tổng 6 phần."
+      ],
+      [
+        "Phân số nào bằng 1/2?",
+        [
+          "2/3",
+          "3/6",
+          "2/5",
+          "4/6"
+        ],
+        1,
+        "3/6 chia cả tử và mẫu cho 3 được 1/2."
+      ],
+      [
+        "1/4 + 2/4 = ?",
+        [
+          "3/8",
+          "3/4",
+          "2/16",
+          "1/2"
+        ],
+        1,
+        "Cùng mẫu thì cộng tử."
+      ]
+    ],
+    "van": [
+      [
+        "Tiếng nào có vần \"ong\"?",
+        [
+          "bóng",
+          "bán",
+          "bền",
+          "bụi"
+        ],
+        0,
+        "b + ong + dấu sắc = bóng."
+      ],
+      [
+        "Tiếng nào có vần \"ay\"?",
+        [
+          "mưa",
+          "máy",
+          "mơ",
+          "mũi"
+        ],
+        1,
+        "m + ay + dấu sắc = máy."
+      ]
+    ],
+    "anh": [
+      [
+        "Quả táo tiếng Anh là gì?",
+        [
+          "orange",
+          "banana",
+          "apple",
+          "grape"
+        ],
+        2,
+        "apple là quả táo."
+      ],
+      [
+        "Quả chuối tiếng Anh là gì?",
+        [
+          "banana",
+          "mango",
+          "lemon",
+          "apple"
+        ],
+        0,
+        "banana là quả chuối."
+      ]
+    ],
+    "su": [
+      [
+        "Chiến thắng Bạch Đằng của Ngô Quyền diễn ra năm nào?",
+        [
+          "938",
+          "1010",
+          "1288",
+          "1789"
+        ],
+        0,
+        "Năm 938, Ngô Quyền đánh thắng quân Nam Hán."
+      ],
+      [
+        "Lý Thái Tổ dời đô về Thăng Long năm nào?",
+        [
+          "938",
+          "1010",
+          "1288",
+          "1789"
+        ],
+        1,
+        "Năm 1010, dời đô từ Hoa Lư về Thăng Long."
+      ]
+    ],
+    "khtn": [
+      [
+        "Làm vỡ ống nghiệm, em làm gì trước?",
+        [
+          "Nhặt bằng tay",
+          "Báo thầy cô",
+          "Quét vào gầm bàn",
+          "Bỏ qua"
+        ],
+        1,
+        "Báo thầy cô để xử lý, không chạm tay vào mảnh vỡ."
+      ],
+      [
+        "Muốn biết mùi một chất, em làm thế nào?",
+        [
+          "Ghé sát mũi",
+          "Nếm thử",
+          "Phẩy nhẹ tay cho mùi bay tới",
+          "Đổ ra tay"
+        ],
+        2,
+        "Phẩy nhẹ và đứng cách xa miệng ống."
+      ]
+    ]
+  },
+  "exam": {
+    "tn": [
+      [
+        "Khai triển (x + 3)² được kết quả nào?",
+        [
+          "x² + 9",
+          "x² + 6x + 9",
+          "x² + 3x + 9",
+          "2x + 6"
+        ],
+        1,
+        "Nhận biết"
+      ],
+      [
+        "x² − 16 viết thành tích nào?",
+        [
+          "(x − 4)²",
+          "(x − 8)(x + 8)",
+          "(x − 4)(x + 4)",
+          "x(x − 16)"
+        ],
+        2,
+        "Nhận biết"
+      ],
+      [
+        "Khai triển (2x − 5)² được kết quả nào?",
+        [
+          "4x² − 25",
+          "4x² − 10x + 25",
+          "4x² − 20x + 25",
+          "2x² − 20x + 25"
+        ],
+        2,
+        "Thông hiểu"
+      ],
+      [
+        "Điền vào chỗ trống: x² + … + 25 = (x + 5)²",
+        [
+          "5x",
+          "10x",
+          "25x",
+          "10"
+        ],
+        1,
+        "Thông hiểu"
+      ],
+      [
+        "Tính nhanh 101²",
+        [
+          "10201",
+          "10001",
+          "10101",
+          "10200"
+        ],
+        0,
+        "Vận dụng"
+      ],
+      [
+        "Giá trị của x² − 4x + 4 khi x = 102",
+        [
+          "10404",
+          "9996",
+          "10000",
+          "10004"
+        ],
+        2,
+        "Vận dụng"
+      ]
+    ],
+    "tl": [
+      [
+        "Rút gọn biểu thức (x + 2)² − (x − 2)(x + 2).",
+        "x² + 4x + 4 − (x² − 4) = 4x + 8. Khai triển đúng mỗi phần được một nửa số điểm.",
+        "Thông hiểu"
+      ],
+      [
+        "Chứng minh (n + 2)² − n² chia hết cho 4 với mọi số nguyên n.",
+        "(n + 2)² − n² = 4n + 4 = 4(n + 1), nên chia hết cho 4. Biến đổi đúng được một nửa số điểm, kết luận đúng được nửa còn lại.",
+        "Vận dụng"
+      ]
+    ]
+  },
+  "lesson": {
+    "ten": "Hằng đẳng thức đáng nhớ",
+    "mt": [
+      [
+        "1. Kiến thức",
+        "Phát biểu và viết được ba hằng đẳng thức: bình phương của một tổng, bình phương của một hiệu, hiệu hai bình phương."
+      ],
+      [
+        "2. Năng lực",
+        "Dùng hằng đẳng thức để khai triển biểu thức và tính nhanh. Giải thích được cách làm với bạn trong nhóm."
+      ],
+      [
+        "3. Phẩm chất",
+        "Cẩn thận khi tính, tự kiểm tra lại kết quả."
+      ]
+    ],
+    "tb": "Giáo viên: máy chiếu, phiếu học tập. Học sinh: vở, bút, bảng nhóm.",
+    "hd": [
+      [
+        "Hoạt động 1: Mở đầu (5 phút)",
+        "Gợi nhu cầu tìm cách tính nhanh.",
+        "Tính 101² mà không đặt tính.",
+        "Các cách tính của học sinh, kết quả 10201.",
+        "Giáo viên nêu câu hỏi, học sinh làm cá nhân trong 2 phút rồi hai em trình bày cách làm."
+      ],
+      [
+        "Hoạt động 2: Hình thành kiến thức mới (18 phút)",
+        "Hình thành ba hằng đẳng thức.",
+        "Nhân đa thức (a + b)(a + b), (a − b)(a − b), (a − b)(a + b).",
+        "(a + b)² = a² + 2ab + b²; (a − b)² = a² − 2ab + b²; a² − b² = (a − b)(a + b).",
+        "Chia lớp thành ba nhóm, mỗi nhóm một phép nhân. Các nhóm ghi kết quả lên bảng, giáo viên chốt."
+      ],
+      [
+        "Hoạt động 3: Luyện tập (15 phút)",
+        "Khai triển đúng, tránh quên số hạng 2ab.",
+        "Khai triển (x + 3)², (2x − 5)². Viết x² − 16 thành tích.",
+        "x² + 6x + 9; 4x² − 20x + 25; (x − 4)(x + 4).",
+        "Học sinh làm cá nhân, đổi vở kiểm tra. Giáo viên chữa lỗi hay gặp (a + b)² = a² + b²."
+      ],
+      [
+        "Hoạt động 4: Vận dụng (7 phút)",
+        "Dùng hằng đẳng thức để tính nhanh.",
+        "Tính 48 × 52.",
+        "(50 − 2)(50 + 2) = 2496.",
+        "Học sinh làm theo cặp, giao thêm hai phép tính về nhà."
+      ]
+    ]
+  },
+  "videoStyles": [
+    [
+      "sap",
+      "Tranh sáp màu",
+      "Kể chuyện cho bé"
+    ],
+    [
+      "nuoc",
+      "Màu nước",
+      "Thiên nhiên, địa lí"
+    ],
+    [
+      "bang",
+      "Bảng đen phấn trắng",
+      "Bài giảng"
+    ],
+    [
+      "que",
+      "Người que",
+      "Giải thích khoa học"
+    ],
+    [
+      "giay",
+      "Cắt giấy đỏ",
+      "Tết, truyện dân gian"
+    ],
+    [
+      "khoi",
+      "Mô hình nhỏ 3D",
+      "Đồ vật, bản đồ"
+    ]
+  ],
+  "storyboard": [
+    [
+      "Ngã rẽ của giọt nước",
+      "Giọt nước rơi từ đám mây xuống đỉnh núi.",
+      "0 đến 9 giây"
+    ],
+    [
+      "Xuống suối",
+      "Giọt nước theo suối ra sông, đi qua ruộng và nhà.",
+      "9 đến 20 giây"
+    ],
+    [
+      "Ra biển",
+      "Sông đổ ra biển, nắng làm nước bốc hơi.",
+      "20 đến 33 giây"
+    ],
+    [
+      "Quay về",
+      "Hơi nước tụ thành mây, vòng mới bắt đầu.",
+      "33 đến 45 giây"
+    ]
+  ]
+}

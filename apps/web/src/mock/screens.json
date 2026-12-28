@@ -1,0 +1,427 @@
+[
+ {
+  "group": "Mọi người",
+  "screens": [
+   {
+    "label": "Trang chủ",
+    "path": "/",
+    "role": "khach"
+   },
+   {
+    "label": "Danh sách chợ",
+    "path": "/cho",
+    "role": "khach"
+   },
+   {
+    "label": "Đang lọc: THCS, Toán",
+    "path": "/cho?cap=thcs&mon=toan",
+    "role": "khach"
+   },
+   {
+    "label": "Tìm không ra",
+    "path": "/cho?q=vũ trụ",
+    "role": "khach"
+   },
+   {
+    "label": "Chợ đang tải",
+    "path": "/cho?tt=tai",
+    "role": "khach"
+   },
+   {
+    "label": "Chợ bị lỗi mạng",
+    "path": "/cho?tt=loi",
+    "role": "khach"
+   },
+   {
+    "label": "Chợ chưa có mục",
+    "path": "/cho?tt=trong",
+    "role": "khach"
+   },
+   {
+    "label": "Chi tiết ứng dụng",
+    "path": "/cho/dua-thuyen-hang-dang-thuc",
+    "role": "khach"
+   },
+   {
+    "label": "Chi tiết học liệu",
+    "path": "/cho/phieu-on-toan-8-chuong-1",
+    "role": "khach"
+   },
+   {
+    "label": "Mục đã gỡ",
+    "path": "/cho/xep-hinh-cu",
+    "role": "khach"
+   },
+   {
+    "label": "Công cụ AI: Phòng thí nghiệm",
+    "path": "/cong-cu?phan=tn",
+    "role": "khach"
+   },
+   {
+    "label": "Phòng thí nghiệm: lọc môn Địa lí",
+    "path": "/cong-cu?phan=tn&mon=dia",
+    "role": "khach"
+   },
+   {
+    "label": "Phòng thí nghiệm: môn chưa có",
+    "path": "/cong-cu?phan=tn&mon=hoa",
+    "role": "khach"
+   },
+   {
+    "label": "Phòng thí nghiệm: chi tiết, nhiều ảnh, bản thử",
+    "path": "/cho/phong-thi-nghiem-dia-hinh",
+    "role": "khach"
+   },
+   {
+    "label": "Phòng thí nghiệm: đang mở",
+    "path": "/cho/phong-thi-nghiem-luc/mo",
+    "role": "khach"
+   },
+   {
+    "label": "Chơi: Cho bạn ăn",
+    "path": "/cho/cho-ban-an/mo",
+    "role": "khach"
+   },
+   {
+    "label": "Chơi: Đua thuyền",
+    "path": "/cho/dua-thuyen-hang-dang-thuc/mo",
+    "role": "khach"
+   },
+   {
+    "label": "Chơi: Bạn bè hình khối",
+    "path": "/cho/ban-be-hinh-khoi/mo",
+    "role": "khach"
+   },
+   {
+    "label": "Chơi: Vòng quay",
+    "path": "/cho/vong-quay-goi-so/mo",
+    "role": "khach"
+   },
+   {
+    "label": "Đang mở ứng dụng",
+    "path": "/cho/dua-thuyen-hang-dang-thuc/mo?tt=tai",
+    "role": "khach"
+   },
+   {
+    "label": "Ứng dụng không mở được",
+    "path": "/cho/dua-thuyen-hang-dang-thuc/mo?tt=loi",
+    "role": "khach"
+   },
+   {
+    "label": "Khu game livestream",
+    "path": "/game-livestream",
+    "role": "khach"
+   }
+  ]
+ },
+ {
+  "group": "Blog và trang chữ",
+  "screens": [
+   {
+    "label": "Blog",
+    "path": "/blog",
+    "role": "khach"
+   },
+   {
+    "label": "Chuyên mục trống",
+    "path": "/blog?tt=trong",
+    "role": "khach"
+   },
+   {
+    "label": "Bài viết",
+    "path": "/blog/choi-dua-thuyen",
+    "role": "khach"
+   },
+   {
+    "label": "Bài có nội dung AI",
+    "path": "/blog/kiem-tra-giao-an-ai",
+    "role": "khach"
+   },
+   {
+    "label": "Gửi nhu cầu",
+    "path": "/gui-nhu-cau",
+    "role": "khach"
+   },
+   {
+    "label": "Gửi xong",
+    "path": "/gui-nhu-cau?tt=xong",
+    "role": "khach"
+   },
+   {
+    "label": "Gửi quá 3 lần",
+    "path": "/gui-nhu-cau?tt=chan",
+    "role": "khach"
+   },
+   {
+    "label": "Giới thiệu",
+    "path": "/gioi-thieu",
+    "role": "khach"
+   },
+   {
+    "label": "Điều khoản",
+    "path": "/dieu-khoan",
+    "role": "khach"
+   },
+   {
+    "label": "Dữ liệu cá nhân",
+    "path": "/du-lieu-ca-nhan",
+    "role": "khach"
+   },
+   {
+    "label": "Không tìm thấy trang",
+    "path": "/khong-co",
+    "role": "khach"
+   }
+  ]
+ },
+ {
+  "group": "Khu của nhóm",
+  "screens": [
+   {
+    "label": "Nhu cầu của giáo viên",
+    "path": "/nhom",
+    "role": "nhom"
+   },
+   {
+    "label": "Danh sách mục",
+    "path": "/nhom/muc",
+    "role": "nhom"
+   },
+   {
+    "label": "Tạo mục",
+    "path": "/nhom/muc/moi",
+    "role": "nhom"
+   },
+   {
+    "label": "Sửa phòng thí nghiệm",
+    "path": "/nhom/muc/phong-thi-nghiem-luc",
+    "role": "nhom"
+   },
+   {
+    "label": "Sửa mục đã đăng",
+    "path": "/nhom/muc/dua-thuyen-hang-dang-thuc",
+    "role": "nhom"
+   },
+   {
+    "label": "Danh sách bài",
+    "path": "/nhom/bai",
+    "role": "nhom"
+   },
+   {
+    "label": "Viết bài",
+    "path": "/nhom/bai/moi",
+    "role": "nhom"
+   },
+   {
+    "label": "Sửa bài",
+    "path": "/nhom/bai/choi-dua-thuyen",
+    "role": "nhom"
+   }
+  ]
+ },
+ {
+  "group": "Tài khoản",
+  "screens": [
+   {
+    "label": "Đăng nhập",
+    "path": "/dang-nhap",
+    "role": "khach"
+   },
+   {
+    "label": "Mở trong Facebook, Zalo",
+    "path": "/dang-nhap?tt=nhung",
+    "role": "khach"
+   },
+   {
+    "label": "Tài khoản, xóa tài khoản",
+    "path": "/tai-khoan",
+    "role": "gv"
+   }
+  ]
+ },
+ {
+  "group": "Công cụ AI: soạn giáo án",
+  "screens": [
+   {
+    "label": "Trang giới thiệu mẫu",
+    "path": "/cho/ke-hoach-bai-day-thcs",
+    "role": "gv"
+   },
+   {
+    "label": "Chưa đăng nhập",
+    "path": "/cho/ke-hoach-bai-day-thcs/mo",
+    "role": "khach"
+   },
+   {
+    "label": "Biểu mẫu",
+    "path": "/cho/ke-hoach-bai-day-thcs/mo",
+    "role": "gv"
+   },
+   {
+    "label": "Đang soạn",
+    "path": "/cho/ke-hoach-bai-day-thcs/mo?b=cho&giu=1",
+    "role": "gv"
+   },
+   {
+    "label": "Kết quả",
+    "path": "/cho/ke-hoach-bai-day-thcs/mo?b=xong",
+    "role": "gv"
+   },
+   {
+    "label": "AI lỗi",
+    "path": "/cho/ke-hoach-bai-day-thcs/mo?tt=loi",
+    "role": "gv"
+   },
+   {
+    "label": "Hết lượt",
+    "path": "/cho/ke-hoach-bai-day-thcs/mo?tt=het",
+    "role": "gv"
+   },
+   {
+    "label": "Trang chạm trần tiền",
+    "path": "/cho/ke-hoach-bai-day-thcs/mo?tt=tran",
+    "role": "gv"
+   }
+  ]
+ },
+ {
+  "group": "Công cụ AI: trang chung và làm phim",
+  "screens": [
+   {
+    "label": "Trang Công cụ AI",
+    "path": "/cong-cu",
+    "role": "khach"
+   },
+   {
+    "label": "Chợ: lọc Công cụ AI",
+    "path": "/cho?loai=cong-cu",
+    "role": "khach"
+   },
+   {
+    "label": "Làm phim: giới thiệu",
+    "path": "/cho/lam-phim-ngan",
+    "role": "gv"
+   },
+   {
+    "label": "Làm phim: chưa đăng nhập",
+    "path": "/cho/lam-phim-ngan/mo",
+    "role": "khach"
+   },
+   {
+    "label": "Làm phim: biểu mẫu",
+    "path": "/cho/lam-phim-ngan/mo",
+    "role": "gv"
+   },
+   {
+    "label": "Làm phim: duyệt phân cảnh",
+    "path": "/cho/lam-phim-ngan/mo?b=duyet",
+    "role": "gv"
+   },
+   {
+    "label": "Làm phim: đang làm",
+    "path": "/cho/lam-phim-ngan/mo?b=cho",
+    "role": "gv"
+   },
+   {
+    "label": "Làm phim: đã xong",
+    "path": "/cho/lam-phim-ngan/mo?b=xong",
+    "role": "gv"
+   }
+  ]
+ },
+ {
+  "group": "Công cụ AI: soạn đề",
+  "screens": [
+   {
+    "label": "Giới thiệu soạn đề",
+    "path": "/cho/soan-de",
+    "role": "khach"
+   },
+   {
+    "label": "Soạn đề: chưa đăng nhập",
+    "path": "/cho/soan-de/mo",
+    "role": "khach"
+   },
+   {
+    "label": "Soạn đề: biểu mẫu",
+    "path": "/cho/soan-de/mo",
+    "role": "gv"
+   },
+   {
+    "label": "Soạn đề: hết lượt tuần",
+    "path": "/cho/soan-de/mo?tt=het",
+    "role": "gv"
+   },
+   {
+    "label": "Soạn đề: AI lỗi",
+    "path": "/cho/soan-de/mo?tt=loi",
+    "role": "gv"
+   },
+   {
+    "label": "Soạn đề: đang soạn",
+    "path": "/cho/soan-de/mo?b=cho&giu=1",
+    "role": "gv"
+   },
+   {
+    "label": "Soạn đề: đề và đáp án",
+    "path": "/cho/soan-de/mo?b=xong",
+    "role": "gv"
+   }
+  ]
+ },
+ {
+  "group": "Công cụ AI: Xưởng game",
+  "screens": [
+   {
+    "label": "Giới thiệu Xưởng",
+    "path": "/cho/xuong-tro-choi",
+    "role": "gv"
+   },
+   {
+    "label": "Chưa đăng nhập",
+    "path": "/cho/xuong-tro-choi/mo",
+    "role": "khach"
+   },
+   {
+    "label": "Ba trò máy chọn",
+    "path": "/cho/xuong-tro-choi/mo",
+    "role": "gv"
+   }
+  ]
+ },
+ {
+  "group": "Bình luận, đánh giá, báo cáo",
+  "screens": [
+   {
+    "label": "Bài viết có bình luận",
+    "path": "/blog/choi-dua-thuyen",
+    "role": "gv"
+   },
+   {
+    "label": "Bình luận khi chưa đăng nhập",
+    "path": "/blog/choi-dua-thuyen",
+    "role": "khach"
+   },
+   {
+    "label": "Nhóm ẩn bình luận",
+    "path": "/blog/choi-dua-thuyen",
+    "role": "nhom"
+   },
+   {
+    "label": "Đánh giá đủ 3 người",
+    "path": "/cho/dua-thuyen-hang-dang-thuc",
+    "role": "gv"
+   },
+   {
+    "label": "Chưa đủ đánh giá",
+    "path": "/cho/ban-be-hinh-khoi",
+    "role": "gv"
+   },
+   {
+    "label": "Danh sách báo cáo",
+    "path": "/nhom/bao-cao",
+    "role": "nhom"
+   }
+  ]
+ }
+]

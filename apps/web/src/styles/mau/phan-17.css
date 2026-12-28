@@ -1,0 +1,228 @@
+/* Bản mẫu, phần 17/20, từ ".dstn". Giữ nguyên thứ tự khi nạp. */
+.dstn {
+  list-style: none;
+  padding: 0 !important;
+}
+
+.dstn li {
+  border-top: 1px solid var(--ke);
+  padding: 12px 0;
+  margin: 0 !important;
+}
+
+.dstn a {
+  font-weight: 600;
+  display: block;
+}
+
+.vetam {
+  background: var(--color-white);
+  color: var(--muc);
+  text-align: center;
+  padding: 20px;
+}
+
+.vetam svg {
+  max-width: 620px;
+  margin: 0 auto 14px;
+  border-radius: 22px;
+}
+
+@media (max-width: 900px) {
+  .buoc {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .buoc li {
+    padding: 10px 14px;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .dau nav a {
+    padding: 10px;
+    font-size: 15px;
+  }
+  .logo {
+    margin-right: 8px;
+  }
+}
+
+.san.s3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
+  place-items: stretch;
+  overflow: hidden;
+  min-height: 480px;
+}
+
+.san.s3 > div {
+  max-width: none;
+  padding: 0;
+}
+
+.ba {
+  position: relative;
+  min-height: 300px;
+  overflow: hidden;
+}
+
+.ba canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: manipulation;
+}
+
+.ba svg,
+.ba img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.san.s3 > .bang {
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  overflow: auto;
+}
+
+.bang .cauhoi {
+  margin: 0;
+  font-size: clamp(24px, 2.5vw, 34px) !important;
+}
+
+.bang .dapan {
+  margin: 0;
+}
+
+.bang .dapan button {
+  font-size: 24px;
+}
+
+.bang .ba3 {
+  grid-template-columns: 1fr;
+}
+
+.bang .diem {
+  margin: 0;
+}
+
+.bang .phanhoi {
+  text-align: center;
+  font-size: 18px;
+  margin: 0;
+}
+
+.bang .traloi {
+  min-height: 104px;
+}
+
+.bang .traloi .phanhoi {
+  text-align: left;
+}
+
+.bang > .nut {
+  align-self: center;
+}
+
+.sogoi {
+  font: 800 clamp(84px, 11vw, 150px) / 1 var(--f-display);
+  text-align: center;
+  color: var(--chinh);
+}
+
+.xong {
+  text-align: center;
+}
+
+.xong .banvo,
+.xong svg {
+  max-width: 190px;
+  margin: 0 auto 8px;
+  display: block;
+}
+
+.xong h2 {
+  font-size: 38px;
+}
+
+.xong p {
+  margin: 8px 0 20px;
+}
+
+.san.s3 > .le {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.choithu .canh {
+  height: 290px;
+  position: relative;
+  overflow: hidden;
+}
+
+.choithu .canh canvas {
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 899px) {
+  .san.s3 {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(270px, 1fr) auto;
+    overflow: hidden auto;
+  }
+  .san.s3 > .bang {
+    padding: 18px 14px;
+    gap: 12px;
+  }
+  .bang .ba3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .bang .ba3 button {
+    font-size: 17px !important;
+    padding: 8px 4px;
+  }
+  .bang .traloi {
+    min-height: 84px;
+  }
+  .choithu .canh {
+    height: 230px;
+  }
+  .sogoi {
+    font-size: 84px;
+  }
+}
+
+.loaicho {
+  display: flex;
+  gap: 10px;
+  margin: 26px 0 0;
+  overflow-x: auto;
+  padding: 4px;
+}
+
+.loaicho a {
+  flex: none;
+  font: 700 21px var(--f-display);
+  color: var(--muc);
+  text-decoration: none;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: var(--color-p-eef3f9);
+  min-height: 48px;
+}
+
+.loaicho a:hover {
+  background: var(--color-p-dde8f5);
+}
+
+.loaicho [aria-current] {
+  background: var(--muc);
+  color: var(--color-white);
+}
