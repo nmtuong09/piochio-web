@@ -272,4 +272,29 @@ docker compose up -d --build
 - Trên Windows, Docker Desktop phải bật "Start Docker Desktop when you sign in", và phải có người đăng nhập Windows sau khi máy khởi động.
 - Không chạy `docker compose down -v`: lệnh này xóa database.
 
+**Đưa ra mạng bằng Cloudflare Tunnel** (không cần mở cổng trên router). Tên miền phải nằm trong Cloudflare. Máy có tunnel khác thì `--config` trỏ tới một file riêng để lệnh không đọc nhầm cấu hình cũ:
+
+```sh
+cloudflared tunnel login                 # chọn tên miền, làm một lần
+mkdir -p .tunnel && echo "{}" > .tunnel/rong.yml
+cloudflared --config .tunnel/rong.yml tunnel create --credentials-file .tunnel/piochio.json piochio
+cloudflared --config .tunnel/rong.yml tunnel route dns piochio <tên trang>
+cloudflared --config .tunnel/rong.yml tunnel route dns piochio <tên chạy ứng dụng>
+```
+
+Tạo `.tunnel/config.yml`, rồi thêm `COMPOSE_PROFILES=mang` vào `.env` và chạy `docker compose up -d`:
+
+```yaml
+tunnel: <mã tunnel>
+credentials-file: /etc/cloudflared/piochio.json
+ingress:
+  - hostname: <tên trang>
+    service: http://web:3000
+  - hostname: <tên chạy ứng dụng>
+    service: http://app-host:4000
+  - service: http_status:404
+```
+
+`.tunnel/piochio.json` là khóa bí mật, không đưa vào git. Đóng trang khỏi mạng ngay: `docker compose stop tunnel`. Mở lại: `docker compose start tunnel`.
+
 Bản xem trước của nhóm có nội dung mẫu: `pnpm db:seed` chạy **đúng một lần** lúc database còn trống, rồi xóa tài khoản và thành viên mẫu. Bản cho giáo viên thật thì không nạp.

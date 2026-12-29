@@ -327,11 +327,13 @@ Kiểm bằng `admin.db.test.ts`, `account-table.test.tsx`, `system-features.tes
 
 Chưa làm: đợt 2 (thêm, gỡ thành viên và xếp lịch trực trên web, nhật ký thao tác), đợt 3 (khóa, xóa tài khoản).
 
-## Bản chạy như máy chủ trên máy của nhóm (29/12/2026): chưa mở ra mạng
+## Bản chạy như máy chủ trên máy của nhóm (29/12/2026): đã mở ra mạng cho nhóm
 
 Dựng theo `docs/TRIEN-KHAI.md` mục 8, thư mục, khóa và database riêng. Đã kiểm trên máy: trang chủ, chợ, blog, một game trong khung cách ly, `/dev/vao` trả 404, worker ghi email ra file, `web` và `worker` tự bật lại khi bị dừng.
 
-Chưa kiểm: khởi động lại cả máy, đăng nhập Google, mở qua Cloudflare Tunnel.
+Người giao việc đồng ý mở ra mạng ngày 29/12/2026, qua Cloudflare Tunnel, `MEMBERS_ONLY` bật: người ngoài nhóm chỉ thấy trang đăng nhập và hai trang điều khoản. Đã kiểm từ ngoài mạng.
+
+Chưa kiểm: khởi động lại cả máy, đăng nhập Google trọn vẹn.
 
 ## Kế tiếp
 
