@@ -141,7 +141,7 @@
 - 29/12 Quản trị: Quyền nằm ở cột `members.is_admin` (thêm so với bản thiết kế), chỉ đặt bằng `pnpm admin:set`. Thành viên không có quyền nhận 404. Gỡ khỏi `members` là mất luôn quyền.
 - 29/12 Quản trị: Không lưu thêm dữ liệu về người dùng, nên không có cột "lần cuối hoạt động". Tìm kiếm chạy trên trình duyệt để tên, email không nằm trong địa chỉ và nhật ký; vì vậy trang tải tối đa 1.000 tài khoản mới nhất, đông hơn thì phải phân trang.
 - 29/12 Chạy thử như máy chủ: `web` và `worker` dùng chung một ảnh Docker (`Dockerfile`, `compose.may-chu.yaml`) thay cho systemd, vì máy của nhóm chạy Windows và cần tự bật lại. Container chỉ nhận mật khẩu tài khoản ứng dụng, không có tài khoản quản trị hay migration của database.
-- 29/12 Chạy thử: thêm công tắc `MEMBERS_ONLY`, bật thì chỉ thành viên nhóm đăng nhập được, xét ở mỗi lần đăng nhập. `compose.may-chu.yaml` bật sẵn; quên đặt thì đóng. Phiên đang mở của người vừa bị gỡ khỏi nhóm còn tới khi hết hạn, nhưng mất ngay quyền thành viên.
+- 29/12 Chạy thử: thêm công tắc `MEMBERS_ONLY`, bật thì chỉ thành viên nhóm đăng nhập và xem được trang. Chặn trong `proxy.ts` thay cho Cloudflare Access, để khỏi gắn thẻ thanh toán và đăng nhập hai lần. Link xem lại gửi người ngoài nhóm cũng bị chặn trong lúc này. `compose.may-chu.yaml` bật sẵn; quên đặt thì đóng. Người bị gỡ khỏi nhóm mất quyền xem ngay.
 
 ## Để ý ở giai đoạn sau
 

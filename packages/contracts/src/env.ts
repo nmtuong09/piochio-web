@@ -60,7 +60,7 @@ export const webEnvSchema = z
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
     DEV_LOGIN: flag("false"),
-    /** Chỉ email trong `members` đăng nhập được. Bật khi trang mới cho nhóm xem thử. */
+    /** Chỉ email trong `members` đăng nhập và xem được trang. Bật khi trang mới cho nhóm xem thử. */
     MEMBERS_ONLY: flag("false"),
     ANALYTICS_ID: analyticsId,
   })

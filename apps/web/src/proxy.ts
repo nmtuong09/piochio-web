@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { HIDDEN_SLUG_HEADER } from "@/lib/hidden-slug";
 import { aiToolCards } from "@/mock/ai-tools";
 import { server } from "@/server/context";
+import { membersGate } from "@/server/members-gate";
 import { actorFromHeaders } from "@/server/session";
 import { isOff, isOffItemId, offTools } from "@/server/tool-switches";
 
@@ -18,13 +19,26 @@ const TOOL_APIS = {
 const apiMissing = () => Response.json({ code: "NOT_FOUND" }, { status: 404 });
 
 /**
+ * Lúc chạy thử thì chặn người ngoài nhóm trước (`members-gate.ts`).
+ *
  * Trả mã 404 cho mục không có, còn nháp hoặc đã ẩn, và cho trang Công cụ AI khi đã tắt hết
  * (FR-CC-01). Next gửi mã 200 trước khi trang kịp đọc
  * database, nên phải xét ở đây rồi chuyển sang một địa chỉ không có trang (app/not-found.tsx).
  * Đây chỉ là mã trả về; quyền xem vẫn do từng trang tự kiểm.
  */
 export async function proxy(request: NextRequest) {
-  const [, area, rawSlug = "", open] = request.nextUrl.pathname.split("/");
+  const { pathname, search } = request.nextUrl;
+  const { env } = server();
+  if (env.MEMBERS_ONLY) {
+    const stopped = await membersGate(
+      { path: pathname, search, method: request.method },
+      env.APP_ORIGIN,
+      () => actorFromHeaders(request.headers),
+    );
+    if (stopped) return stopped;
+  }
+
+  const [, area, rawSlug = "", open] = pathname.split("/");
   // Công cụ tắt thì API trả 404 cho mọi người gọi, trước cả bước kiểm đăng nhập và dữ liệu.
   if (area === "api") {
     if (rawSlug === "items")
@@ -38,6 +52,9 @@ export async function proxy(request: NextRequest) {
   const pass = () => NextResponse.next({ request: { headers } });
   const missing = () =>
     NextResponse.rewrite(new URL("/khong-co-trang-nay", request.url), { request: { headers } });
+
+  const checked = area === "cong-cu" ? !rawSlug : ["cho", "blog"].includes(area ?? "") && rawSlug;
+  if (!checked) return pass();
 
   // Chuyển trang trong ứng dụng không cần mã trả về, bỏ qua để khỏi đọc database hai lần.
   if (request.headers.get("sec-fetch-dest") === "empty") return pass();
@@ -78,16 +95,6 @@ export async function proxy(request: NextRequest) {
   }
 }
 
-export const config = {
-  matcher: [
-    "/cong-cu",
-    "/cho/:slug",
-    "/cho/:slug/mo",
-    "/blog/:slug",
-    "/api/lesson-plan/:path*",
-    "/api/exam/:path*",
-    "/api/video-jobs/:path*",
-    "/api/video-files/:path*",
-    "/api/items/:id/:path*",
-  ],
-};
+// Mọi đường dẫn trừ file tĩnh của Next, để `MEMBERS_ONLY` không sót trang nào. API tải file của
+// nhóm đi thẳng: Next cắt thân yêu cầu qua proxy ở 10 MB, và API đó tự đòi thành viên.
+export const config = { matcher: ["/((?!_next/|api/team/files).*)"] };

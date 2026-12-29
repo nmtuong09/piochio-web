@@ -25,15 +25,16 @@ export default async function LoginPage({
   const query = await searchParams;
   const state = fakeParam(query.tt);
   const inApp = state === "nhung" || isInAppBrowser((await headers()).get("user-agent") ?? "");
-  const dev = server().env.DEV_LOGIN;
+  const { DEV_LOGIN: dev, MEMBERS_ONLY: trial } = server().env;
   return (
     <Wrap>
       <div className="dn">
         <div>
           <h1>Đăng nhập</h1>
           <p className="phu" style={{ margin: "10px 0 20px" }}>
-            Cần tài khoản khi dùng công cụ AI, bình luận hoặc báo cáo. Dùng game và tải học liệu thì
-            không cần.
+            {trial
+              ? "Trang đang chạy thử. Thành viên nhóm Piochio đăng nhập để xem."
+              : "Cần tài khoản khi dùng công cụ AI, bình luận hoặc báo cáo. Dùng game và tải học liệu thì không cần."}
           </p>
           {inApp ? (
             <LoginNotice />
