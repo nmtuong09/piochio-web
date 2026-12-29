@@ -277,7 +277,7 @@ Muốn xem: `pnpm db:seed`, `pnpm dev`, mở `/cho/<slug>/mo`: `dua-thuyen-hang-
 
 Kết quả trên máy lập trình:
 
-- `pnpm check`: 206/206.
+- `pnpm check`: 210/210 (chạy lại 29/12, sau khi rà).
 - `verify.mjs` của 7 game: đạt. `verify:g2` đến `verify:g10`: đạt. `pnpm flows`: 14/14 (bảy luồng ở 360px và 1280px).
 - `pnpm verify:g11` trên bản build production: đạt ở sáu trạng thái công tắc (bật cả bốn, tắt cả bốn, tắt từng cái).
 
@@ -288,20 +288,30 @@ Kết quả trên máy lập trình:
 
 ### Theo yêu cầu
 
-Mỗi FR trong function list có ít nhất một kiểm thử hoặc một bước trong `verify:*` mang mã của nó, và đạt. "Đạt" là đạt trên máy với đăng nhập giả, email ghi ra file, AI giả lập.
+Mỗi FR trong function list có ít nhất một kiểm thử hoặc một bước trong `verify:*` mang mã của nó, và đạt. FR-CHO-09, FR-CC-03, FR-BL-03 chỉ có bước `verify:*`, chưa có kiểm thử đơn vị. "Đạt" là đạt trên máy với đăng nhập giả, email ghi ra file, AI giả lập.
 
-| Nhóm                   | Phần còn chưa kiểm được                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| FR-TC, FR-CHO          | Mở file tải về bằng Word, PowerPoint thật; game link ngoài với trang thật             |
-| FR-CC                  | Xưởng game mới thử với ứng dụng thử, chưa với trang tạo game của người phụ trách      |
-| FR-TK                  | Đăng nhập Google thật; đối chiếu chi phí với hóa đơn hãng AI (FR-TK-04)               |
-| FR-ND, FR-BL, FR-DG    | Email thật; người không biết code tự đăng; dán link vào Facebook, Zalo                |
-| FR-QT                  | Gửi số đo tới công cụ đo thật                                                         |
-| FR-MSB, FR-DE          | Nội dung do hãng AI thật soạn, giáo viên chấm; mở file bằng Word thật                 |
-| FR-PH                  | Bộ máy làm phim thật; phim hiện là file mẫu 10 giây                                   |
-| NFR-02, NFR-04, 06, 07 | Đạt trên máy                                                                          |
-| NFR-01, NFR-03         | **Chưa kiểm**: cần điện thoại thật, mạng 4G, Safari, trình duyệt trong Facebook, Zalo |
-| NFR-05                 | Chưa đối chiếu với văn bản luật                                                       |
+| Nhóm                   | Phần còn chưa kiểm được                                                                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-TC, FR-CHO          | Mở file tải về bằng Word, PowerPoint thật; game link ngoài với trang thật                                                                     |
+| FR-CC                  | **FR-CC-03 chưa làm xong:** mới có phần nối, thử bằng ứng dụng thử. Trang tạo game (gõ "Đếm 5 quả táo" ra ba trò) là việc của người phụ trách |
+| FR-TK                  | Đăng nhập Google thật; đối chiếu chi phí với hóa đơn hãng AI (FR-TK-04)                                                                       |
+| FR-ND, FR-BL, FR-DG    | Email thật; người không biết code tự đăng; dán link vào Facebook, Zalo                                                                        |
+| FR-QT                  | Gửi số đo tới công cụ đo thật                                                                                                                 |
+| FR-MSB, FR-DE          | Nội dung do hãng AI thật soạn, giáo viên chấm; mở file bằng Word thật                                                                         |
+| FR-PH                  | Bộ máy làm phim thật; phim hiện là file mẫu 10 giây                                                                                           |
+| NFR-02, NFR-04, 06, 07 | Đạt trên máy                                                                                                                                  |
+| NFR-01, NFR-03         | **Chưa kiểm**: cần điện thoại thật, mạng 4G, Safari, trình duyệt trong Facebook, Zalo                                                         |
+| NFR-05                 | Chưa đối chiếu với văn bản luật                                                                                                               |
+
+### Rà lại G11 (29/12/2026): đã sửa
+
+- Máy chủ thật không có cách tạo bốn mục công cụ AI: thêm `pnpm tool:add`.
+- `worker` vẫn dựng phim khi đã tắt làm phim.
+- API của mục thuộc công cụ đã tắt vẫn tính lượt, nhận chấm sao và báo cáo.
+- `verify:g11` có kiểm tra đạt dù công tắc không hoạt động (menu, đường dẫn phim): giờ dùng phim thật và link đã ký.
+- Thêm kiểm thử xóa nháp khi đăng xuất, khi bấm Xóa nháp, và trả lượt khi AI quá hạn.
+
+Sau khi sửa đã chạy lại: `pnpm check`, build, `verify:g2`, `g9`, `g10`, `g11`, `flows`. Không chạy lại G3 đến G8 và 7 game. Phần `worker` tắt làm phim chỉ kiểm kiểu, chưa có kiểm thử.
 
 ## Kế tiếp
 
