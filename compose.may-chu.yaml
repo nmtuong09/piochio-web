@@ -67,3 +67,12 @@ services:
       - ./.data:/app/.data
     restart: unless-stopped
     logging: *logging
+  # Đưa trang ra mạng qua Cloudflare Tunnel. Chỉ chạy khi .env có COMPOSE_PROFILES=mang.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [mang]
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]
+    volumes:
+      - ./.tunnel:/etc/cloudflared:ro
+    restart: unless-stopped
+    logging: *logging

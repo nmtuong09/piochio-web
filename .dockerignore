@@ -4,6 +4,7 @@
 .env.*
 !.env.example
 .data/
+.tunnel/
 .claude/
 **/node_modules/
 **/.next/
