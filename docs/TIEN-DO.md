@@ -349,9 +349,9 @@ Kiểm bằng `documents.db.test.ts`, `mix.test.ts`, `word.test.ts`, `tool-shell
 - `/cau-lenh`: 9 câu lệnh AI mẫu cho mầm non, tiểu học, THCS. Cần giáo viên soát.
 - `/soan-mam-non`: tự soạn kế hoạch hoạt động, tải Word, lưu vào Bài của tôi.
 
-Kiểm bằng `favorites.db.test.ts`, `word.test.ts`, `pnpm verify:bai`. Chưa làm: tạo game từ khuôn (chờ thống nhất với Dũng Lớn). Chưa đưa lên trang đang chạy.
+Kiểm bằng `favorites.db.test.ts`, `word.test.ts`, `pnpm verify:bai`. Chưa làm: tạo game từ khuôn (chờ thống nhất với Dũng Lớn). Đã đưa lên trang đang chạy ngày 29/12/2026.
 
-## Đợt 3: vận hành (29/12/2026): chờ duyệt, chưa đưa lên trang đang chạy
+## Đợt 3: vận hành (29/12/2026): đã đưa lên trang đang chạy (chưa thử bằng tài khoản đăng nhập thật, chưa gửi email thật)
 
 - `/nhom/thanh-vien`: thêm, gỡ thành viên, lịch trực 6 tuần, nhật ký thao tác.
 - Gửi email qua SMTP (`EMAIL_DRIVER=smtp`), thử bằng `pnpm email:thu <địa chỉ>`. Chưa có tài khoản SMTP nên chưa gửi thật.
