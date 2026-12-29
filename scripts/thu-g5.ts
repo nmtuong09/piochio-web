@@ -78,7 +78,16 @@ try {
     ["gv", ["/tai-khoan"]],
     [
       "nhom",
-      ["/nhom", "/nhom/bao-cao", "/nhom/muc", "/nhom/muc/moi", "/nhom/bai", "/nhom/bai/moi"],
+      [
+        "/nhom",
+        "/nhom/bao-cao",
+        "/nhom/hoc-lieu",
+        "/nhom/hoc-lieu/moi",
+        "/nhom/muc",
+        "/nhom/muc/moi",
+        "/nhom/bai",
+        "/nhom/bai/moi",
+      ],
     ],
   ];
   browser = await chromium.launch();

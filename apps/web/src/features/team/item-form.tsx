@@ -26,8 +26,18 @@ import { intentOf, useGaps } from "./use-record-form";
 const sensitive = (v: ItemFormValues, fileId: string | null) =>
   JSON.stringify([v.link, v.ai, v.callsAi, fileId]);
 
-/** `item` là null khi tạo mới. */
-export function ItemForm({ item, reviewers }: { item: EditedItem | null; reviewers: Reviewer[] }) {
+/** `item` là null khi tạo mới; lúc đó `material` mở sẵn biểu mẫu học liệu. */
+export function ItemForm({
+  item,
+  reviewers,
+  material: startMaterial = false,
+}: {
+  item: EditedItem | null;
+  reviewers: Reviewer[];
+  material?: boolean;
+}) {
+  const material = item ? item.values.type === "material" : startMaterial;
+  const blank: ItemFormValues = material ? { ...EMPTY_ITEM, type: "material" } : EMPTY_ITEM;
   const router = useRouter();
   const element = useRef<HTMLFormElement>(null);
   const [result, setResult] = useGaps();
@@ -39,10 +49,14 @@ export function ItemForm({ item, reviewers }: { item: EditedItem | null; reviewe
   const form = useForm<ItemFormValues>({
     resolver: zodResolver(itemFormSchema),
     mode: "onTouched",
-    defaultValues: item?.values ?? EMPTY_ITEM,
+    defaultValues: item?.values ?? blank,
   });
   const status = item?.status ?? "draft";
   const published = status === "published";
+
+  const [create, edit] = material
+    ? ["Tải học liệu lên", "Sửa học liệu"]
+    : ["Tạo mục mới", "Sửa mục"];
 
   const show = (gaps: Gap[], intent: SaveIntent) => setResult({ gaps, intent });
   const fail = (message: string, gaps: Gap[], intent: SaveIntent) => {
@@ -50,13 +64,15 @@ export function ItemForm({ item, reviewers }: { item: EditedItem | null; reviewe
     if (!gaps.length) showToast(message);
   };
   const done = (message: string) => {
+    // Biểu mẫu chung vẫn chọn được loại Học liệu: về đúng danh sách có mục vừa lưu.
+    const list = form.getValues("type") === "material" ? "/nhom/hoc-lieu" : "/nhom/muc";
     // Trang "tạo mới" được giữ lại khi chuyển trang, nên trả về trống.
     if (!item) {
-      form.reset(EMPTY_ITEM);
+      form.reset(blank);
       setAttached(none);
       saved.current = null;
     }
-    router.push("/nhom/muc");
+    router.push(list);
     router.refresh();
     showToast(message);
   };
@@ -66,7 +82,7 @@ export function ItemForm({ item, reviewers }: { item: EditedItem | null; reviewe
     const fileId = attached.file?.id ?? null;
     const needsReviewer =
       !published ||
-      sensitive(values, fileId) !== sensitive(item?.values ?? EMPTY_ITEM, loaded.file?.id ?? null);
+      sensitive(values, fileId) !== sensitive(item?.values ?? blank, loaded.file?.id ?? null);
     const gaps = itemGaps(values, {
       intent: published ? "publish" : intent,
       needsReviewer: intent === "publish" && needsReviewer,
@@ -77,7 +93,10 @@ export function ItemForm({ item, reviewers }: { item: EditedItem | null; reviewe
         gaps.push({ field: "image", label: "Ít nhất một ảnh minh họa" });
       }
       if (!fileId && !values.link.trim() && !item?.builtin) {
-        gaps.push({ field: "launch", label: "File hoặc link ứng dụng" });
+        gaps.push({
+          field: "launch",
+          label: values.type === "material" ? "File học liệu" : "File hoặc link ứng dụng",
+        });
       }
     }
     show(gaps, intent);
@@ -112,15 +131,19 @@ export function ItemForm({ item, reviewers }: { item: EditedItem | null; reviewe
   return (
     <>
       <FormHead
-        list={{ label: "Mục trên chợ", href: "/nhom/muc" }}
-        current={item ? item.values.title || "Chưa đặt tên" : "Tạo mục mới"}
-        heading={item ? "Sửa mục" : "Tạo mục mới"}
+        list={
+          material
+            ? { label: "Học liệu", href: "/nhom/hoc-lieu" }
+            : { label: "Game và ứng dụng", href: "/nhom/muc" }
+        }
+        current={item ? item.values.title || "Chưa đặt tên" : create}
+        heading={item ? edit : create}
         status={item ? status : undefined}
       />
       <FormProvider {...form}>
         <GapsContext value={result.gaps}>
           <form ref={element} onSubmit={submit} noValidate>
-            <ItemInfo />
+            <ItemInfo fixedType={material} />
             <ItemFiles attached={attached} onChange={setAttached} />
             <PublishSection
               form={element}

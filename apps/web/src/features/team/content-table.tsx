@@ -20,7 +20,7 @@ export function ContentTable({
   rows,
   status,
 }: {
-  base: "/nhom/muc" | "/nhom/bai";
+  base: "/nhom/muc" | "/nhom/bai" | "/nhom/hoc-lieu";
   heading: string;
   create: string;
   kindHeading: string;
@@ -28,6 +28,7 @@ export function ContentTable({
   status: string;
 }) {
   const current = status in PUBLISH_STATUSES ? status : "";
+  const shown = rows.filter((row) => !current || row.status === current);
   const tabs = [["", "Tất cả"], ...Object.entries(PUBLISH_STATUSES)] as [string, string][];
   return (
     <>
@@ -57,25 +58,24 @@ export function ContentTable({
           </tr>
         </thead>
         <tbody>
-          {rows
-            .filter((row) => !current || row.status === current)
-            .map((row) => (
-              <tr key={row.slug}>
-                <td>
-                  <Link className="dam" href={`${base}/${row.slug}`}>
-                    {row.title || "Chưa đặt tên"}
-                  </Link>
-                </td>
-                <td>{row.kind}</td>
-                <td>
-                  <StatusTag status={row.status} />
-                </td>
-                <td>{row.by}</td>
-                <td>{row.date}</td>
-              </tr>
-            ))}
+          {shown.map((row) => (
+            <tr key={row.slug}>
+              <td>
+                <Link className="dam" href={`${base}/${row.slug}`}>
+                  {row.title || "Chưa đặt tên"}
+                </Link>
+              </td>
+              <td>{row.kind}</td>
+              <td>
+                <StatusTag status={row.status} />
+              </td>
+              <td>{row.by}</td>
+              <td>{row.date}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
+      {shown.length === 0 && <p className="phu">Chưa có gì ở đây.</p>}
     </>
   );
 }

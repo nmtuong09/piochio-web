@@ -16,7 +16,8 @@ export function TeamNav({
   const links = [
     { href: "/nhom", label: "Nhu cầu", count: unseenNeeds },
     { href: "/nhom/bao-cao", label: "Báo cáo", count: openReports },
-    { href: "/nhom/muc", label: "Mục trên chợ", count: 0 },
+    { href: "/nhom/hoc-lieu", label: "Học liệu", count: 0 },
+    { href: "/nhom/muc", label: "Game và ứng dụng", count: 0 },
     { href: "/nhom/bai", label: "Bài blog", count: 0 },
     ...(isAdmin
       ? [

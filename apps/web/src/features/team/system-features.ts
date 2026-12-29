@@ -227,17 +227,33 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
         ],
       },
       {
-        name: "Quản lý mục trên chợ",
+        name: "Quản lý học liệu",
+        screens: [
+          { name: "Danh sách học liệu", path: "/nhom/hoc-lieu" },
+          { name: "Tải học liệu lên", path: "/nhom/hoc-lieu/moi" },
+          { name: "Sửa học liệu", path: "/nhom/hoc-lieu/[id]" },
+        ],
+        use: "Tải lên, sửa, đăng, ẩn phiếu bài tập, tranh, bài giảng.",
+        details: [
+          "Nhận file Word, PowerPoint, PDF tới 20 MB, không nhận file có macro",
+          "Khai tên, mô tả, cấp học, môn, mục đích dùng, 1 đến 5 ảnh minh họa",
+          "Lọc theo Nháp, Đã đăng, Đã ẩn",
+          "Xem trước, lưu nháp; muốn đăng phải chọn người đã xem lại và xác nhận bản quyền",
+          "Thay file, ẩn học liệu đã đăng, hiện lại khi cần",
+        ],
+      },
+      {
+        name: "Quản lý game và ứng dụng",
         screens: [
           { name: "Danh sách mục", path: "/nhom/muc" },
           { name: "Tạo mục", path: "/nhom/muc/moi" },
           { name: "Sửa mục", path: "/nhom/muc/[id]" },
         ],
-        use: "Tạo, sửa, đăng, ẩn ứng dụng và học liệu.",
+        use: "Tạo, sửa, đăng, ẩn game, thí nghiệm, ứng dụng.",
         details: [
           "Lọc theo Nháp, Đã đăng, Đã ẩn",
           "Khai tên, mô tả, cấp học, môn, mục đích dùng",
-          "Tải 1 đến 5 ảnh, file ứng dụng HTML hoặc học liệu tới 20 MB, hoặc dán link",
+          "Tải 1 đến 5 ảnh, một file HTML tới 20 MB, hoặc dán link",
           "Ghi rõ nội dung do AI tạo, tác giả, nguồn và giấy phép",
           "Xem trước, lưu nháp; muốn đăng phải chọn người đã xem lại và xác nhận bản quyền",
           "Ẩn mục đã đăng, hiện lại khi cần",

@@ -200,7 +200,7 @@ try {
 
   await check("xóa email khỏi members thì yêu cầu kế tiếp mất quyền ngay", async () => {
     await open(team, "/nhom/muc", "nhom");
-    await expect(team.getByRole("heading", { name: "Mục trên chợ" })).toBeVisible();
+    await expect(team.getByRole("heading", { name: "Game và ứng dụng" })).toBeVisible();
     const [gone] = await sql<{ email: string; name: string }>(
       "delete from members where email = 'thanhvien1@example.com' returning email, name",
     );

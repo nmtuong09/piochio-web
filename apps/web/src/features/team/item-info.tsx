@@ -7,7 +7,8 @@ import { TYPE_NAMES } from "./kind-name";
 
 const GROUPS = { "0": "Trò chơi", "1": "Công cụ AI: thí nghiệm", "2": "Công cụ AI: nhập yêu cầu" };
 
-export function ItemInfo() {
+/** `fixedType`: đang ở biểu mẫu học liệu, không cho đổi loại. */
+export function ItemInfo({ fixedType }: { fixedType: boolean }) {
   const { register, control } = useFormContext<ItemFormValues>();
   const [type, group, grades] = useWatch({ control, name: ["type", "group", "grades"] });
   const preschool = grades.includes("mam-non");
@@ -15,7 +16,9 @@ export function ItemInfo() {
   return (
     <section className="phanf">
       <h2>Thông tin</h2>
-      <Choices label="Loại" options={TYPE_NAMES} field={register("type")} />
+      <div hidden={fixedType}>
+        <Choices label="Loại" options={TYPE_NAMES} field={register("type")} />
+      </div>
       <div hidden={type !== "app"}>
         <Choices
           label="Nhóm trên chợ"

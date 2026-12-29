@@ -49,7 +49,10 @@ export function MarketTable({ rows }: { rows: MarketRow[] }) {
                 {list.map((row) => (
                   <tr key={row.slug}>
                     <td data-n="Tên">
-                      <Link className="dam" href={`/nhom/muc/${row.slug}`}>
+                      <Link
+                        className="dam"
+                        href={`/nhom/${row.kind === "Học liệu" ? "hoc-lieu" : "muc"}/${row.slug}`}
+                      >
                         {row.title || "Chưa đặt tên"}
                       </Link>
                     </td>
