@@ -270,6 +270,7 @@ docker compose up -d --build
 - Cập nhật: sao lưu, `git pull`, `pnpm install --frozen-lockfile`, `pnpm db:migrate`, `docker compose up -d --build`.
 - Sao lưu: container `sao-luu` chạy sẵn, mỗi ngày một bản vào `.data/sao-luu/<ngày>`, tự xóa bản quá 30 ngày. Xem `docker compose logs sao-luu`. Chạy ngay một lần: `docker compose run --rm sao-luu sh /sao-luu.sh mot-lan`. Bản sao nằm cùng máy, nên chép thêm ra ổ khác hoặc máy khác (chỗ chép tới cũng xóa sau 30 ngày).
 - Khôi phục: `docker compose exec -T db pg_restore -U postgres --clean --if-exists -d piochio < .data/sao-luu/<ngày>/db.dump`, giải nén `files.tar.gz` vào `.data/files`, rồi làm bước xóa lại tài khoản ở mục 6.
+- Sao lưu hằng ngày không gồm `.data/files/sgk` (sách giáo khoa của NXB Giáo dục, mục Nháp trong Học liệu). Mất thư mục này thì tải lại từ taphuan.nxbgd.vn.
 - Gửi email thật: điền `EMAIL_DRIVER=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` trong `.env`, chạy `docker compose up -d`, rồi thử bằng `pnpm email:thu <địa chỉ>`.
 - Xem log: `docker compose logs web`. Mỗi container giữ tối đa 30 MB log và mất log khi tạo lại, nên chép log ra ngoài trước khi cập nhật (mục 6 cần các dòng `xoa-tai-khoan`).
 - Trên Windows, Docker Desktop phải bật "Start Docker Desktop when you sign in", và phải có người đăng nhập Windows sau khi máy khởi động.

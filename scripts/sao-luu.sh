@@ -13,7 +13,8 @@ backup() {
   rm -rf "$tmp"
   mkdir -p "$tmp"
   pg_dump -Fc -f "$tmp/db.dump"
-  tar -czf "$tmp/files.tar.gz" -C "$FILES" .
+  # Bỏ thư mục sgk: sách giáo khoa nặng vài GB, tải lại được từ NXB Giáo dục.
+  tar -czf "$tmp/files.tar.gz" --exclude=./sgk -C "$FILES" .
   touch "$tmp/xong"
   rm -rf "${DIR:?}/$day"
   mv "$tmp" "$DIR/$day"
