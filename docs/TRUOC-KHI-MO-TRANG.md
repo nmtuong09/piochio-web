@@ -36,6 +36,8 @@ Viết ở G11.2, ngày 28/12/2026. Trang **chưa mở được cho giáo viên*
 
 Bốn công tắc mặc định tắt. Trang mở được mà không bật công cụ nào: Phòng thí nghiệm, chợ và blog vẫn chạy.
 
+- [ ] Chốt có làm soạn giáo án hay không (PA04). Không làm thì để `LESSON_PLANNER=false`.
+- [ ] Tạo bốn mục công cụ bằng `pnpm tool:add`, thêm ảnh và đăng (xem [TRIEN-KHAI.md](TRIEN-KHAI.md) mục 3.7).
 - [ ] Chọn hãng AI và đọc điều khoản của hãng (PL15). Nối hãng là việc giao riêng: hiện chỉ có AI giả lập, xem [KET-NOI-AI.md](KET-NOI-AI.md).
 - [ ] Chốt số lượt mỗi tuần và trần tiền mỗi tháng (PA05; mặc định 5 lượt, 1.000.000đ).
 - [ ] Đo giá thật mỗi lần gọi, thay mức tiền tạm trong mã (`maxCostVnd`).

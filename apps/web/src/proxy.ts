@@ -5,7 +5,7 @@ import { HIDDEN_SLUG_HEADER } from "@/lib/hidden-slug";
 import { aiToolCards } from "@/mock/ai-tools";
 import { server } from "@/server/context";
 import { actorFromHeaders } from "@/server/session";
-import { isOff, offTools } from "@/server/tool-switches";
+import { isOff, isOffItemId, offTools } from "@/server/tool-switches";
 
 /** Đường dẫn API chỉ thuộc một công cụ. `/api/ai/generate` dùng chung nên use case tự xét. */
 const TOOL_APIS = {
@@ -14,6 +14,8 @@ const TOOL_APIS = {
   "video-jobs": "video",
   "video-files": "video",
 } as const;
+
+const apiMissing = () => Response.json({ code: "NOT_FOUND" }, { status: 404 });
 
 /**
  * Trả mã 404 cho mục không có, còn nháp hoặc đã ẩn, và cho trang Công cụ AI khi đã tắt hết
@@ -25,10 +27,10 @@ export async function proxy(request: NextRequest) {
   const [, area, rawSlug = "", open] = request.nextUrl.pathname.split("/");
   // Công cụ tắt thì API trả 404 cho mọi người gọi, trước cả bước kiểm đăng nhập và dữ liệu.
   if (area === "api") {
+    if (rawSlug === "items")
+      return (await isOffItemId(open ?? "")) ? apiMissing() : NextResponse.next();
     const tool = TOOL_APIS[rawSlug as keyof typeof TOOL_APIS];
-    return tool && offTools().includes(tool)
-      ? Response.json({ code: "NOT_FOUND" }, { status: 404 })
-      : NextResponse.next();
+    return tool && offTools().includes(tool) ? apiMissing() : NextResponse.next();
   }
 
   const headers = new Headers(request.headers);
@@ -86,5 +88,6 @@ export const config = {
     "/api/exam/:path*",
     "/api/video-jobs/:path*",
     "/api/video-files/:path*",
+    "/api/items/:id/:path*",
   ],
 };

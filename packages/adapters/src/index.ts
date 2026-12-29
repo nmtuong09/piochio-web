@@ -36,6 +36,7 @@ export {
   publishingUnitOfWork,
 } from "./db/publishing.ts";
 export { hitRateLimit } from "./db/rate-limit.ts";
+export { addToolItems, type ToolItem } from "./db/tool-items.ts";
 export { usageUnitOfWork } from "./db/usage.ts";
 export {
   failStuckVideos,

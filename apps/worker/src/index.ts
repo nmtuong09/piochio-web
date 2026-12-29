@@ -47,16 +47,18 @@ async function main() {
     hash: (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex"),
     appOrigin: env.APP_ORIGIN,
   };
-  await queue.work<Jobs["video.storyboard"]>("video.storyboard", async (jobs) => {
-    for (const job of jobs) await writeStoryboard(videos)(job.data.jobId);
-  });
-  await queue.work<Jobs["video.render"]>("video.render", async (jobs) => {
-    for (const job of jobs) await renderVideo(videos)(job.data.jobId);
-  });
-
+  // Tắt làm phim thì việc nằm yên trong hàng đợi, không dựng, không tốn tiền, không gửi thư.
+  if (env.VIDEO_MAKER) {
+    await queue.work<Jobs["video.storyboard"]>("video.storyboard", async (jobs) => {
+      for (const job of jobs) await writeStoryboard(videos)(job.data.jobId);
+    });
+    await queue.work<Jobs["video.render"]>("video.render", async (jobs) => {
+      for (const job of jobs) await renderVideo(videos)(job.data.jobId);
+    });
+  }
   await queue.work("cron.minutely", async () => {
     await expireAiReservations(db);
-    await failStuckVideos(db, async () => queue, env.APP_ORIGIN);
+    if (env.VIDEO_MAKER) await failStuckVideos(db, async () => queue, env.APP_ORIGIN);
   });
   const reports = {
     uow: communityUnitOfWork(db, async () => queue),

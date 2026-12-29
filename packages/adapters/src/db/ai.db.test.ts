@@ -268,3 +268,32 @@ describe("gọi AI", () => {
     expect(await getCredits(deps())(actor)).toMatchObject({ value: { left: 0, freeCancels: 3 } });
   });
 });
+
+describe("soạn kế hoạch bài dạy", () => {
+  const lesson = () => ({
+    toolKey: "lesson" as const,
+    input: { mon: "toan", lop: "8", sach: "Cánh Diều", tiet: "1", ten: "Bài", nd: "" },
+    idempotencyKey: randomUUID(),
+  });
+
+  test("FR-MSB-02: quá hạn thì báo lỗi và trả lượt, tạo lại mỗi lần tính thêm một lượt", async () => {
+    const actor = await teacher();
+    const left = async () => {
+      const credits = await getCredits(deps())(actor);
+      return credits.ok ? credits.value.left : undefined;
+    };
+    expect(lessonAiTool.timeoutMs).toBe(60_000);
+    const slow = generateWithAi(
+      deps({
+        provider: mockAiProvider({ delayMs: 500 }),
+        tools: new Map([["lesson", { ...lessonAiTool, timeoutMs: 20 } as never]]),
+      }),
+    );
+    expect(await slow(actor, lesson())).toMatchObject({ error: { code: "AI_TIMEOUT" } });
+    expect(await left()).toBe(5);
+    const run = generateWithAi(deps());
+    expect((await run(actor, lesson())).ok).toBe(true);
+    expect((await run(actor, lesson())).ok).toBe(true);
+    expect(await left()).toBe(3);
+  });
+});

@@ -44,7 +44,8 @@
     "verify:g10": "node --env-file=.env scripts/thu-g10.ts",
     "verify:g11": "node --env-file=.env scripts/thu-g11.ts",
     "member:add": "node --env-file=.env scripts/member-add.ts",
-    "duty:set": "node --env-file=.env scripts/duty-set.ts"
+    "duty:set": "node --env-file=.env scripts/duty-set.ts",
+    "tool:add": "node --env-file=.env scripts/tool-add.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

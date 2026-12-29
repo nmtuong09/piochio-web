@@ -194,4 +194,15 @@ describe("ToolShell", () => {
     await click("Soạn");
     expect(screen.getByRole("heading", { name: "Đăng nhập để soạn" })).toBeTruthy();
   });
+
+  it("FR-MSB-01: bấm Xóa nháp thì nháp trên trình duyệt mất ngay", async () => {
+    show();
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText("Tên"), { target: { value: "Bài dở" } });
+    });
+    expect(localStorage.getItem("piochio:draft:gv-1:thu")).toContain("Bài dở");
+    await click("Xóa nháp");
+    expect(localStorage.getItem("piochio:draft:gv-1:thu")).toBeNull();
+    expect((screen.getByLabelText("Tên") as HTMLInputElement).value).toBe("");
+  });
 });

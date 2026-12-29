@@ -4,10 +4,13 @@
  * không có đăng nhập giả). Chạy: `pnpm verify:g11`.
  */
 import { spawn } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
+import { createDb, localFileStore, signPreviewToken } from "../packages/adapters/src/index.ts";
+import { REPORT_REASONS } from "../packages/contracts/src/index.ts";
 
 const PORT = 3100;
 const APP = `http://localhost:${PORT}`;
@@ -35,6 +38,48 @@ const cookie = login.headers
   .map((line) => line.split(";")[0])
   .join("; ");
 if (!cookie) throw new Error(`Không lấy được phiên đăng nhập mẫu ở ${LOGIN}.`);
+
+// Một phim đã xong của tài khoản mẫu, để các đường dẫn phim có thứ thật mà trả về khi đang bật.
+const db = createDb(process.env.DATABASE_URL ?? "", { max: 1 });
+const sql = (text: string, values: unknown[] = []) => db.$client.query(text, values);
+const session = (await (
+  await fetch(`${LOGIN}/api/auth/get-session`, { headers: { Cookie: cookie } })
+).json()) as { user: { id: string } };
+const store = localFileStore(resolve(process.env.DATA_DIR || ".data", "files"));
+const fileIds: string[] = [];
+const keys: string[] = [];
+for (const [kind, mime] of [
+  ["video", "video/mp4"],
+  ["subtitle", "text/vtt"],
+] as const) {
+  const bytes = Buffer.from(`thu-g11 ${kind} ${randomUUID()}`);
+  const key = `thu-g11/${randomUUID()}`;
+  await store.put(key, bytes);
+  keys.push(key);
+  const row = await sql(
+    `insert into files (storage_key, kind, original_name, mime, size_bytes, sha256)
+     values ($1, $2, 'thu', $3, $4, $5) returning id`,
+    [key, kind, mime, bytes.length, createHash("sha256").update(bytes).digest("hex")],
+  );
+  fileIds.push(row.rows[0].id);
+}
+const filmId: string = (
+  await sql(
+    `insert into video_jobs (user_id, title, brief, options, status, week_start,
+       output_file_id, subtitle_file_id, expires_at)
+     values ($1, '[Thử G11]', 'thử', '{}', 'done', '2000-01-03', $2, $3, now() + interval '1 day')
+     returning id`,
+    [session.user.id, ...fileIds],
+  )
+).rows[0].id;
+const signed = () =>
+  `/api/video-files/${signPreviewToken(process.env.PREVIEW_SECRET ?? "", fileIds[0] ?? "", new Date())}`;
+const toolItems = new Map<string, string>(
+  (await sql("select slug, id from items where ai_tool_key is not null")).rows.map((row) => [
+    row.slug,
+    row.id,
+  ]),
+);
 
 const doc = { title: "Thử", subject: "Toán", grade: "8", periods: "1" };
 const lessonDoc = { ...doc, goals: [], equipment: "", activities: [] };
@@ -68,10 +113,10 @@ const get = async (path: string, headers: Record<string, string> = {}) => {
   const response = await fetch(APP + path, { headers, redirect: "manual" });
   return { status: response.status, text: await response.text() };
 };
-const post = async (path: string, body: unknown) =>
+const post = async (path: string, body: unknown, method = "POST") =>
   (
     await fetch(APP + path, {
-      method: "POST",
+      method,
       headers: { "Content-Type": "application/json", Origin: APP, Cookie: cookie },
       body: JSON.stringify(body),
     })
@@ -88,7 +133,8 @@ async function check(state: string, on: Flag[]) {
   ]);
   // Phòng thí nghiệm còn nên trang Công cụ AI vẫn mở, kể cả khi tắt hết.
   expect(state, "/cong-cu", hub.status === 200, hub.status);
-  expect(state, "menu Công cụ AI", home.text.includes('href="/cong-cu"'), "không thấy");
+  const menu = /<nav id="menu"[\s\S]*?<\/nav>/.exec(home.text)?.[0] ?? "";
+  expect(state, "menu Công cụ AI", menu.includes('href="/cong-cu"'), "không thấy");
   for (const { flag, slug } of TOOLS) {
     const link = `/cho/${slug}`;
     expect(state, `thẻ ${slug} ở /cong-cu`, hub.text.includes(`"${link}"`) === is(flag), "sai");
@@ -106,6 +152,25 @@ async function check(state: string, on: Flag[]) {
       const { status } = await get(path, { Cookie: cookie });
       expect(state, path, is(flag) ? status === 200 : status === 404, status);
     }
+  }
+
+  // API chung của mục: tắt thì 404, bật thì chạy tới bước kiểm dữ liệu (422).
+  for (const { flag, slug } of TOOLS) {
+    const id = toolItems.get(slug) ?? "";
+    const rating = await post(`/api/items/${id}/rating`, {}, "PUT");
+    expect(state, `chấm sao ${slug}`, rating === (is(flag) ? 422 : 404), rating);
+    if (is(flag)) continue;
+    const used = await post(`/api/items/${id}/use`, {});
+    expect(state, `tính lượt ${slug}`, used === 404, used);
+    const report = await post("/api/reports", { itemId: id, reason: REPORT_REASONS[0], note: "" });
+    expect(state, `báo cáo ${slug}`, report === 404, report);
+  }
+
+  const paths = [`/api/video-jobs/${filmId}`, `/api/video-jobs/${filmId}/file`, signed()];
+  for (const path of paths) {
+    const { status } = await get(path, { Cookie: cookie });
+    const name = path.startsWith("/api/video-files") ? "link phim đã ký" : path;
+    expect(state, name, status === (is("VIDEO_MAKER") ? 200 : 404), status);
   }
 
   const films = account.text.includes("Phim của thầy cô");
@@ -145,44 +210,50 @@ async function check(state: string, on: Flag[]) {
   if (!is("VIDEO_MAKER")) {
     for (const [path, body] of [
       ["/api/video-jobs", film],
-      [`/api/video-jobs/${uuid}/approve`, { scenes: [{ name: "Mở", text: "Cảnh", time: "0-5" }] }],
-      [`/api/video-jobs/${uuid}/revise`, { t: "sửa" }],
-      [`/api/video-jobs/${uuid}/cancel`, {}],
+      [
+        `/api/video-jobs/${filmId}/approve`,
+        { scenes: [{ name: "Mở", text: "Cảnh", time: "0-5" }] },
+      ],
+      [`/api/video-jobs/${filmId}/revise`, { t: "sửa" }],
+      [`/api/video-jobs/${filmId}/cancel`, {}],
     ] as const) {
       const status = await post(path, body);
-      expect(state, path, status === 404, status);
-    }
-    for (const path of [`/api/video-jobs/${uuid}`, "/api/video-files/sai"]) {
-      const { status } = await get(path, { Cookie: cookie });
       expect(state, path, status === 404, status);
     }
   }
 }
 
-for (const [state, on] of STATES) {
-  const server = spawn(process.execPath, [next, "start", "-p", String(PORT)], {
-    cwd: WEB,
-    env: {
-      ...process.env,
-      NODE_ENV: "production",
-      APP_ORIGIN: APP,
-      DEV_LOGIN: "false",
-      ...Object.fromEntries(ALL.map((flag) => [flag, String(on.includes(flag))])),
-    },
-    stdio: ["ignore", "ignore", "inherit"],
-  });
-  try {
-    for (let i = 0; ; i += 1) {
-      if (i > 60 || server.exitCode !== null) throw new Error(`Server không lên ở cổng ${PORT}.`);
-      if (await fetch(`${APP}/robots.txt`).catch(() => null)) break;
-      await sleep(500);
+try {
+  for (const [state, on] of STATES) {
+    const server = spawn(process.execPath, [next, "start", "-p", String(PORT)], {
+      cwd: WEB,
+      env: {
+        ...process.env,
+        NODE_ENV: "production",
+        APP_ORIGIN: APP,
+        DEV_LOGIN: "false",
+        ...Object.fromEntries(ALL.map((flag) => [flag, String(on.includes(flag))])),
+      },
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+    try {
+      for (let i = 0; ; i += 1) {
+        if (i > 60 || server.exitCode !== null) throw new Error(`Server không lên ở cổng ${PORT}.`);
+        if (await fetch(`${APP}/robots.txt`).catch(() => null)) break;
+        await sleep(500);
+      }
+      const before = failed;
+      await check(state, on);
+      console.info(`${failed === before ? "đạt " : "HỎNG"}  ${state}`);
+    } finally {
+      server.kill();
+      await new Promise((done) => (server.exitCode === null ? server.once("exit", done) : done(0)));
     }
-    const before = failed;
-    await check(state, on);
-    console.info(`${failed === before ? "đạt " : "HỎNG"}  ${state}`);
-  } finally {
-    server.kill();
-    await new Promise((done) => (server.exitCode === null ? server.once("exit", done) : done(0)));
   }
+} finally {
+  await sql("delete from video_jobs where id = $1", [filmId]);
+  await sql("delete from files where id = any($1)", [fileIds]);
+  for (const key of keys) await store.delete(key);
+  await db.$client.end();
 }
 process.exit(failed ? 1 : 0);

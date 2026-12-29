@@ -10,6 +10,7 @@ import { sendReviewNotice } from "../jobs/review-notice.ts";
 import { testDatabase } from "../test/database.ts";
 import { publishingUnitOfWork } from "./publishing.ts";
 import { experiments, files, items, members, publications } from "./schema/index.ts";
+import { addToolItems } from "./tool-items.ts";
 
 let env: Awaited<ReturnType<typeof testDatabase>>;
 let queue: Queue;
@@ -263,5 +264,44 @@ describe("lưu và đăng mục", () => {
     await deleteExpired(env.db, store);
     await deleteExpired(env.db, store);
     expect(deleted).toEqual(["thu/mo-coi"]);
+  });
+});
+
+describe("mục công cụ AI tạo bằng lệnh", () => {
+  test("FR-ND-02: thêm ảnh và chọn người xem là đăng được, chạy lại không tạo trùng", async () => {
+    const tool = {
+      aiToolKey: "exam" as const,
+      slug: "soan-de",
+      title: "Soạn đề kiểm tra",
+      summary: "Mô tả ngắn",
+      description: "",
+      grades: ["thcs"],
+      subjects: ["toan"],
+      areas: [],
+      purposes: ["de"],
+    };
+    expect(await addToolItems(env.db, [tool])).toEqual(["soan-de"]);
+    expect(await addToolItems(env.db, [tool])).toEqual([]);
+    const [row] = await env.db.select().from(items).where(eq(items.slug, "soan-de"));
+    const id = row?.id ?? "";
+
+    const on = { ...deps(), toolEnabled: () => true };
+    const stored = await on.uow.run(async (tx) => ({
+      ok: true as const,
+      value: await tx.items.formValues(id),
+    }));
+    const saved = value(
+      await saveItem(on)(an, {
+        itemId: id,
+        version: row?.version ?? 0,
+        values: value(stored),
+        imageIds: [image],
+        fileId: null,
+      }),
+    );
+    const request = { itemId: id, version: saved.version, reviewer: "[Mẫu] Bình", rights: true };
+    expect(gapsOf(await publishItem(deps())(an, request))).toEqual(["callsAi"]);
+    expect(value(await publishItem(on)(an, request)).slug).toBe("soan-de");
+    expect(await statusOf(id)).toBe("published");
   });
 });

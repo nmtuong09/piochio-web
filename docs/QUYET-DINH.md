@@ -134,6 +134,9 @@
 - 28/12 GA: Chưa làm GA.10 (hai game livestream, "nếu kịp"): Phase 1 chỉ nhận game livestream dạng link nên không đính kèm được file, và thiết kế chưa nói game nhận bình luận của khán giả bằng cách nào.
 - 28/12 G11: Công cụ tắt thì `proxy.ts` trả 404 cho API riêng của công cụ đó trước cả bước kiểm đăng nhập và dữ liệu. `/api/ai/generate` dùng chung nên use case tự xét; khách chưa đăng nhập gọi vào vẫn nhận 401.
 - 28/12 G11: Tắt soạn bài và soạn đề thì ô đếm lượt AI ở trang Tài khoản vẫn hiện: lượt thuộc về tài khoản, không phải một mục của công cụ.
+- 29/12 Rà G11: Biểu mẫu mục không đặt được khóa công cụ, nên bốn công cụ trong code được tạo bằng `pnpm tool:add` (mục Nháp, đã đánh dấu nối máy chủ vì gọi AI qua máy chủ của trang). Đăng vẫn theo luật thường: ảnh, người xem lại, công tắc bật. Ứng dụng AI của người khác vẫn chưa đăng được.
+- 29/12 Rà G11: Công cụ đã đăng mà tắt thì API của mục đó (tải, tính lượt, chấm sao, báo lỗi, báo cáo) trả 404.
+- 29/12 Rà G11: Tắt làm phim thì `worker` không nhận việc phim và không đánh hỏng phim treo; việc nằm trong hàng đợi, bật lại thì làm tiếp. Phim đã bắt đầu từ hơn 3 giờ trước có thể bị đánh hỏng và trả lượt khi bật lại.
 
 ## Để ý ở giai đoạn sau
 

@@ -147,6 +147,16 @@ Máy chủ mới chưa có mục nào. Đưa game đầu tiên lên trước khi
 2. Vào `/nhom/muc/moi`, chọn nhóm Game, tải file đó lên, điền các ô bắt buộc rồi đăng.
 3. Đặt tên là "Đua thuyền hằng đẳng thức" thì trang có địa chỉ `/cho/dua-thuyen-hang-dang-thuc`, và khối "Thử một câu nhé!" ở trang chủ hiện link "Chơi tiếp cả bài". Tên khác vẫn dùng được, chỉ là khối đó không có link.
 
+### 3.7. Công cụ AI
+
+Chỉ làm khi đã nối hãng AI thật và quyết định bật công cụ (xem [TRUOC-KHI-MO-TRANG.md](TRUOC-KHI-MO-TRANG.md) mục 5). Biểu mẫu ở `/nhom` không tạo được mục công cụ, nên tạo bằng lệnh:
+
+```sh
+pnpm tool:add      # bốn mục Nháp, chạy lại không tạo trùng
+```
+
+Bật công tắc của công cụ trong `.env`, khởi động lại `web` và `worker`, rồi vào `/nhom/muc` thêm ảnh, chọn người xem lại và đăng từng mục.
+
 ## 4. Cập nhật bản mới
 
 ```sh
