@@ -1,0 +1,18 @@
+# Context của Dockerfile ở gốc. Khóa bí mật và dữ liệu không được vào ảnh.
+.git/
+.env
+.env.*
+!.env.example
+.data/
+.claude/
+**/node_modules/
+**/.next/
+**/dist/
+**/target/
+**/*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+assets/raw/
+docs/
+services/

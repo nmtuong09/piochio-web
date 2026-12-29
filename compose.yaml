@@ -1,4 +1,4 @@
-# Chỉ để chạy trên máy.
+# Chạy trên máy lập trình. Chạy như máy chủ thì thêm compose.may-chu.yaml.
 name: piochio
 services:
   db:
@@ -31,7 +31,7 @@ services:
     volumes:
       - ./.data/files:/files:ro
     ports:
-      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:${APPS_PORT:-4000}:4000"
     restart: unless-stopped
 volumes:
   db: {}
