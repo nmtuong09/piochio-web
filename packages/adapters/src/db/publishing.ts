@@ -269,8 +269,13 @@ export const listTeamItems = (db: Db) =>
     .select({
       slug: items.slug,
       title: items.title,
+      summary: items.summary,
       type: items.type,
       appGroup: items.appGroup,
+      toolKey: items.aiToolKey,
+      grades: items.grades,
+      subjects: items.subjects,
+      areas: items.areas,
       status: items.status,
       updatedAt: items.updatedAt,
       publisher: sql<

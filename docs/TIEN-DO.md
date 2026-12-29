@@ -319,7 +319,7 @@ Làm theo yêu cầu của người giao việc, ngoài function list (thay D-09
 
 - `/nhom/quan-tri`: số tài khoản, tài khoản mới theo tuần, tiền AI so với trần, công cụ nào đang bật.
 - `/nhom/tai-khoan`: tên, email, vai trò, ngày đăng ký, lượt AI tuần này, số phim; tìm và lọc.
-- `/nhom/tinh-nang`: bảng tính năng, màn hình và công dụng, chia theo người dùng được. Kiểm thử báo lỗi khi thêm màn hình mà quên ghi vào bảng.
+- `/nhom/tinh-nang`: bảng tính năng, màn hình và công dụng, chia theo người dùng được. Mỗi tính năng ghi rõ có gì, làm được gì; cuối trang là mọi mục trên chợ lấy từ database. Kiểm thử báo lỗi khi thêm màn hình mà quên ghi vào bảng.
 - Chỉ quản trị viên vào được (`pnpm admin:set <email>`); người khác nhận 404.
 - Trang Dữ liệu cá nhân đã ghi rõ quản trị viên xem được gì. Vẫn là bản nháp chờ duyệt.
 

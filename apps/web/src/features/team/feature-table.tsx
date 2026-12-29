@@ -1,14 +1,15 @@
 import Link from "next/link";
+import { type MarketRow, MarketTable } from "./market-table";
 import { FEATURE_GROUPS } from "./system-features";
 
-/** Tính năng, màn hình và công dụng, chia theo người dùng được. */
-export function FeatureTable({ off }: { off: string[] }) {
+/** Tính năng, màn hình và việc làm được, chia theo người dùng được; cuối bảng là nội dung chợ. */
+export function FeatureTable({ off, market }: { off: string[]; market: MarketRow[] }) {
   return (
     <>
       <h1>Tính năng hệ thống</h1>
       <p className="phu" style={{ marginTop: 6 }}>
-        Mỗi tính năng nằm ở màn hình nào và dùng để làm gì. Phần trong ngoặc vuông thay đổi theo
-        từng mục, từng bài.
+        Mỗi tính năng nằm ở màn hình nào, có gì trong đó. Phần trong ngoặc vuông thay đổi theo từng
+        mục, từng bài. Xem luôn <a href="#tren-cho">trên chợ đang có gì</a>.
       </p>
       {FEATURE_GROUPS.map((group) => (
         <section key={group.title} style={{ marginTop: 36 }}>
@@ -16,9 +17,9 @@ export function FeatureTable({ off }: { off: string[] }) {
           <table className="bangdl dl-cuon">
             <thead>
               <tr>
-                <th style={{ width: "26%" }}>Tính năng</th>
-                <th style={{ width: "32%" }}>Màn hình</th>
-                <th>Công dụng</th>
+                <th style={{ width: "28%" }}>Tính năng</th>
+                <th style={{ width: "24%" }}>Màn hình</th>
+                <th>Có gì, làm được gì</th>
               </tr>
             </thead>
             <tbody>
@@ -28,6 +29,8 @@ export function FeatureTable({ off }: { off: string[] }) {
                   <tr key={feature.name}>
                     <td data-n="Tính năng">
                       <b>{feature.name}</b> {isOff && <span className="tt da-an">Đang tắt</span>}
+                      <br />
+                      <span className="phu">{feature.use}</span>
                     </td>
                     <td data-n="Màn hình" style={{ overflowWrap: "anywhere" }}>
                       {feature.screens.map(({ name, path }) => (
@@ -43,7 +46,13 @@ export function FeatureTable({ off }: { off: string[] }) {
                         </div>
                       ))}
                     </td>
-                    <td data-n="Công dụng">{feature.use}</td>
+                    <td data-n="Có gì, làm được gì">
+                      <ul style={{ margin: 0, paddingLeft: 18 }}>
+                        {feature.details.map((detail) => (
+                          <li key={detail}>{detail}</li>
+                        ))}
+                      </ul>
+                    </td>
                   </tr>
                 );
               })}
@@ -51,6 +60,7 @@ export function FeatureTable({ off }: { off: string[] }) {
           </table>
         </section>
       ))}
+      <MarketTable rows={market} />
     </>
   );
 }
