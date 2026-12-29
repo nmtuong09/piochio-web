@@ -1,10 +1,11 @@
-import { isFavorite } from "@piochio/adapters";
+import { findDownload, isFavorite } from "@piochio/adapters";
 import { canSeeItem } from "@piochio/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getActor, getViewer } from "@/app/viewer";
 import { FavoriteButton } from "@/features/catalog/favorite-button";
 import { HiddenItem, ItemDetail } from "@/features/catalog/item-detail";
+import { ItemPreview } from "@/features/catalog/item-preview";
 import { ItemReviews } from "@/features/community/item-reviews";
 import { getItem, getItemExperiments, getRelated } from "@/server/catalog";
 import { reviewViews } from "@/server/community-views";
@@ -33,8 +34,11 @@ export default async function ItemPage({ params }: Props) {
   if (item.status === "hidden") return <HiddenItem related={related} />;
   const saved =
     viewer.kind === "guest" ? undefined : await isFavorite(server().db, await getActor(), item.id);
+  // Học liệu chỉ có đường link thì không có file để xem.
+  const file = item.type === "material" ? await findDownload(server().db, item.id) : undefined;
   return (
     <ItemDetail
+      preview={file && <ItemPreview key={item.id} id={item.id} title={item.title} />}
       favorite={
         item.status === "published" && (
           <FavoriteButton key={item.id} itemId={item.id} slug={slug} saved={saved} />

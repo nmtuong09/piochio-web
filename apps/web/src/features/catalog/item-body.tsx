@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Experiment, Item, Post } from "@/data/types";
 import { UseLink } from "@/lib/use-link";
 
@@ -13,7 +14,9 @@ export function ItemBody({
   item,
   experiments,
   guide,
+  preview,
 }: {
+  preview?: ReactNode;
   item: Item;
   experiments: Experiment[];
   guide: Pick<Post, "slug" | "title"> | undefined;
@@ -35,6 +38,7 @@ export function ItemBody({
           ))}
         </>
       )}
+      {preview}
       {experiments.length > 0 && (
         <>
           <h2>Các thí nghiệm</h2>

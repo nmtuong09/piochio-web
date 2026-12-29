@@ -164,3 +164,4 @@
 - G9: Xưởng game mới kiểm đã đăng nhập, chưa kiểm xác nhận giáo viên (BR-10).
 - G9: biểu mẫu đăng mục chưa có chỗ chọn khóa công cụ AI, nên ứng dụng gọi AI của người khác chưa đăng được.
 - 29/12 Soạn đề: tài liệu nguồn lấy chữ ngay trên trình duyệt từ .docx và .txt (không thêm thư viện), tối đa 3 tài liệu, 30.000 ký tự. PDF (sách giáo khoa là ảnh quét) mới gửi tên; đọc nội dung PDF chờ khi nối AI thật.
+- 29/12 Xem học liệu ngay trên trang: thêm LibreOffice (MPL 2.0) và font Liberation, Carlito, Caladea vào ảnh web, để đổi .docx và .pptx sang PDF ở lần xem đầu, giữ ở `.data/xem-truoc`. Lý do: trình duyệt không mở được hai loại này; dùng trình xem của bên ngoài thì phải gửi file ra ngoài. Máy lập trình không có LibreOffice thì hiện câu mời tải về.

@@ -245,6 +245,7 @@ export async function findDownload(db: Db, itemId: string) {
     .select({
       slug: items.slug,
       status: items.status,
+      fileId: files.id,
       storageKey: files.storageKey,
       mime: files.mime,
       originalName: files.originalName,

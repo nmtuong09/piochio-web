@@ -44,7 +44,9 @@ export function ItemDetail({
   related,
   reviews,
   favorite,
+  preview,
 }: {
+  preview?: ReactNode;
   item: Item;
   experiments: Experiment[];
   guide: Pick<Post, "slug" | "title"> | undefined;
@@ -57,7 +59,7 @@ export function ItemDetail({
       <ItemHead item={item} favorite={favorite} />
       <Wrap className="codinh">
         <div className="than">
-          <ItemBody item={item} experiments={experiments} guide={guide} />
+          <ItemBody item={item} experiments={experiments} guide={guide} preview={preview} />
           {reviews}
         </div>
         {item.type !== "livestream" && <Related items={related} />}

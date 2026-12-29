@@ -69,6 +69,7 @@ export { emailSender } from "./email/from-env.ts";
 export { type Email, type EmailSender, outboxEmailSender } from "./email/outbox.ts";
 export { type SmtpConfig, smtpEmailSender } from "./email/smtp.ts";
 export { type FileStore, localFileStore } from "./files/local-store.ts";
+export { officePreview } from "./files/preview.ts";
 export { saveUpload, type UploadError } from "./files/upload.ts";
 export { examDocx, lessonDocx, mixedExamDocx, preschoolDocx } from "./files/word.ts";
 export { deleteExpired, expireAiReservations } from "./jobs/cleanup.ts";

@@ -101,3 +101,12 @@ h2 > [role="textbox"] {
 .tronma select {
   width: auto;
 }
+
+/* Khung xem học liệu ngay trên trang. */
+.xemkhung {
+  display: block;
+  width: 100%;
+  height: min(80vh, 900px);
+  border: 1px solid var(--ke);
+  border-radius: 10px;
+}

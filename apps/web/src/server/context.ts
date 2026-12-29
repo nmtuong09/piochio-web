@@ -1,7 +1,7 @@
 /** Nơi nối web với database, kho file và email. */
 import "server-only";
 import { resolve } from "node:path";
-import { createDb, localFileStore, type Queue, startQueue } from "@piochio/adapters";
+import { createDb, localFileStore, officePreview, type Queue, startQueue } from "@piochio/adapters";
 import { readEnv } from "@/env";
 
 function build() {
@@ -11,6 +11,8 @@ function build() {
     env,
     db: createDb(env.DATABASE_URL),
     files: localFileStore(resolve(data, "files")),
+    // Bản xem trước làm lại được, nên không nằm trong kho file được sao lưu.
+    preview: officePreview(resolve(data, "xem-truoc")),
     clock: { now: () => new Date() },
   };
 }
