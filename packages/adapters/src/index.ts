@@ -47,6 +47,15 @@ export {
   publishingUnitOfWork,
 } from "./db/publishing.ts";
 export { hitRateLimit } from "./db/rate-limit.ts";
+export {
+  addMember,
+  assignDuty,
+  listAdminLog,
+  listDuty,
+  listMembers,
+  removeMember,
+  type TeamProblem,
+} from "./db/team.ts";
 export { addToolItems, type ToolItem } from "./db/tool-items.ts";
 export { usageUnitOfWork } from "./db/usage.ts";
 export {
@@ -56,7 +65,9 @@ export {
   listVideoJobs,
   videoUnitOfWork,
 } from "./db/video.ts";
+export { emailSender } from "./email/from-env.ts";
 export { type Email, type EmailSender, outboxEmailSender } from "./email/outbox.ts";
+export { type SmtpConfig, smtpEmailSender } from "./email/smtp.ts";
 export { type FileStore, localFileStore } from "./files/local-store.ts";
 export { saveUpload, type UploadError } from "./files/upload.ts";
 export { examDocx, lessonDocx, mixedExamDocx, preschoolDocx } from "./files/word.ts";

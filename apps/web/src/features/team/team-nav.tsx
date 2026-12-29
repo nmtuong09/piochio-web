@@ -23,6 +23,7 @@ export function TeamNav({
       ? [
           { href: "/nhom/quan-tri", label: "Tổng quan", count: 0 },
           { href: "/nhom/tai-khoan", label: "Tài khoản", count: 0 },
+          { href: "/nhom/thanh-vien", label: "Thành viên", count: 0 },
           { href: "/nhom/tinh-nang", label: "Tính năng", count: 0 },
         ]
       : []),

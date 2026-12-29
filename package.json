@@ -43,6 +43,7 @@
     "verify:g9": "node --env-file=.env scripts/thu-g9.ts",
     "verify:g10": "node --env-file=.env scripts/thu-g10.ts",
     "verify:g11": "node --env-file=.env scripts/thu-g11.ts",
+    "email:thu": "node --env-file=.env scripts/email-thu.ts",
     "verify:quan-tri": "node --env-file=.env scripts/thu-quan-tri.ts",
     "verify:bai": "node --env-file=.env scripts/thu-bai.ts",
     "member:add": "node --env-file=.env scripts/member-add.ts",

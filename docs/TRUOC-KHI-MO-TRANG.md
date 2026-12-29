@@ -23,13 +23,13 @@ Viết ở G11.2, ngày 28/12/2026. Trang **chưa mở được cho giáo viên*
 
 - [ ] Tên miền, máy chủ, hai tên máy có HTTPS khác nhau.
 - [ ] Ứng dụng OAuth của Google và thử đăng nhập thật (mới kiểm với nhà cung cấp giả).
-- [ ] Gửi email thật qua SMTP. **Chưa code**: email đang ghi ra `DATA_DIR/outbox`, và `worker` từ chối chạy với `EMAIL_DRIVER=smtp`.
+- [ ] Gửi email thật qua SMTP. Đã có code; cần một tài khoản SMTP, điền `.env` rồi `pnpm email:thu <địa chỉ>` (`TRIEN-KHAI.md` mục 8).
 - [ ] Danh sách email thành viên nhóm (`pnpm member:add`).
-- [ ] Sao lưu chạy hằng ngày, xóa bản cũ hơn 30 ngày, diễn tập khôi phục một lần.
+- [ ] Sao lưu chạy hằng ngày, xóa bản cũ hơn 30 ngày (container `sao-luu`), diễn tập khôi phục một lần trên máy chủ, chép bản sao ra ngoài máy.
 
 ## 4. Vận hành
 
-- [ ] **Lịch trực báo cáo** cho ít nhất vài tuần đầu (`pnpm duty:set <thứ Hai> <email>`).
+- [ ] **Lịch trực báo cáo** cho ít nhất vài tuần đầu (trang `/nhom/thanh-vien`, hoặc `pnpm duty:set <thứ Hai> <email>`).
 - [ ] Người xác nhận đủ điều kiện mở (PA03) và mức phải đạt cho bốn số đo (PA08).
 
 ## 5. Công cụ AI (chỉ khi bật công tắc)

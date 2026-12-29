@@ -39,7 +39,7 @@ function structure(target: typeof migrated) {
       .replace(/,\n {4}is_admin boolean DEFAULT false NOT NULL/g, "")
       .split(/;\s*\n/)
       // Bảng "Bài của tôi" thêm sau bản thiết kế (docs/QUYET-DINH.md).
-      .filter((statement) => !/\b(documents|item_favorites)(_\w+)?\b/.test(statement))
+      .filter((statement) => !/\b(documents|item_favorites|admin_log)(_\w+)?\b/.test(statement))
       .map((statement) => statement.trim())
       .filter(Boolean)
       .sort()
@@ -83,6 +83,7 @@ test("FR-TC-02 NFR-05: cột chứa dữ liệu về người khớp danh sách 
   expect(rows.trim().split("\n")).toMatchInlineSnapshot(`
     [
       "accounts.user_id",
+      "admin_log.done_by_name",
       "ai_requests.user_id",
       "comments.user_id",
       "documents.user_id",

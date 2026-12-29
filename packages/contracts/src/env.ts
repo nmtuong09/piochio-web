@@ -37,6 +37,12 @@ const shared = {
   APP_ORIGIN: origin,
   STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
   EMAIL_DRIVER: z.enum(["outbox", "smtp"]).default("outbox"),
+  /** Chỉ cần khi `EMAIL_DRIVER=smtp`. */
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: count(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
   CONTACT_EMAIL: contactEmail,
   TEAM_EMAIL: z.email().default("nhom@example.com"),
   AI_PROVIDER: z.enum(["mock"]).default("mock"),

@@ -7,7 +7,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, expect, type Page } from "@playwright/test";
 
 const APP = process.env.APP_ORIGIN ?? "http://localhost:3000";
-const PAGES = ["/nhom/quan-tri", "/nhom/tai-khoan", "/nhom/tinh-nang"];
+const PAGES = ["/nhom/quan-tri", "/nhom/tai-khoan", "/nhom/tinh-nang", "/nhom/thanh-vien"];
 const browser = await chromium.launch();
 let failed = 0;
 
@@ -68,6 +68,40 @@ for (const width of [360, 1280]) {
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map((one) => one.id)).toEqual([]);
     }
+  });
+  await check(`thêm, xếp lịch trực, gỡ thành viên, ${width}px`, width, async (page) => {
+    const name = `[Mẫu] Thử ${width}-${Date.now()}`;
+    const email = `thu-${width}-${Date.now()}@example.com`;
+    await open(page, "/nhom/thanh-vien", "quantri");
+    await page.getByLabel("Email Google").fill(email);
+    await page.getByLabel("Tên hiển thị").fill(name);
+    await page.getByRole("button", { name: "Thêm thành viên" }).click();
+    await expect(page.getByRole("button", { name: `Gỡ ${name}` })).toBeVisible();
+    await page.getByLabel("Email Google").fill(email);
+    await page.getByLabel("Tên hiển thị").fill(`${name} nữa`);
+    await page.getByRole("button", { name: "Thêm thành viên" }).click();
+    await expect(page.getByText("Email này đã là thành viên.")).toBeVisible();
+
+    // Tuần xa nhất: chọn người thử, rồi trả lại như cũ.
+    const week = page.getByRole("combobox").last();
+    const before = await week.inputValue();
+    await week.selectOption(email);
+    await expect(page.getByText(`Phân công ${name} trực tuần`).first()).toBeVisible();
+    await week.selectOption(before);
+    await expect(week).toHaveValue(before);
+
+    await page.getByRole("button", { name: `Gỡ ${name}` }).click();
+    await page.getByRole("button", { name: "Gỡ thành viên" }).click();
+    await expect(page.getByRole("button", { name: `Gỡ ${name}` })).toHaveCount(0);
+    await expect(page.getByText(`Gỡ thành viên ${name}`).first()).toBeVisible();
+
+    // Thành viên thường gọi thẳng API cũng không được.
+    await open(page, "/", "nhom");
+    const answer = await page.request.post(`${APP}/api/team/members`, {
+      headers: { origin: APP },
+      data: { email: "khong@example.com", name: "[Mẫu] không" },
+    });
+    expect(answer.status()).toBe(404);
   });
 }
 await browser.close();

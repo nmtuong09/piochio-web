@@ -15,11 +15,13 @@
     "@piochio/core": "workspace:*",
     "docx": "^9.21.0",
     "drizzle-orm": "0.45.4",
+    "nodemailer": "^11.4.1",
     "pg": "^8.23.1",
     "pg-boss": "12.43.0",
     "sharp": "0.35.6"
   },
   "devDependencies": {
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "0.31.11"
   }

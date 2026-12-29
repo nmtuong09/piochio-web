@@ -24,6 +24,7 @@ export async function deleteExpired(db: Db, files: FileStore) {
     .flatMap((film) => [film.output_file_id, film.subtitle_file_id])
     .filter((id) => id !== null);
   await db.execute(sql`delete from needs where created_at < now() - interval '12 months'`);
+  await db.execute(sql`delete from admin_log where at < now() - interval '12 months'`);
   await db.execute(sql`delete from usage_events where created_at < now() - interval '12 months'`);
   await db.execute(sql`delete from sessions where expires_at < now() - interval '7 days'`);
   await db.execute(sql`delete from verifications where expires_at < now() - interval '7 days'`);

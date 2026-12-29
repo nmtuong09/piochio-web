@@ -193,3 +193,15 @@ export function postGaps(
   if (!values.ai) gaps.push({ field: "ai", label: "Có nội dung do AI viết không" });
   return [...gaps, ...reviewGaps(values, context.needsReviewer)];
 }
+
+export const newMemberSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("Email chưa đúng.")),
+  name: z.string().trim().min(1, "Ghi tên hiển thị.").max(60, "Tối đa 60 ký tự."),
+});
+export const removeMemberSchema = z.object({ email: z.email() });
+export const dutySchema = z.object({
+  /** Ngày thứ Hai của tuần. */
+  week: z.iso.date().refine((day) => new Date(`${day}T00:00:00Z`).getUTCDay() === 1),
+  /** Rỗng là bỏ phân công. */
+  email: z.union([z.literal(""), z.email()]),
+});

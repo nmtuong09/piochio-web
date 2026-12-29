@@ -346,6 +346,17 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
         ],
       },
       {
+        name: "Thành viên và lịch trực",
+        screens: [{ name: "Thành viên", path: "/nhom/thanh-vien" }],
+        use: "Thêm, gỡ thành viên nhóm và phân công người trực báo cáo.",
+        details: [
+          "Thêm bằng email Google và tên; gỡ thì mất quyền ngay",
+          "Phân công người trực cho tuần này và 5 tuần tới",
+          "Nhật ký ai đã làm gì, giữ 12 tháng",
+          "Quyền quản trị không đặt được ở đây, phải dùng lệnh trên máy",
+        ],
+      },
+      {
         name: "Tính năng hệ thống",
         screens: [{ name: "Tính năng", path: "/nhom/tinh-nang" }],
         use: "Bảng này: tra tính năng nằm ở màn hình nào, dùng để làm gì.",

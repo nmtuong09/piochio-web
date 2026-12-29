@@ -10,6 +10,11 @@ x-env: &env
   DATA_DIR: .data
   STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
   EMAIL_DRIVER: ${EMAIL_DRIVER:-outbox}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  MAIL_FROM: ${MAIL_FROM:-}
   CONTACT_EMAIL: ${CONTACT_EMAIL:-}
   TEAM_EMAIL: ${TEAM_EMAIL:-}
   AI_PROVIDER: ${AI_PROVIDER:-mock}
@@ -65,6 +70,25 @@ services:
     environment: *env
     volumes:
       - ./.data:/app/.data
+    restart: unless-stopped
+    logging: *logging
+  # Sao lưu database và file mỗi ngày vào ./.data/sao-luu, xóa bản cũ hơn 30 ngày.
+  sao-luu:
+    image: postgres:18
+    command: ["sh", "/sao-luu.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGDATABASE: piochio
+      PGPASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Thiếu POSTGRES_ADMIN_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ./scripts/sao-luu.sh:/sao-luu.sh:ro
+      - ./.data/files:/files:ro
+      - ./.data/sao-luu:/sao-luu
     restart: unless-stopped
     logging: *logging
   # Đưa trang ra mạng qua Cloudflare Tunnel. Chỉ chạy khi .env có COMPOSE_PROFILES=mang.

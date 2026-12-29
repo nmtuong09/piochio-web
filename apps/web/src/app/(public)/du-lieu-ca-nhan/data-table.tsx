@@ -46,6 +46,11 @@ const ROWS: [string, string, string][] = [
     "Chừng nào nội dung còn trên trang, kể cả khi người đó đã rời nhóm",
   ],
   [
+    "Thành viên nhóm: ai đã thêm, gỡ thành viên hay đổi lịch trực, kèm tên và email người bị tác động",
+    "Kiểm lại khi có việc sai",
+    "12 tháng",
+  ],
+  [
     "Hành vi trên trang, loại thiết bị (chỉ khi nhóm bật công cụ đo)",
     "Đo kết quả",
     "Theo cài đặt của công cụ đo",

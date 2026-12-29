@@ -1,3 +1,4 @@
+export * from "./admin-log.ts";
 export * from "./ai.ts";
 export * from "./blog.ts";
 export * from "./catalog.ts";

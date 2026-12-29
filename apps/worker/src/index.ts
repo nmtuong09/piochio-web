@@ -6,12 +6,12 @@ import {
   communityUnitOfWork,
   createDb,
   deleteExpired,
+  emailSender,
   expireAiReservations,
   failStuckVideos,
   type Jobs,
   localFileStore,
   mockVideoMaker,
-  outboxEmailSender,
   sendReviewNotice,
   startQueue,
   videoUnitOfWork,
@@ -21,13 +21,10 @@ import { readEnv } from "./env.ts";
 
 async function main() {
   const env = readEnv();
-  if (env.EMAIL_DRIVER !== "outbox") {
-    throw new Error("Chưa làm gửi email qua SMTP. Đặt EMAIL_DRIVER=outbox.");
-  }
   const data = resolve(import.meta.dirname, "../../..", env.DATA_DIR);
   const db = createDb(env.DATABASE_URL, { max: 5 });
   const files = localFileStore(resolve(data, "files"));
-  const email = outboxEmailSender(resolve(data, "outbox"));
+  const email = emailSender(env, resolve(data, "outbox"));
   const queue = await startQueue(env.DATABASE_URL, "worker");
 
   await queue.work<Jobs["email.send"]>("email.send", async (jobs) => {

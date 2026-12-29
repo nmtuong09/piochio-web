@@ -351,6 +351,14 @@ Kiểm bằng `documents.db.test.ts`, `mix.test.ts`, `word.test.ts`, `tool-shell
 
 Kiểm bằng `favorites.db.test.ts`, `word.test.ts`, `pnpm verify:bai`. Chưa làm: tạo game từ khuôn (chờ thống nhất với Dũng Lớn). Chưa đưa lên trang đang chạy.
 
+## Đợt 3: vận hành (29/12/2026): chờ duyệt, chưa đưa lên trang đang chạy
+
+- `/nhom/thanh-vien`: thêm, gỡ thành viên, lịch trực 6 tuần, nhật ký thao tác.
+- Gửi email qua SMTP (`EMAIL_DRIVER=smtp`), thử bằng `pnpm email:thu <địa chỉ>`. Chưa có tài khoản SMTP nên chưa gửi thật.
+- Sao lưu hằng ngày, xóa bản quá 30 ngày. Đã chạy thử trên database thử và khôi phục ra cùng số dòng.
+
+Kiểm bằng `team.db.test.ts`, `smtp.test.ts`, `pnpm verify:quan-tri`. Còn lại: nội dung thật thay cho mục mẫu (nhóm làm), chép bản sao lưu ra ngoài máy.
+
 ## Kế tiếp
 
 Chờ nghiệm thu. Nối hãng AI thật và đưa bộ máy làm phim lên máy chủ là hai việc giao riêng.

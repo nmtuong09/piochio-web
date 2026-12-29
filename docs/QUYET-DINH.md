@@ -149,6 +149,9 @@
 - 29/12 Đợt 2: thêm mục yêu thích (bảng `item_favorites`), xem trước học liệu, câu lệnh AI mẫu và kế hoạch hoạt động mầm non, ngoài function list. Xem trước chỉ cho PDF; Word, PowerPoint cần bộ chuyển đổi nên chưa làm. Xem trước không tính lượt tải.
 - 29/12 Đợt 2: kế hoạch mầm non chỉ tự soạn, chưa có AI: công cụ AI mới phải sửa ràng buộc khóa công cụ của bảng `items` trong bản thiết kế, để tới khi nối hãng AI thật. Câu lệnh mẫu viết sẵn trong code, chưa được giáo viên soát.
 - 29/12 Đợt 2: chưa làm "tạo game từ khuôn" vì kế hoạch giao trang tạo game cho Dũng Lớn (WS-005).
+- 29/12 Đợt 3: trang `/nhom/thanh-vien` cho quản trị viên thêm, gỡ thành viên và xếp lịch trực, ghi nhật ký vào bảng `admin_log` (giữ 12 tháng). Quyền quản trị vẫn chỉ đặt bằng `pnpm admin:set`, nên web không gỡ được quản trị viên. Không sửa email, tên thành viên trên web: tài khoản và bài đã lưu gắn theo email, người xem lại bài đăng so theo tên.
+- 29/12 Đợt 3: gửi email bằng Nodemailer như kế hoạch. Máy chủ thư ngoài máy này bắt buộc mã hóa; lỗi gửi chỉ giữ mã lỗi để địa chỉ người nhận không vào log. Chưa gửi thư thật nào.
+- 29/12 Đợt 3: sao lưu bằng container `sao-luu` (dùng tài khoản quản trị database), mỗi ngày một bản vào `.data/sao-luu`, giữ 30 ngày. Bản sao nằm cùng máy: hỏng ổ đĩa là mất cả hai, cần chép ra nơi khác.
 
 ## Để ý ở giai đoạn sau
 
