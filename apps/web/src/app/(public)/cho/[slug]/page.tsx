@@ -1,11 +1,14 @@
+import { isFavorite } from "@piochio/adapters";
 import { canSeeItem } from "@piochio/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getActor, getViewer } from "@/app/viewer";
+import { FavoriteButton } from "@/features/catalog/favorite-button";
 import { HiddenItem, ItemDetail } from "@/features/catalog/item-detail";
 import { ItemReviews } from "@/features/community/item-reviews";
 import { getItem, getItemExperiments, getRelated } from "@/server/catalog";
 import { reviewViews } from "@/server/community-views";
+import { server } from "@/server/context";
 import { shareMeta } from "@/server/share-meta";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
@@ -28,8 +31,15 @@ export default async function ItemPage({ params }: Props) {
   const { item, guide } = found;
   const related = await getRelated(item);
   if (item.status === "hidden") return <HiddenItem related={related} />;
+  const saved =
+    viewer.kind === "guest" ? undefined : await isFavorite(server().db, await getActor(), item.id);
   return (
     <ItemDetail
+      favorite={
+        item.status === "published" && (
+          <FavoriteButton key={item.id} itemId={item.id} slug={slug} saved={saved} />
+        )
+      }
       item={item}
       experiments={await getItemExperiments(item.id)}
       guide={guide}

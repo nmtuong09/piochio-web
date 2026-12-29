@@ -343,6 +343,14 @@ Chưa kiểm: khởi động lại cả máy, đăng nhập Google trọn vẹn.
 
 Kiểm bằng `documents.db.test.ts`, `mix.test.ts`, `word.test.ts`, `tool-shell.test.tsx`, `pnpm verify:bai` (360px và 1280px). Chưa kiểm: điện thoại thật, mở file trộn mã bằng Word.
 
+## Đợt 2: thêm thứ để dùng (29/12/2026): chờ duyệt
+
+- Lưu mục yêu thích, xem ở trang Tài khoản; nút "Xem trước" cho học liệu PDF.
+- `/cau-lenh`: 9 câu lệnh AI mẫu cho mầm non, tiểu học, THCS. Cần giáo viên soát.
+- `/soan-mam-non`: tự soạn kế hoạch hoạt động, tải Word, lưu vào Bài của tôi.
+
+Kiểm bằng `favorites.db.test.ts`, `word.test.ts`, `pnpm verify:bai`. Chưa làm: tạo game từ khuôn (chờ thống nhất với Dũng Lớn). Chưa đưa lên trang đang chạy.
+
 ## Kế tiếp
 
 Chờ nghiệm thu. Nối hãng AI thật và đưa bộ máy làm phim lên máy chủ là hai việc giao riêng.

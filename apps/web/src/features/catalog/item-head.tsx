@@ -1,6 +1,8 @@
 import { GRADES, gradeTheme, PUBLISH_STATUSES, PURPOSES } from "@piochio/contracts";
+import type { ReactNode } from "react";
 import { Art } from "@/art/art";
 import type { Item } from "@/data/types";
+import { buttonVariants } from "@/ui/button-variants";
 import { Breadcrumb, Wrap } from "@/ui/layout";
 import { ShareButton } from "@/ui/share-button";
 import { ItemAction } from "./item-action";
@@ -57,7 +59,7 @@ function Facts({ item }: { item: Item }) {
   );
 }
 
-export function ItemHead({ item }: { item: Item }) {
+export function ItemHead({ item, favorite }: { item: Item; favorite?: ReactNode }) {
   const isApp = item.type !== "material";
   return (
     <div className={`ctnen ${gradeTheme(item.grades)}`}>
@@ -94,6 +96,18 @@ export function ItemHead({ item }: { item: Item }) {
             <div className="hang">
               <ItemAction item={item} />
               <ShareButton path={`/cho/${item.slug}`} content={{ item_id: item.id }} />
+              {/* Chỉ PDF xem được ngay trên trình duyệt; Word, PowerPoint thì phải tải. */}
+              {item.type === "material" && item.file?.kind === "PDF" && (
+                <a
+                  className={buttonVariants({ variant: "outline", size: "large" })}
+                  href={`/api/items/${item.id}/download?xem=1`}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Xem trước
+                </a>
+              )}
+              {favorite}
             </div>
             <p className="phu nho" style={{ marginTop: 14 }}>
               {useNote(item)}

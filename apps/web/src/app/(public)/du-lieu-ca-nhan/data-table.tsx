@@ -26,9 +26,14 @@ const ROWS: [string, string, string][] = [
     "Bản nháp nằm trên máy thầy cô, xóa khi đăng xuất",
   ],
   [
-    "Giáo án, đề thầy cô bấm lưu vào Bài của tôi",
+    "Giáo án, đề, kế hoạch hoạt động thầy cô bấm lưu vào Bài của tôi",
     "Mở lại, sửa tiếp. Lưu trên máy chủ Piochio",
     "Tới khi thầy cô xóa bài hoặc xóa tài khoản",
+  ],
+  [
+    "Mục trên chợ thầy cô đánh dấu yêu thích",
+    "Tìm lại nhanh ở trang Tài khoản",
+    "Tới khi thầy cô bỏ đánh dấu hoặc xóa tài khoản",
   ],
   [
     "Nội dung và phim làm bằng công cụ phim",

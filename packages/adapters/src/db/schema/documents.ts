@@ -9,7 +9,7 @@ export const documents = pgTable(
   {
     id: id(),
     userId: uuid().notNull(),
-    tool: text({ enum: ["lesson", "exam"] }).notNull(),
+    tool: text({ enum: ["lesson", "exam", "preschool"] }).notNull(),
     title: text().notNull(),
     content: jsonb().notNull(),
     createdAt: createdAt(),
@@ -21,7 +21,7 @@ export const documents = pgTable(
       columns: [t.userId],
       foreignColumns: [users.id],
     }).onDelete("cascade"),
-    check("documents_tool_check", oneOf(t.tool, ["lesson", "exam"])),
+    check("documents_tool_check", oneOf(t.tool, ["lesson", "exam", "preschool"])),
     check("documents_title_check", sql`char_length(${t.title}) between 1 and 220`),
     index("documents_user_idx").on(t.userId, t.updatedAt),
   ],

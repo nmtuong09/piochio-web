@@ -6,7 +6,7 @@ import { defineRoute } from "@/server/route";
 export const GET = defineRoute({
   path: "/api/items/[id]/download",
   params: z.object({ id: z.uuid() }),
-  handler: async ({ actor, params }) => {
+  handler: async ({ actor, params, request }) => {
     const { db, files } = server();
     const download = await findDownload(db, params.id);
     // Nháp và Đã ẩn: chỉ thành viên nhóm mở được.
@@ -20,7 +20,12 @@ export const GET = defineRoute({
     return new Response(new Uint8Array(bytes), {
       headers: {
         "Content-Type": download.mime,
-        "Content-Disposition": `attachment; filename="${download.slug}.${extension}"; filename*=UTF-8''${encodeURIComponent(readable)}`,
+        // Xem trước chỉ cho PDF; loại khác luôn tải về.
+        "Content-Disposition": `${
+          download.mime === "application/pdf" && new URL(request.url).searchParams.has("xem")
+            ? "inline"
+            : "attachment"
+        }; filename="${download.slug}.${extension}"; filename*=UTF-8''${encodeURIComponent(readable)}`,
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-cache",
       },

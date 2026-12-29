@@ -1,5 +1,5 @@
 /**
- * Bài của tôi, tự soạn và trộn mã đề trên trang đang chạy, ở 360px và 1280px.
+ * Bài của tôi, tự soạn, trộn mã đề, mầm non, yêu thích, câu lệnh mẫu trên trang đang chạy, ở 360px và 1280px.
  * Cần `pnpm db:migrate`, `pnpm db:seed`, `pnpm dev`. Chạy: `pnpm verify:bai`.
  */
 import process from "node:process";
@@ -148,6 +148,65 @@ for (const width of [360, 1280]) {
     await page.getByRole("button", { name: `Xóa ${mark}`, exact: true }).click();
     await page.getByRole("button", { name: "Xóa bài" }).click();
     await expect(page.getByText(mark, { exact: true })).toHaveCount(0);
+  });
+  await check(`soạn hoạt động mầm non, lưu, mở lại, xóa, ${width}px`, width, async (page) => {
+    await open(page, "/soan-mam-non", "gv");
+    await fill(page, "Tên hoạt động", mark);
+    await fill(page, "2. Hoạt động trọng tâm", "Cô và trẻ cùng đếm");
+    await fits(page);
+    await accessible(page);
+    await page.screenshot({ path: `.data/mam-non-${width}.png`, fullPage: true });
+    await page.getByRole("button", { name: "Lưu vào Bài của tôi" }).click();
+    await expect(page.getByRole("button", { name: "Đã lưu" })).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole("textbox", { name: "2. Hoạt động trọng tâm", exact: true }),
+    ).toHaveText("Cô và trẻ cùng đếm");
+    expect(await downloaded(page, "Tải file Word")).toMatch(/\.docx$/);
+    await open(page, "/bai-cua-toi", "gv");
+    await page.getByRole("button", { name: `Xóa ${mark}`, exact: true }).click();
+    await page.getByRole("button", { name: "Xóa bài" }).click();
+    await expect(page.getByText(mark, { exact: true })).toHaveCount(0);
+  });
+
+  await check(`yêu thích, xem trước, câu lệnh mẫu, ${width}px`, width, async (page) => {
+    await open(page, "/cho?loai=hoc-lieu", "gv");
+    const links = await page
+      .locator('main a[href^="/cho/"]')
+      .evaluateAll((all) => [...new Set(all.map((a) => a.getAttribute("href") ?? ""))]);
+    let found = "";
+    for (const href of links) {
+      await page.goto(`${APP}${href}`);
+      if (await page.getByRole("link", { name: "Xem trước" }).count()) {
+        found = href;
+        break;
+      }
+    }
+    expect(found, "cần một học liệu PDF đã đăng").not.toBe("");
+    await fits(page);
+    const preview = await page.getByRole("link", { name: "Xem trước" }).getAttribute("href");
+    const inline = await page.request.get(`${APP}${preview}`);
+    expect(inline.headers()["content-disposition"]).toMatch(/^inline;/);
+    const plain = await page.request.get(`${APP}${preview?.replace("?xem=1", "")}`);
+    expect(plain.headers()["content-disposition"]).toMatch(/^attachment;/);
+    const title = (await page.getByRole("heading", { level: 1 }).textContent()) ?? "";
+    await page.getByRole("button", { name: "Lưu vào yêu thích" }).click();
+    await expect(page.getByRole("button", { name: "Đã yêu thích" })).toBeVisible();
+    await open(page, "/tai-khoan", "gv");
+    await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
+    await fits(page);
+    await page.goto(`${APP}${found}`);
+    await page.getByRole("button", { name: "Đã yêu thích" }).click();
+    await expect(page.getByRole("button", { name: "Lưu vào yêu thích" })).toBeVisible();
+
+    await page.goto(`${APP}/cau-lenh`);
+    await expect(page.getByRole("heading", { name: "Câu lệnh AI mẫu" })).toBeVisible();
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.getByRole("button", { name: /Sao chép câu lệnh Ý tưởng/ }).click();
+    await expect(page.getByText("Đã sao chép")).toBeVisible();
+    await fits(page);
+    await accessible(page);
+    await page.screenshot({ path: `.data/cau-lenh-${width}.png`, fullPage: true });
   });
 }
 

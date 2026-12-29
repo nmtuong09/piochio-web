@@ -40,10 +40,27 @@ export const examDocSchema = z.object({
   essays: z.array(z.object({ question: block, solution: block, marking: block, level })).max(10),
 });
 
+/** Kế hoạch hoạt động mầm non, giáo viên tự soạn. */
+export const preschoolDocSchema = z.object({
+  title: line,
+  area: line,
+  age: line,
+  minutes: line,
+  knowledge: block,
+  skills: block,
+  attitude: block,
+  preparation: block,
+  opening: block,
+  main: block,
+  closing: block,
+});
+export type PreschoolDoc = z.infer<typeof preschoolDocSchema>;
+
 /** Bản soạn lưu trong tài khoản. */
 export const savedDocSchema = z.discriminatedUnion("tool", [
   z.object({ tool: z.literal("lesson"), content: lessonDocSchema }),
   z.object({ tool: z.literal("exam"), content: examDocSchema }),
+  z.object({ tool: z.literal("preschool"), content: preschoolDocSchema }),
 ]);
 export const DOCUMENT_LIMIT = 100;
 export type SavedDocInput = z.infer<typeof savedDocSchema>;

@@ -19,6 +19,7 @@ export type DocumentRow = {
 const KIND = {
   lesson: { name: "Giáo án", path: "/cho/ke-hoach-bai-day-thcs/mo" },
   exam: { name: "Đề", path: "/cho/soan-de/mo" },
+  preschool: { name: "Hoạt động mầm non", path: "/soan-mam-non" },
 };
 
 async function send(method: string, path: string) {
@@ -48,6 +49,9 @@ export function MyDocuments({ rows }: { rows: DocumentRow[] }) {
         <LinkButton href={KIND.lesson.path}>Soạn giáo án</LinkButton>
         <LinkButton href={KIND.exam.path} variant="outline">
           Soạn đề
+        </LinkButton>
+        <LinkButton href={KIND.preschool.path} variant="outline">
+          Soạn hoạt động mầm non
         </LinkButton>
       </div>
       {rows.length === 0 ? (

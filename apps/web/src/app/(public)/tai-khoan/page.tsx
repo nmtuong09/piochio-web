@@ -1,4 +1,6 @@
+import { listFavorites } from "@piochio/adapters";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getActor, getSession, getViewer } from "@/app/viewer";
 import { fakeParam } from "@/dev/fake";
@@ -28,6 +30,7 @@ export default async function AccountPage({
   const credits = found.ok ? found.value : undefined;
   const state = fakeParam((await searchParams).tt);
   const films = video();
+  const favorites = await listFavorites(server().db, await getActor());
   const mine = films.enabled && state !== "trong" ? await films.list(account.id) : [];
   return (
     <div className="w">
@@ -46,6 +49,22 @@ export default async function AccountPage({
           <LinkButton href="/bai-cua-toi">Bài của tôi</LinkButton>
           <SignOut />
         </div>
+        <section style={{ marginTop: 44 }}>
+          <h2>Mục yêu thích</h2>
+          {favorites.length === 0 ? (
+            <p className="phu" style={{ marginTop: 6 }}>
+              Chưa có mục nào. Bấm "Lưu vào yêu thích" ở trang của một mục trên chợ.
+            </p>
+          ) : (
+            <ul className="viec" style={{ marginTop: 14 }}>
+              {favorites.map((one) => (
+                <li key={one.slug}>
+                  <Link href={`/cho/${one.slug}`}>{one.title}</Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         {films.enabled && (
           <FilmList
             films={mine.filter((film) => !["failed", "cancelled"].includes(film.status))}

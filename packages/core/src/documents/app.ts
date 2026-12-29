@@ -34,6 +34,7 @@ const cut = (text: string) => [...text.trim()].slice(0, 200).join("");
 
 export function documentTitle(doc: SavedDocInput): string {
   if (doc.tool === "lesson") return cut(doc.content.title) || "Kế hoạch bài dạy chưa đặt tên";
+  if (doc.tool === "preschool") return cut(doc.content.title) || "Hoạt động chưa đặt tên";
   return cut(`${doc.content.heading}: ${doc.content.scope}`.replace(/:\s*$/, ""));
 }
 

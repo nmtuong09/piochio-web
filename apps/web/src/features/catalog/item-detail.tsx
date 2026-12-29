@@ -43,16 +43,18 @@ export function ItemDetail({
   guide,
   related,
   reviews,
+  favorite,
 }: {
   item: Item;
   experiments: Experiment[];
   guide: Pick<Post, "slug" | "title"> | undefined;
   related: Item[];
   reviews: ReactNode;
+  favorite?: ReactNode;
 }) {
   return (
     <>
-      <ItemHead item={item} />
+      <ItemHead item={item} favorite={favorite} />
       <Wrap className="codinh">
         <div className="than">
           <ItemBody item={item} experiments={experiments} guide={guide} />

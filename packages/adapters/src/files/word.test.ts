@@ -1,7 +1,7 @@
 import { inflateRawSync } from "node:zlib";
 import { AI_NOTE, type ExamDoc, mixExam } from "@piochio/contracts";
 import { describe, expect, test } from "vitest";
-import { examDocx, mixedExamDocx } from "./word.ts";
+import { examDocx, mixedExamDocx, preschoolDocx } from "./word.ts";
 
 /** Lấy một tệp trong file docx (là một file zip), đọc theo mục lục ở cuối. */
 function entry(zip: Buffer, name: string) {
@@ -81,4 +81,25 @@ describe("bộ mã đề và bản tự soạn", () => {
   test("bản tự soạn không gắn lời nhắc AI", async () => {
     expect(await text(examDocx({ ...exam, manual: true }))).not.toContain(AI_NOTE);
   });
+});
+
+test("kế hoạch mầm non có đủ ba phần, không gắn lời nhắc AI", async () => {
+  const bytes = await preschoolDocx({
+    title: "Bé làm quen số 5",
+    area: "Nhận thức",
+    age: "4 đến 5 tuổi",
+    minutes: "20",
+    knowledge: "KIẾN THỨC MẪU",
+    skills: "",
+    attitude: "",
+    preparation: "",
+    opening: "",
+    main: "TRỌNG TÂM MẪU",
+    closing: "",
+  });
+  const text = entry(Buffer.from(bytes), "word/document.xml");
+  for (const part of ["Bé làm quen số 5", "Mục đích", "Chuẩn bị", "Tiến hành", "TRỌNG TÂM MẪU"]) {
+    expect(text).toContain(part);
+  }
+  expect(text).not.toContain(AI_NOTE);
 });

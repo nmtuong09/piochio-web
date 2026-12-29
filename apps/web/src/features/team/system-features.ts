@@ -53,6 +53,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
           "Danh sách thí nghiệm bên trong, link bài hoặc video hướng dẫn",
           "Chấm 1 đến 5 sao kèm nhận xét: cần đăng nhập và đã dùng mục đó; từ 3 đánh giá mới hiện điểm",
           "Chia sẻ link, báo cáo vi phạm, gợi ý 3 mục cùng cấp và môn",
+          "Đánh dấu yêu thích; xem trước học liệu PDF trước khi tải",
         ],
       },
       {
@@ -144,9 +145,28 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
         use: "Xem lượt AI còn lại, tải phim đã làm, đăng xuất, tự xóa tài khoản.",
         details: [
           "Số lượt AI còn lại trong tuần và ngày được cấp lại",
+          "Danh sách mục yêu thích",
           "Phim đã làm: tải phim, tải phụ đề, xem tiến độ; phim giữ 30 ngày",
           "Đăng xuất",
           "Tự xóa tài khoản (thành viên nhóm thì phải nhờ gỡ quyền trước)",
+        ],
+      },
+      {
+        name: "Câu lệnh AI mẫu",
+        screens: [{ name: "Câu lệnh mẫu", path: "/cau-lenh" }],
+        use: "Lấy câu lệnh viết sẵn để dán vào công cụ AI bất kỳ.",
+        details: [
+          "Chia theo mầm non, tiểu học, THCS; chỗ cần điền để trong ngoặc vuông",
+          "Bấm một nút để sao chép; không cần đăng nhập",
+        ],
+      },
+      {
+        name: "Kế hoạch hoạt động mầm non",
+        screens: [{ name: "Soạn hoạt động mầm non", path: "/soan-mam-non" }],
+        use: "Tự soạn kế hoạch hoạt động trên khung trống, tải Word, lưu lại.",
+        details: [
+          "Chọn lĩnh vực, độ tuổi, số phút; khung mục đích, chuẩn bị, tiến hành",
+          "Tải Word và lưu cần đăng nhập; chưa có AI",
         ],
       },
       {

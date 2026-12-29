@@ -146,6 +146,9 @@
 - 29/12 Công cụ soạn, đợt 1: người giao việc yêu cầu thêm "Bài của tôi", tự soạn không cần AI và trộn mã đề, ngoài function list. Bảng `documents` thêm so với bản thiết kế; giáo án, đề chỉ lưu khi giáo viên bấm lưu, tối đa 100 bài một tài khoản, mất theo tài khoản. Trang Dữ liệu cá nhân đã thêm dòng này.
 - 29/12 Công cụ soạn: bản tự soạn mang cờ `manual` trong nội dung nên không gắn "AI hỗ trợ" trên trang và trong file Word. Muốn tự soạn chỉ cần chọn môn, lớp.
 - 29/12 Trộn mã đề: đảo câu trắc nghiệm (và đáp án nếu chọn), tự luận giữ nguyên. Câu có đáp án kiểu "cả A và B", "đều đúng" không đảo đáp án. Cùng một đề thì trộn ra cùng một bộ, để in thiếu tải lại không lệch.
+- 29/12 Đợt 2: thêm mục yêu thích (bảng `item_favorites`), xem trước học liệu, câu lệnh AI mẫu và kế hoạch hoạt động mầm non, ngoài function list. Xem trước chỉ cho PDF; Word, PowerPoint cần bộ chuyển đổi nên chưa làm. Xem trước không tính lượt tải.
+- 29/12 Đợt 2: kế hoạch mầm non chỉ tự soạn, chưa có AI: công cụ AI mới phải sửa ràng buộc khóa công cụ của bảng `items` trong bản thiết kế, để tới khi nối hãng AI thật. Câu lệnh mẫu viết sẵn trong code, chưa được giáo viên soát.
+- 29/12 Đợt 2: chưa làm "tạo game từ khuôn" vì kế hoạch giao trang tạo game cho Dũng Lớn (WS-005).
 
 ## Để ý ở giai đoạn sau
 

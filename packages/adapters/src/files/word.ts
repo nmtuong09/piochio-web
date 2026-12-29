@@ -6,6 +6,7 @@ import {
   formatPoints,
   type LessonDoc,
   type MixedExam,
+  type PreschoolDoc,
 } from "@piochio/contracts";
 import {
   AlignmentType,
@@ -203,5 +204,30 @@ export function mixedExamDocx(exam: ExamDoc, mixed: MixedExam[]) {
     ),
     ...essayAnswers(exam),
     ...footer(exam),
+  ]);
+}
+
+export function preschoolDocx(plan: PreschoolDoc) {
+  const part = (name: string, text: string) => [heading(name, HeadingLevel.HEADING_3), p(text)];
+  return pack([
+    bold("KẾ HOẠCH HOẠT ĐỘNG", true),
+    heading(plan.title, HeadingLevel.HEADING_1),
+    table(
+      [
+        ["Lĩnh vực", "Độ tuổi", "Thời gian"],
+        [plan.area, plan.age, `${plan.minutes} phút`],
+      ],
+      [4200, 2400, 2400],
+    ),
+    heading("I. Mục đích, yêu cầu", HeadingLevel.HEADING_2),
+    ...part("1. Kiến thức", plan.knowledge),
+    ...part("2. Kỹ năng", plan.skills),
+    ...part("3. Thái độ", plan.attitude),
+    heading("II. Chuẩn bị", HeadingLevel.HEADING_2),
+    p(plan.preparation),
+    heading("III. Tiến hành", HeadingLevel.HEADING_2),
+    ...part("1. Gây hứng thú", plan.opening),
+    ...part("2. Hoạt động trọng tâm", plan.main),
+    ...part("3. Kết thúc", plan.closing),
   ]);
 }

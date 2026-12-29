@@ -1,25 +1,16 @@
 import type { DocumentsUnitOfWork, SavedDocument } from "@piochio/core";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "./client.ts";
-import { documents, users } from "./schema/index.ts";
+import { documents } from "./schema/index.ts";
 import { unitOfWork } from "./unit-of-work.ts";
+import { userIdOf } from "./user-id.ts";
 
 /** Chỉ đọc, sửa, xóa được dòng của đúng tài khoản. */
 const own = (userId: string, id: string) => and(eq(documents.id, id), eq(documents.userId, userId));
 
 export const documentsUnitOfWork = (db: Db): DocumentsUnitOfWork =>
   unitOfWork(db, (tx) => ({
-    async userId(actor) {
-      const [row] = await tx
-        .select({ id: users.id })
-        .from(users)
-        .where(
-          actor.kind === "teacher"
-            ? eq(users.id, actor.userId)
-            : eq(users.email, actor.email.toLowerCase()),
-        );
-      return row?.id;
-    },
+    userId: (actor) => userIdOf(tx, actor),
     async lockCount(userId) {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`doc:${userId}`}))`);
       const [row] = await tx

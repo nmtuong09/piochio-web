@@ -84,6 +84,10 @@ export function ToolHub({ experiments, items }: { experiments: number; items: It
             <Card tool={film} />
           </div>
         )}
+        <p className="ghicc">
+          <Link href="/cau-lenh">Câu lệnh AI mẫu</Link> ·{" "}
+          <Link href="/soan-mam-non">Soạn kế hoạch hoạt động mầm non</Link>
+        </p>
         <p className="phu ghicc">
           Phòng thí nghiệm mở là dùng. Các công cụ còn lại cần đăng nhập để đếm lượt.
         </p>
