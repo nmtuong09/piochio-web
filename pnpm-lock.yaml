@@ -392,6 +392,32 @@ importers:
         specifier: ~0.188.0
         version: 0.188.0
 
+  games/phong-thi-nghiem-anh-sang:
+    dependencies:
+      '@piochio/game-kit':
+        specifier: workspace:*
+        version: link:../../packages/game-kit
+      three:
+        specifier: ~0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ~0.188.0
+        version: 0.188.0
+
+  games/phong-thi-nghiem-da-thuc:
+    dependencies:
+      '@piochio/game-kit':
+        specifier: workspace:*
+        version: link:../../packages/game-kit
+      three:
+        specifier: ~0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ~0.188.0
+        version: 0.188.0
+
   games/the-tu:
     dependencies:
       '@piochio/game-kit':

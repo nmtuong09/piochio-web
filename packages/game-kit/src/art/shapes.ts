@@ -271,6 +271,8 @@ export function arrow(color: string) {
         free();
         written = text;
       }
+      // Không có chữ thì không dựng nhãn, kẻo hiện một đốm trắng.
+      if (!text) return;
       if (!tag) {
         tag = label(text, { background: COLORS.white, height: 0.42 });
         object.add(tag);
