@@ -21,7 +21,12 @@ type Options<V, Out> = {
   defaults: V;
   generate: (values: V, signal: AbortSignal) => Promise<Out>;
   sample: (values: V) => Out;
+  /** Bản đã lưu đang mở lại. */
+  saved?: Out | undefined;
 };
+
+/** Bản đang xem từ đâu ra: AI soạn, khung trống tự soạn, hay mở từ "Bài của tôi". */
+export type Origin = "ai" | "blank" | "saved";
 
 function initialState<Out>(
   demo: DemoState,
@@ -53,8 +58,12 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
   const [state, dispatch] = useReducer(
     (s: ToolState<Out>, e: ToolEvent<Out>) => toolReducer(s, e),
     null,
-    () => initialState(demo, () => sample(defaults), credits),
+    (): ToolState<Out> =>
+      options.saved === undefined
+        ? initialState(demo, () => sample(defaults), credits)
+        : { step: "result", output: options.saved, edited: false },
   );
+  const [origin, setOrigin] = useState<Origin>(options.saved === undefined ? "ai" : "saved");
   const current = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastValues = useRef<V>(defaults);
@@ -116,6 +125,7 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
     lastValues: () => lastValues.current,
     submit(values: V) {
       if (state.step === "running" || out) return;
+      setOrigin("ai");
       count.current += 1;
       const requestId = `${Date.now()}-${count.current}`;
       dispatch({ type: "submit", requestId, at: Date.now() });
@@ -142,5 +152,11 @@ export function useToolRun<V, Out>(options: Options<V, Out>) {
       if (out) dispatch({ type: "blocked", code: "NO_CREDIT", resetAt: credits.resetAt });
     },
     edit: (output: Out) => dispatch({ type: "edit", output }),
+    origin,
+    /** Mở khung trống để tự soạn. */
+    open(output: Out) {
+      setOrigin("blank");
+      dispatch({ type: "open", output });
+    },
   };
 }

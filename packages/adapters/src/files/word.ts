@@ -5,6 +5,7 @@ import {
   examPoints,
   formatPoints,
   type LessonDoc,
+  type MixedExam,
 } from "@piochio/contracts";
 import {
   AlignmentType,
@@ -87,17 +88,21 @@ export function lessonDocx(plan: LessonDoc) {
       heading(name, HeadingLevel.HEADING_3),
       ...parts.map((text, i) => p([...runs(`${PARTS[i]}: `, { bold: true }), ...runs(text)])),
     ]),
-    note(),
+    ...(plan.manual ? [] : [note()]),
   ]);
 }
 
-export function examDocx(exam: ExamDoc) {
+type Block = Paragraph | Table;
+const pageBreak = () => new Paragraph({ children: [new PageBreak()] });
+
+/** Trang đề: tiêu đề, trắc nghiệm, tự luận. `code` là mã đề khi trộn. */
+function questionsOf(exam: ExamDoc, code?: string): Paragraph[] {
   const points = examPoints(exam.choices.length, exam.essays.length);
-  const number = (i: number) => exam.choices.length + i + 1;
   const questions: Paragraph[] = [
     bold(exam.heading, true),
     heading(exam.scope, HeadingLevel.HEADING_1),
     p(`Môn ${exam.subject}, lớp ${exam.grade}.`, { center: true }),
+    ...(code ? [bold(`Mã đề: ${code}`, true)] : []),
   ];
   if (exam.choices.length) {
     questions.push(
@@ -116,48 +121,87 @@ export function examDocx(exam: ExamDoc) {
     );
     exam.essays.forEach((item, i) => {
       const worth = formatPoints(points.essays[i] ?? 0);
+      const n = exam.choices.length + i + 1;
       questions.push(
-        p([...runs(`Câu ${number(i)} (${worth} điểm). `, { bold: true }), ...runs(item.question)]),
+        p([...runs(`Câu ${n} (${worth} điểm). `, { bold: true }), ...runs(item.question)]),
       );
     });
   }
+  return questions;
+}
 
-  const answers: (Paragraph | Table)[] = [
-    new Paragraph({ children: [new PageBreak()] }),
-    heading("Đáp án và cách chấm", HeadingLevel.HEADING_1),
+function essayAnswers(exam: ExamDoc): Block[] {
+  if (!exam.essays.length) return [];
+  const points = examPoints(exam.choices.length, exam.essays.length);
+  return [
+    p(""),
+    table(
+      [
+        ["Câu", "Lời giải", "Cách chấm", "Điểm"],
+        ...exam.essays.map((item, i) => [
+          String(exam.choices.length + i + 1),
+          item.solution,
+          item.marking,
+          formatPoints(points.essays[i] ?? 0),
+        ]),
+      ],
+      [900, 3900, 3200, 1000],
+    ),
   ];
-  if (exam.choices.length) {
-    answers.push(
-      table(
-        [
-          ["Câu", "Đáp án", "Điểm", "Mức"],
-          ...exam.choices.map((item, i) => [
-            String(i + 1),
-            LETTERS[item.answer] ?? "",
-            formatPoints(points.choices[i] ?? 0),
-            item.level,
-          ]),
-        ],
-        [1500, 1800, 1800, 3900],
-      ),
-    );
-  }
-  if (exam.essays.length) {
-    answers.push(
-      p(""),
-      table(
-        [
-          ["Câu", "Lời giải", "Cách chấm", "Điểm"],
-          ...exam.essays.map((item, i) => [
-            String(number(i)),
-            item.solution,
-            item.marking,
-            formatPoints(points.essays[i] ?? 0),
-          ]),
-        ],
-        [900, 3900, 3200, 1000],
-      ),
-    );
-  }
-  return pack([...questions, ...answers, note()]);
+}
+
+const answersTitle = () => [pageBreak(), heading("Đáp án và cách chấm", HeadingLevel.HEADING_1)];
+const footer = (exam: ExamDoc) => (exam.manual ? [] : [note()]);
+
+export function examDocx(exam: ExamDoc) {
+  const points = examPoints(exam.choices.length, exam.essays.length);
+  const choices = exam.choices.length
+    ? [
+        table(
+          [
+            ["Câu", "Đáp án", "Điểm", "Mức"],
+            ...exam.choices.map((item, i) => [
+              String(i + 1),
+              LETTERS[item.answer] ?? "",
+              formatPoints(points.choices[i] ?? 0),
+              item.level,
+            ]),
+          ],
+          [1500, 1800, 1800, 3900],
+        ),
+      ]
+    : [];
+  return pack([
+    ...questionsOf(exam),
+    ...answersTitle(),
+    ...choices,
+    ...essayAnswers(exam),
+    ...footer(exam),
+  ]);
+}
+
+/** Bộ mã đề trong một file: mỗi mã bắt đầu trang mới, đáp án của mọi mã gom ở cuối. */
+export function mixedExamDocx(exam: ExamDoc, mixed: MixedExam[]) {
+  const points = examPoints(exam.choices.length, exam.essays.length);
+  const width = Math.floor(7000 / Math.max(1, mixed.length));
+  return pack([
+    ...mixed.flatMap((one, i) => [
+      ...(i ? [pageBreak()] : []),
+      ...questionsOf({ ...exam, choices: one.choices }, one.code),
+    ]),
+    ...answersTitle(),
+    table(
+      [
+        ["Câu", ...mixed.map((one) => `Mã ${one.code}`), "Điểm"],
+        ...exam.choices.map((_, i) => [
+          String(i + 1),
+          ...mixed.map((one) => LETTERS[one.choices[i]?.answer ?? -1] ?? ""),
+          formatPoints(points.choices[i] ?? 0),
+        ]),
+      ],
+      [900, ...mixed.map(() => width), 1100],
+    ),
+    ...essayAnswers(exam),
+    ...footer(exam),
+  ]);
 }

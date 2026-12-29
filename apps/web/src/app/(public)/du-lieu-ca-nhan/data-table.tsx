@@ -22,8 +22,13 @@ const ROWS: [string, string, string][] = [
   ],
   [
     "Nội dung nhập vào mẫu soạn bài",
-    "Gửi cho hãng AI để soạn. Máy chủ Piochio không lưu",
+    "Gửi cho hãng AI để soạn",
     "Bản nháp nằm trên máy thầy cô, xóa khi đăng xuất",
+  ],
+  [
+    "Giáo án, đề thầy cô bấm lưu vào Bài của tôi",
+    "Mở lại, sửa tiếp. Lưu trên máy chủ Piochio",
+    "Tới khi thầy cô xóa bài hoặc xóa tài khoản",
   ],
   [
     "Nội dung và phim làm bằng công cụ phim",

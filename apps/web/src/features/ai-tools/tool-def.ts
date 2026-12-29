@@ -1,4 +1,6 @@
-import type { FieldValues, Resolver } from "react-hook-form";
+import type { DocumentTool } from "@piochio/contracts";
+import type { ReactNode } from "react";
+import type { FieldValues, Path, Resolver } from "react-hook-form";
 
 /** Phần khác nhau giữa các công cụ soạn: chữ, biểu mẫu và cách gọi AI. */
 export type ToolDef<V extends FieldValues, Out> = {
@@ -21,4 +23,10 @@ export type ToolDef<V extends FieldValues, Out> = {
   /** API xuất Word cho bản đã soạn. */
   wordPath: string;
   sample: (values: V) => Out;
+  /** Loại bài khi lưu vào "Bài của tôi". Không có thì không lưu được. */
+  save?: DocumentTool;
+  /** Tự soạn: các ô phải chọn trước, và khung trống dựng từ biểu mẫu. */
+  blank?: { fields: Path<V>[]; make: (values: V) => Out };
+  /** Việc làm thêm với bản đang xem, đặt dưới nút tải. */
+  extra?: (output: Out) => ReactNode;
 };

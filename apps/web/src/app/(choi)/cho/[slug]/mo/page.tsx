@@ -13,6 +13,7 @@ import type { PlayerState } from "@/features/player/player-shell";
 import { ai } from "@/server/ai";
 import { getItem, getItemExperiments, getPublishedItems } from "@/server/catalog";
 import { server } from "@/server/context";
+import { documents } from "@/server/documents";
 import { video } from "@/server/video";
 import { type Frame, Player } from "./player";
 import { WorkshopGate } from "./workshop-gate";
@@ -26,6 +27,14 @@ type Props = {
 };
 
 const TOOLS = { lesson: LessonTool, exam: ExamTool };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Bài mở lại qua `?bai=`. Bài của người khác hoặc của công cụ khác thì coi như không có. */
+async function savedDocument(tool: string, id: string) {
+  const found = UUID.test(id) ? await documents().get(await getActor(), id) : undefined;
+  if (!found?.ok || found.value.tool !== tool) notFound();
+  return { id, content: found.value.content };
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await getItem((await params).slug);
@@ -72,9 +81,19 @@ export default async function OpenItemPage({ params, searchParams }: Props) {
   if (item.toolKey && item.toolKey !== "game-workshop") {
     const Tool = TOOLS[item.toolKey];
     const credits = viewer.kind === "guest" ? undefined : await ai().credits(await getActor());
+    const saved =
+      typeof query.bai === "string" && viewer.kind !== "guest"
+        ? await savedDocument(item.toolKey, query.bai)
+        : undefined;
     return (
       <SiteShell>
-        <Tool viewer={viewer} state={state} credits={credits?.ok ? credits.value : undefined} />
+        <Tool
+          viewer={viewer}
+          state={state}
+          credits={credits?.ok ? credits.value : undefined}
+          // biome-ignore lint/suspicious/noExplicitAny: đã kiểm đúng công cụ ở trên
+          saved={saved as any}
+        />
       </SiteShell>
     );
   }

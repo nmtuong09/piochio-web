@@ -48,6 +48,19 @@ function toPlan(values: LessonValues, output: LessonOutput): LessonPlan {
   };
 }
 
+const empty = { goal: "", content: "", product: "", steps: "" };
+
+/** Khung 5512 trống để tự gõ. */
+const blank = (values: LessonValues): LessonPlan => ({
+  ...toPlan(values, {
+    title: values.ten,
+    goals: { knowledge: "", ability: "", quality: "" },
+    equipment: "",
+    activities: [empty, empty, empty, empty],
+  }),
+  manual: true,
+});
+
 const intro = "/cho/ke-hoach-bai-day-thcs";
 
 export const lessonTool: ToolDef<LessonValues, LessonPlan> = {
@@ -66,7 +79,7 @@ export const lessonTool: ToolDef<LessonValues, LessonPlan> = {
   resultTitle: "Bản nháp đã soạn xong",
   warning: [
     "Thầy cô kiểm tra lại kiến thức trước khi dùng.",
-    "Bấm vào chữ để sửa. Trang chưa lưu bài, nên tải file Word trước khi rời đi.",
+    "Bấm vào chữ để sửa. Lưu vào Bài của tôi để mở lại sau.",
   ],
   editLabel: "Sửa thông tin bài",
   wordNote: "Tải và sửa không mất lượt.",
@@ -79,4 +92,6 @@ export const lessonTool: ToolDef<LessonValues, LessonPlan> = {
     toPlan(values, (await callAi("lesson", values, signal)) as LessonOutput),
   wordPath: "/api/lesson-plan/docx",
   sample,
+  save: "lesson",
+  blank: { fields: ["mon", "lop"], make: blank },
 };

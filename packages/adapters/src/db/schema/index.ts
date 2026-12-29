@@ -2,6 +2,7 @@ export * from "./ai.ts";
 export * from "./blog.ts";
 export * from "./catalog.ts";
 export * from "./community.ts";
+export * from "./documents.ts";
 export * from "./files.ts";
 export * from "./identity.ts";
 export * from "./post-links.ts";

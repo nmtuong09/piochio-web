@@ -78,3 +78,26 @@ h2 > [role="textbox"] {
 .soan ul {
   padding-left: 22px;
 }
+
+/* Ô sửa còn trống (tự soạn) vẫn phải thấy và bấm được. */
+.giaoan [contenteditable]:empty {
+  display: inline-block;
+  min-width: 12ch;
+}
+.giaoan [contenteditable]:empty::before {
+  content: "Bấm để gõ";
+  opacity: 0.55;
+}
+.giaoan select.mucde {
+  width: auto;
+  font: inherit;
+  font-size: 0.8rem;
+}
+.tronma {
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+.tronma select {
+  width: auto;
+}

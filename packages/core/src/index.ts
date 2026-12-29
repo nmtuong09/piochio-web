@@ -2,6 +2,7 @@ export * from "./account/index.ts";
 export * from "./ai/index.ts";
 export * from "./catalog/index.ts";
 export * from "./community/index.ts";
+export * from "./documents/index.ts";
 export * from "./needs/index.ts";
 export * from "./publishing/index.ts";
 export type { Actor } from "./shared/actor.ts";

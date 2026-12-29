@@ -1,7 +1,7 @@
 import { inflateRawSync } from "node:zlib";
-import { AI_NOTE, type ExamDoc } from "@piochio/contracts";
+import { AI_NOTE, type ExamDoc, mixExam } from "@piochio/contracts";
 import { describe, expect, test } from "vitest";
-import { examDocx } from "./word.ts";
+import { examDocx, mixedExamDocx } from "./word.ts";
 
 /** Lấy một tệp trong file docx (là một file zip), đọc theo mục lục ở cuối. */
 function entry(zip: Buffer, name: string) {
@@ -60,5 +60,25 @@ describe("file Word của đề", () => {
     const onlyEssays = await xml({ ...exam, choices: [] });
     expect(onlyEssays).toContain("Phần tự luận (10 điểm)");
     expect(onlyEssays).not.toContain("Phần trắc nghiệm");
+  });
+});
+
+describe("bộ mã đề và bản tự soạn", () => {
+  const text = async (bytes: Promise<Uint8Array>) =>
+    entry(Buffer.from(await bytes), "word/document.xml");
+
+  test("mỗi mã một trang đề, đáp án của các mã ở cuối, không lộ trên trang đề", async () => {
+    const mixed = mixExam(exam, 2, true);
+    const pages = (await text(mixedExamDocx(exam, mixed))).split('w:type="page"');
+    expect(pages).toHaveLength(3);
+    expect(pages[0]).toContain("Mã đề: 101");
+    expect(pages[1]).toContain("Mã đề: 102");
+    expect(pages.slice(0, 2).join()).not.toMatch(/LỜI GIẢI MẪU|Đáp án/);
+    expect(pages[2]).toContain("Mã 102");
+    expect(pages[2]).toContain("LỜI GIẢI MẪU");
+  });
+
+  test("bản tự soạn không gắn lời nhắc AI", async () => {
+    expect(await text(examDocx({ ...exam, manual: true }))).not.toContain(AI_NOTE);
   });
 });

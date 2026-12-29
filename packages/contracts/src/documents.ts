@@ -4,8 +4,11 @@ import { z } from "zod";
 const line = z.string().max(500);
 const block = z.string().max(20_000);
 const level = z.string().max(40);
+/** Bản giáo viên tự soạn, không qua AI: không gắn lời nhắc "có AI hỗ trợ". */
+const manual = z.boolean().optional();
 
 export const lessonDocSchema = z.object({
+  manual,
   title: line,
   subject: line,
   grade: line,
@@ -18,6 +21,7 @@ export const lessonDocSchema = z.object({
 });
 
 export const examDocSchema = z.object({
+  manual,
   heading: line,
   scope: block,
   subject: line,
@@ -35,6 +39,15 @@ export const examDocSchema = z.object({
     .max(40),
   essays: z.array(z.object({ question: block, solution: block, marking: block, level })).max(10),
 });
+
+/** Bản soạn lưu trong tài khoản. */
+export const savedDocSchema = z.discriminatedUnion("tool", [
+  z.object({ tool: z.literal("lesson"), content: lessonDocSchema }),
+  z.object({ tool: z.literal("exam"), content: examDocSchema }),
+]);
+export const DOCUMENT_LIMIT = 100;
+export type SavedDocInput = z.infer<typeof savedDocSchema>;
+export type DocumentTool = SavedDocInput["tool"];
 
 export type LessonDoc = z.infer<typeof lessonDocSchema>;
 export type ExamDoc = z.infer<typeof examDocSchema>;

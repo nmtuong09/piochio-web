@@ -335,6 +335,14 @@ Người giao việc đồng ý mở ra mạng ngày 29/12/2026, qua Cloudflare 
 
 Chưa kiểm: khởi động lại cả máy, đăng nhập Google trọn vẹn.
 
+## Công cụ soạn, đợt 1: dùng được khi chưa có AI (29/12/2026): chờ duyệt
+
+- `/bai-cua-toi`: lưu giáo án, đề vào tài khoản; mở lại, sửa, nhân bản, xóa.
+- Nút "Tự soạn, không tốn lượt": khung 5512 hoặc đề trống, thêm bớt câu, tải Word.
+- Trộn 2 đến 8 mã đề thành một file Word, kèm bảng đáp án từng mã.
+
+Kiểm bằng `documents.db.test.ts`, `mix.test.ts`, `word.test.ts`, `tool-shell.test.tsx`, `pnpm verify:bai` (360px và 1280px). Chưa kiểm: điện thoại thật, mở file trộn mã bằng Word.
+
 ## Kế tiếp
 
 Chờ nghiệm thu. Nối hãng AI thật và đưa bộ máy làm phim lên máy chủ là hai việc giao riêng.

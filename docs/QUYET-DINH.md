@@ -143,6 +143,9 @@
 - 29/12 Chạy thử như máy chủ: `web` và `worker` dùng chung một ảnh Docker (`Dockerfile`, `compose.may-chu.yaml`) thay cho systemd, vì máy của nhóm chạy Windows và cần tự bật lại. Container chỉ nhận mật khẩu tài khoản ứng dụng, không có tài khoản quản trị hay migration của database.
 - 29/12 Chạy thử: thêm công tắc `MEMBERS_ONLY`, bật thì chỉ thành viên nhóm đăng nhập và xem được trang. Chặn trong `proxy.ts` thay cho Cloudflare Access, để khỏi gắn thẻ thanh toán và đăng nhập hai lần. Link xem lại gửi người ngoài nhóm cũng bị chặn trong lúc này. `compose.may-chu.yaml` bật sẵn; quên đặt thì đóng. Người bị gỡ khỏi nhóm mất quyền xem ngay.
 - 29/12 Khu nhóm: người giao việc muốn quản lý học liệu riêng. Thêm `/nhom/hoc-lieu` dùng lại biểu mẫu mục với loại đặt sẵn; `/nhom/muc` đổi tên thành "Game và ứng dụng" và không còn hiện học liệu. API và dữ liệu không đổi.
+- 29/12 Công cụ soạn, đợt 1: người giao việc yêu cầu thêm "Bài của tôi", tự soạn không cần AI và trộn mã đề, ngoài function list. Bảng `documents` thêm so với bản thiết kế; giáo án, đề chỉ lưu khi giáo viên bấm lưu, tối đa 100 bài một tài khoản, mất theo tài khoản. Trang Dữ liệu cá nhân đã thêm dòng này.
+- 29/12 Công cụ soạn: bản tự soạn mang cờ `manual` trong nội dung nên không gắn "AI hỗ trợ" trên trang và trong file Word. Muốn tự soạn chỉ cần chọn môn, lớp.
+- 29/12 Trộn mã đề: đảo câu trắc nghiệm (và đáp án nếu chọn), tự luận giữ nguyên. Câu có đáp án kiểu "cả A và B", "đều đúng" không đảo đáp án. Cùng một đề thì trộn ra cùng một bộ, để in thiếu tải lại không lệch.
 
 ## Để ý ở giai đoạn sau
 

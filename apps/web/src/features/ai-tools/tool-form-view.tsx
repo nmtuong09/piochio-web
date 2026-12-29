@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
 import { LoginLink } from "@/ui/login-link";
@@ -21,6 +22,14 @@ export function ToolFormView<V extends FieldValues>({
   if (state.step === "running" || state.step === "result") return null;
   const blocked = state.step === "blocked";
   const submit = form.handleSubmit((values) => (isGuest ? setAskLogin(true) : run.submit(values)));
+  const writeMyself = async () => {
+    const { blank } = tool;
+    if (!blank) return;
+    if (isGuest) return setAskLogin(true);
+    if (await form.trigger(blank.fields, { shouldFocus: true })) {
+      run.open(blank.make(form.getValues()));
+    }
+  };
 
   return (
     <div className="gan">
@@ -36,6 +45,11 @@ export function ToolFormView<V extends FieldValues>({
             <Button type="submit" size="large" disabled={blocked}>
               {tool.submitLabel}
             </Button>
+            {tool.blank && (
+              <Button variant="outline" size="large" onClick={writeMyself}>
+                Tự soạn, không tốn lượt
+              </Button>
+            )}
             <Button
               variant="text"
               onClick={() => {
@@ -51,6 +65,11 @@ export function ToolFormView<V extends FieldValues>({
             máy này. Dùng máy chung thì nhớ đăng xuất.
           </p>
         </form>
+        {tool.save && !isGuest && (
+          <p style={{ marginTop: 16 }}>
+            <Link href="/bai-cua-toi">Mở bài đã lưu</Link>
+          </p>
+        )}
       </div>
       {isGuest ? (
         <div className="luot">

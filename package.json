@@ -44,6 +44,7 @@
     "verify:g10": "node --env-file=.env scripts/thu-g10.ts",
     "verify:g11": "node --env-file=.env scripts/thu-g11.ts",
     "verify:quan-tri": "node --env-file=.env scripts/thu-quan-tri.ts",
+    "verify:bai": "node --env-file=.env scripts/thu-bai.ts",
     "member:add": "node --env-file=.env scripts/member-add.ts",
     "admin:set": "node --env-file=.env scripts/admin-set.ts",
     "duty:set": "node --env-file=.env scripts/duty-set.ts",

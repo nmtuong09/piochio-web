@@ -21,6 +21,7 @@ export type ApiError = {
     | "NO_CREDIT"
     | "FILM_IN_PROGRESS"
     | "REPORT_LIMIT"
+    | "DOCUMENT_LIMIT"
     | "NOT_USED"
     | "BUDGET_REACHED"
     | "AI_FAILED"
@@ -48,6 +49,7 @@ const ERRORS: Record<ApiError["code"], [number, string]> = {
   NO_CREDIT: [409, "Thầy cô đã dùng hết lượt tuần này."],
   FILM_IN_PROGRESS: [409, "Thầy cô đang có một phim làm dở. Xong phim đó rồi làm phim mới."],
   REPORT_LIMIT: [429, "Thầy cô đã gửi 5 báo cáo hôm nay. Mai gửi tiếp, hoặc viết email cho nhóm."],
+  DOCUMENT_LIMIT: [409, "Đã đủ 100 bài. Thầy cô xóa bớt bài cũ rồi lưu."],
   NOT_USED: [403, "Chơi thử hoặc tải mục này một lần khi đã đăng nhập, rồi thầy cô chấm được."],
   BUDGET_REACHED: [409, "Trang đã dùng hết phần AI. Lượt của thầy cô vẫn còn."],
   AI_FAILED: [502, "AI chưa làm xong. Lượt này không bị trừ."],

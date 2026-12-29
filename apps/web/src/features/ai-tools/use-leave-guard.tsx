@@ -6,7 +6,7 @@ import { Button } from "../../ui/button";
 import { Dialog } from "../../ui/dialog";
 
 /**
- * Nhắc lưu khi rời trang mà bản soạn chưa tải về (FR-MSB-03, FR-DE-03). Đóng thẻ, tải lại: hộp hỏi
+ * Nhắc khi rời trang mà bản soạn chưa lưu và chưa tải về (FR-MSB-03, FR-DE-03). Đóng thẻ, tải lại: hộp hỏi
  * của trình duyệt. Bấm link trong trang: hộp hỏi của trang.
  */
 export function useLeaveGuard(unsaved: boolean) {
@@ -38,9 +38,9 @@ export function useLeaveGuard(unsaved: boolean) {
     <Dialog
       open={target !== undefined}
       onClose={() => setTarget(undefined)}
-      title="Rời trang mà chưa tải bản này?"
+      title="Rời trang mà chưa lưu bản này?"
     >
-      <p>Trang không lưu bản soạn. Thầy cô rời đi thì bản này mất.</p>
+      <p>Phần chưa lưu và chưa tải về sẽ mất.</p>
       <div className="hang">
         <Button onClick={() => setTarget(undefined)}>Ở lại</Button>
         <Button variant="outline" onClick={() => target && router.push(target)}>

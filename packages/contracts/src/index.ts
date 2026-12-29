@@ -5,6 +5,7 @@ export * from "./documents.ts";
 export * from "./env.ts";
 export * from "./frame.ts";
 export * from "./login.ts";
+export * from "./mix.ts";
 export * from "./need.ts";
 export * from "./post-body.ts";
 export * from "./taxonomy.ts";

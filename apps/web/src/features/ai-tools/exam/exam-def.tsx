@@ -10,6 +10,7 @@ import {
 import { examChoices, examEssays } from "../../../mock/ai-results";
 import { callAi } from "../ai-call";
 import type { ToolDef } from "../tool-def";
+import { MixCodes } from "./mix-codes";
 
 export const EXAM_TYPES = {
   "15 phút": "15 phút",
@@ -40,6 +41,24 @@ const sample = (values: ExamValues): Exam => ({
     .map((one) => ({ ...one, marking: "Đúng mỗi bước được một phần điểm." })),
 });
 
+/** Khung đề trống để tự gõ: đủ số câu đã ghi trong biểu mẫu. */
+const blank = (values: ExamValues): Exam => ({
+  ...head(values),
+  manual: true,
+  scope: values.pv,
+  level: EXAM_LEVELS[values.muc as keyof typeof EXAM_LEVELS] ?? EXAM_LEVELS.vua,
+  choices: Array.from({ length: count(values.tn, 40) }, blankChoice),
+  essays: Array.from({ length: count(values.tl, 10) }, blankEssay),
+});
+const count = (typed: string, max: number) => Math.min(max, Math.max(0, Math.trunc(+typed) || 0));
+export const blankChoice = () => ({
+  question: "",
+  options: ["", "", "", ""],
+  answer: 0,
+  level: "Nhận biết",
+});
+export const blankEssay = () => ({ question: "", solution: "", marking: "", level: "Vận dụng" });
+
 const intro = "/cho/soan-de";
 
 export const examTool: ToolDef<ExamValues, Exam> = {
@@ -57,7 +76,7 @@ export const examTool: ToolDef<ExamValues, Exam> = {
   resultTitle: "Đề đã soạn xong",
   warning: [
     "Thầy cô giải lại từng câu trước khi phát.",
-    "Bấm vào chữ để sửa. Trang chưa lưu đề, nên tải file Word trước khi rời đi.",
+    "Bấm vào chữ để sửa. Lưu vào Bài của tôi để mở lại sau.",
   ],
   editLabel: "Sửa yêu cầu",
   wordNote: "Đề và đáp án ở hai trang riêng. Tải và sửa không mất lượt.",
@@ -72,4 +91,7 @@ export const examTool: ToolDef<ExamValues, Exam> = {
   }),
   wordPath: "/api/exam/docx",
   sample,
+  save: "exam",
+  blank: { fields: ["mon", "lop"], make: blank },
+  extra: (exam) => <MixCodes exam={exam} />,
 };

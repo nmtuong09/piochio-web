@@ -34,6 +34,7 @@ export {
   onCallName,
   setDutyWeek,
 } from "./db/community.ts";
+export { documentsUnitOfWork } from "./db/documents.ts";
 export * from "./db/identity.ts";
 export { needsUnitOfWork } from "./db/needs.ts";
 export {
@@ -57,7 +58,7 @@ export {
 export { type Email, type EmailSender, outboxEmailSender } from "./email/outbox.ts";
 export { type FileStore, localFileStore } from "./files/local-store.ts";
 export { saveUpload, type UploadError } from "./files/upload.ts";
-export { examDocx, lessonDocx } from "./files/word.ts";
+export { examDocx, lessonDocx, mixedExamDocx } from "./files/word.ts";
 export { deleteExpired, expireAiReservations } from "./jobs/cleanup.ts";
 export { CRONS, enqueue, type Jobs, type Queue, startQueue } from "./jobs/queue.ts";
 export { sendReviewNotice } from "./jobs/review-notice.ts";

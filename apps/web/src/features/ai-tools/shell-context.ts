@@ -14,6 +14,11 @@ export type Shell = {
   run: ReturnType<typeof useToolRun<any, any>>;
   isGuest: boolean;
   clearDraft: () => void;
+  /** Mã bản đã lưu của bản đang xem. */
+  docId: string | undefined;
+  setDocId: (id: string | undefined) => void;
+  /** Bản lúc mở lại, để biết có gì chưa lưu. */
+  opened: unknown;
 };
 
 export const ShellContext = createContext<Shell | null>(null);

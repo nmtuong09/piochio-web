@@ -9,6 +9,7 @@ import { CreditBox } from "@/features/ai-tools/credit-box";
 import { ai } from "@/server/ai";
 import { server } from "@/server/context";
 import { video } from "@/server/video";
+import { LinkButton } from "@/ui/button";
 
 // Trang đọc địa chỉ và cookie nên chờ server, không đòi điều hướng tức thì.
 export const instant = false;
@@ -41,7 +42,8 @@ export default async function AccountPage({
         {credits && (
           <CreditBox credits={credits.left} total={credits.total} resetAt={credits.resetAt} />
         )}
-        <div style={{ marginTop: 32 }}>
+        <div className="hang" style={{ marginTop: 32 }}>
+          <LinkButton href="/bai-cua-toi">Bài của tôi</LinkButton>
           <SignOut />
         </div>
         {films.enabled && (

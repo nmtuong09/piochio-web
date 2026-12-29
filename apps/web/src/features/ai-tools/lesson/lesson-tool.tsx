@@ -11,13 +11,15 @@ export function LessonTool({
   viewer,
   state,
   credits,
+  saved,
 }: {
   viewer: Viewer;
   state: Record<string, string | undefined>;
   credits: Credits | undefined;
+  saved?: { id: string; content: LessonPlan } | undefined;
 }) {
   return (
-    <ToolShell tool={lessonTool} viewer={viewer} state={state} credits={credits}>
+    <ToolShell tool={lessonTool} viewer={viewer} state={state} credits={credits} saved={saved}>
       <ToolShell.Form<LessonValues>>{(form) => <LessonFields form={form} />}</ToolShell.Form>
       <ToolShell.Result<LessonPlan>>
         {(plan, onEdit) => <LessonResult plan={plan} onChange={onEdit} />}

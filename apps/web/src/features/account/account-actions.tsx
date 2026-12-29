@@ -82,7 +82,7 @@ export function DeleteAccount({ contactEmail }: { contactEmail: string }) {
     <section style={{ marginTop: 44, borderTop: "2px solid var(--muc)", paddingTop: 22 }}>
       <h2>Xóa tài khoản</h2>
       <p style={{ margin: "10px 0" }}>
-        Mất hẳn: tên, email, lời xác nhận, số lượt AI và phim đã làm.
+        Mất hẳn: tên, email, lời xác nhận, số lượt AI, bài đã lưu và phim đã làm.
       </p>
       <p style={{ marginBottom: 10 }}>
         Vẫn còn: bình luận, đánh giá và báo cáo đã gửi, nhưng không còn tên thầy cô.
@@ -95,7 +95,7 @@ export function DeleteAccount({ contactEmail }: { contactEmail: string }) {
         Xóa tài khoản
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Xóa tài khoản này?">
-        <p>Không khôi phục được. Tên, email và số lượt AI bị xóa ngay.</p>
+        <p>Không khôi phục được. Tên, email, bài đã lưu và số lượt AI bị xóa ngay.</p>
         <div className="hang">
           <Button variant="danger" aria-busy={sending} disabled={sending} onClick={remove}>
             Xóa tài khoản

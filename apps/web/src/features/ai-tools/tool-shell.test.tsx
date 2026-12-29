@@ -132,7 +132,7 @@ describe("ToolShell", () => {
     const link = document.body.appendChild(document.createElement("a"));
     link.href = "/blog";
     await act(async () => void fireEvent.click(link));
-    expect(screen.getByRole("heading", { name: "Rời trang mà chưa tải bản này?" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Rời trang mà chưa lưu bản này?" })).toBeTruthy();
     await click("Ở lại");
     expect(push).not.toHaveBeenCalled();
     await act(async () => void fireEvent.click(link));
@@ -204,5 +204,73 @@ describe("ToolShell", () => {
     await click("Xóa nháp");
     expect(localStorage.getItem("piochio:draft:gv-1:thu")).toBeNull();
     expect((screen.getByLabelText("Tên") as HTMLInputElement).value).toBe("");
+  });
+});
+
+describe("tự soạn và lưu bài", () => {
+  const own: ToolDef<Values, string> = {
+    ...tool,
+    save: "lesson",
+    blank: { fields: ["ten"], make: () => "khung trống" },
+  };
+  const open = (saved?: { id: string; content: string }, left = 2) =>
+    render(
+      <ToolShell
+        tool={own}
+        viewer={teacher}
+        state={{}}
+        credits={{ ...credits, left }}
+        saved={saved}
+      >
+        <ToolShell.Form<Values>>
+          {(form) => <input aria-label="Tên" {...form.register("ten")} />}
+        </ToolShell.Form>
+        <ToolShell.Result<string>>{(out) => <p>{out}</p>}</ToolShell.Result>
+      </ToolShell>,
+    );
+  const server = () => {
+    const send = vi.fn(async (_path: string, _init: RequestInit) => Response.json({ id: "bai-1" }));
+    vi.stubGlobal("fetch", send);
+    return send;
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("hết lượt vẫn tự soạn được, lưu rồi thì rời trang không bị hỏi", async () => {
+    const send = server();
+    open(undefined, 0);
+    await click("Tự soạn, không tốn lượt");
+    expect(screen.getByText("khung trống")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Soạn lại/ })).toBeNull();
+    await click("Lưu vào Bài của tôi");
+    expect(send).toHaveBeenCalledWith(
+      "/api/documents",
+      expect.objectContaining({
+        method: "POST",
+        body: '{"tool":"lesson","content":"khung trống"}',
+      }),
+    );
+    expect(screen.getByRole("button", { name: "Đã lưu" }).hasAttribute("disabled")).toBe(true);
+    await click("Quay lại biểu mẫu");
+    expect(screen.getByRole("button", { name: "Tự soạn, không tốn lượt" })).toBeTruthy();
+  });
+
+  it("mở bài đã lưu thì không mời soạn lại; soạn mới thì không ghi đè bài cũ", async () => {
+    const send = server();
+    open({ id: "cu", content: "bài cũ" });
+    expect(screen.getByRole("heading", { name: "Bài đã lưu" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Soạn lại/ })).toBeNull();
+    await click("Quay lại biểu mẫu");
+    await click("Soạn");
+    await wait(100);
+    await click("Lưu vào Bài của tôi");
+    expect(send).toHaveBeenCalledWith("/api/documents", expect.anything());
+  });
+
+  it("chưa lưu mà quay lại biểu mẫu thì hỏi trước", async () => {
+    server();
+    open();
+    await click("Tự soạn, không tốn lượt");
+    await click("Quay lại biểu mẫu");
+    expect(screen.getByRole("heading", { name: "Bỏ bản này để sửa yêu cầu?" })).toBeTruthy();
   });
 });

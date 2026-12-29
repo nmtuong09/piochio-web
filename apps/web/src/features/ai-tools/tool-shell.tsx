@@ -20,6 +20,7 @@ export function ToolShell<V extends FieldValues, Out>({
   viewer,
   state,
   credits,
+  saved,
   children,
 }: {
   tool: ToolDef<V, Out>;
@@ -27,6 +28,8 @@ export function ToolShell<V extends FieldValues, Out>({
   state: DemoState;
   /** Số lượt lúc mở trang. Khách, hoặc đếm lỗi, thì không có. */
   credits?: Credits | undefined;
+  /** Bản mở lại từ "Bài của tôi". */
+  saved?: { id: string; content: Out } | undefined;
   children: ReactNode;
 }) {
   const [defaults] = useState(() => tool.defaults);
@@ -43,7 +46,17 @@ export function ToolShell<V extends FieldValues, Out>({
     defaults,
     generate: tool.generate,
     sample: tool.sample,
+    saved: saved?.content,
   });
+  const [docId, setDocId] = useState(saved?.id);
+  const [opened] = useState(saved?.content);
+  /** Bản mới thì không được ghi đè bài đã lưu trước đó. */
+  const forget = () => {
+    setDocId(undefined);
+    if (new URLSearchParams(location.search).has("bai")) {
+      history.replaceState(null, "", location.pathname);
+    }
+  };
   const userId = viewer.kind === "guest" ? undefined : viewer.userId;
   const clearDraft = useDraft(tool.key, form, defaults, userId);
 
@@ -58,9 +71,21 @@ export function ToolShell<V extends FieldValues, Out>({
     root.current?.querySelector<HTMLElement>("h1")?.focus();
   }, [view]);
 
-  const gate = useTeacherGate<V>(viewer, run.submit);
-  const guarded = { ...run, submit: gate.run, again: () => gate.run(run.lastValues()) };
-  const shell = { tool, form, run: guarded, isGuest: viewer.kind === "guest", clearDraft };
+  const gate = useTeacherGate<V>(viewer, (values: V) => {
+    forget();
+    run.submit(values);
+  });
+  const guarded = {
+    ...run,
+    submit: gate.run,
+    again: () => gate.run(run.lastValues()),
+    open: (output: Out) => {
+      forget();
+      run.open(output);
+    },
+  };
+  const isGuest = viewer.kind === "guest";
+  const shell = { tool, form, run: guarded, isGuest, clearDraft, docId, setDocId, opened };
   return (
     <ShellContext value={shell as unknown as Shell}>
       <div ref={root}>

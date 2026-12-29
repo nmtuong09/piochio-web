@@ -30,7 +30,7 @@ export function LessonResult({
       />
       <p style={center} className="phu">
         Môn {plan.subject}, lớp {plan.grade}. Thời gian: {plan.periods} tiết{" "}
-        <span className="nhanai">AI hỗ trợ</span>
+        {!plan.manual && <span className="nhanai">AI hỗ trợ</span>}
       </p>
       <h2>I. Mục tiêu</h2>
       {plan.goals.map(([heading, text], i) => (
@@ -73,7 +73,7 @@ export function LessonResult({
           ))}
         </div>
       ))}
-      <AiFootnote />
+      {!plan.manual && <AiFootnote />}
     </div>
   );
 }

@@ -15,7 +15,9 @@ export type ToolEvent<Out> =
   | { type: "failed"; requestId: string; code: FailureCode; message?: string }
   | { type: "blocked"; code: BlockCode; resetAt: string }
   | { type: "edit"; output: Out }
-  | { type: "back" };
+  | { type: "back" }
+  /** Mở một bản có sẵn (tự soạn từ khung trống): không qua AI, không tốn lượt. */
+  | { type: "open"; output: Out };
 
 export function toolReducer<Out>(state: ToolState<Out>, event: ToolEvent<Out>): ToolState<Out> {
   switch (event.type) {
@@ -37,5 +39,9 @@ export function toolReducer<Out>(state: ToolState<Out>, event: ToolEvent<Out>): 
         : state;
     case "back":
       return { step: "form" };
+    case "open":
+      return state.step === "running"
+        ? state
+        : { step: "result", output: event.output, edited: false };
   }
 }

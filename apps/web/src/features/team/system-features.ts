@@ -150,6 +150,16 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
         ],
       },
       {
+        name: "Bài của tôi",
+        screens: [{ name: "Bài của tôi", path: "/bai-cua-toi" }],
+        use: "Giữ giáo án, đề đã soạn để mở lại, sửa tiếp, nhân bản hoặc xóa.",
+        details: [
+          "Lưu từ màn soạn giáo án và soạn đề, tối đa 100 bài mỗi tài khoản",
+          "Mở lại để sửa, tải Word, trộn mã đề; không tốn lượt AI",
+          "Chỉ tài khoản đã lưu mới mở được trên trang",
+        ],
+      },
+      {
         name: "Soạn giáo án",
         toolKey: "lesson",
         screens: [{ name: "Màn soạn giáo án", path: "/cho/ke-hoach-bai-day-thcs/mo" }],
@@ -158,6 +168,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
           "Nhập môn, lớp, bộ sách, số tiết, tên bài, yêu cầu riêng",
           "Nhận mục tiêu và bốn hoạt động: mở đầu, hình thành kiến thức, luyện tập, vận dụng",
           "Sửa chữ ngay trên trang, rồi tải file Word",
+          "Tự soạn trên khung 5512 trống, không tốn lượt; lưu vào Bài của tôi",
           "Dùng chung lượt AI hằng tuần với soạn đề",
           "Hiện trả nội dung mẫu, chưa nối AI thật",
         ],
@@ -168,6 +179,9 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
         screens: [{ name: "Màn soạn đề", path: "/cho/soan-de/mo" }],
         use: "AI soạn đề trắc nghiệm, tự luận kèm đáp án; tải file Word, đáp án ở trang riêng.",
         details: [
+          "Tự soạn đề trống, thêm bớt câu, không tốn lượt",
+          "Trộn 2 đến 8 mã đề, kèm bảng đáp án từng mã",
+          "Lưu vào Bài của tôi để dùng lại",
           "Loại đề: 15 phút, 45 phút, phiếu ôn tập",
           "Chọn môn, lớp, phạm vi, số câu trắc nghiệm và tự luận, độ khó",
           "Nhận đề kèm đáp án, sửa ngay trên trang",
