@@ -60,6 +60,8 @@ export const webEnvSchema = z
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
     DEV_LOGIN: flag("false"),
+    /** Chỉ email trong `members` đăng nhập được. Bật khi trang mới cho nhóm xem thử. */
+    MEMBERS_ONLY: flag("false"),
     ANALYTICS_ID: analyticsId,
   })
   // NFR-06: file HTML của người khác phải chạy ở tên máy khác, vì cookie không phân biệt cổng.

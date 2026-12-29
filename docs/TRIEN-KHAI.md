@@ -263,6 +263,7 @@ pnpm db:up && pnpm db:setup && pnpm db:migrate
 docker compose up -d --build
 ```
 
+- Mặc định chỉ email trong `members` đăng nhập được (`MEMBERS_ONLY`). Danh sách người dùng thử trên Google không chặn được người ngoài, vì trang chỉ xin tên và email. Mở cho giáo viên thật thì đặt `MEMBERS_ONLY=false`. Công tắc này chỉ chặn đăng nhập: chợ, blog, game vẫn xem được, muốn đóng cả trang thì đặt lớp chặn phía trước (ví dụ Cloudflare Access).
 - Các cổng chỉ mở cho chính máy đó. Muốn người ngoài vào được thì đặt HTTPS hoặc tunnel phía trước.
 - Trên Linux, `web` và `worker` chạy bằng người dùng số 1000: `.data` phải cho người dùng đó ghi.
 - Đổi `.env` thì chạy lại `docker compose up -d`; đổi `CONTACT_EMAIL` hoặc `ANALYTICS_ID` thì thêm `--build`.

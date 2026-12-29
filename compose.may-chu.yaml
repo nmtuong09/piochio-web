@@ -46,6 +46,8 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       ANALYTICS_ID: ${ANALYTICS_ID:-}
       DEV_LOGIN: "false"
+      # Quên đặt thì đóng: chỉ thành viên nhóm đăng nhập được.
+      MEMBERS_ONLY: ${MEMBERS_ONLY:-true}
     volumes:
       - ./.data:/app/.data
     ports:

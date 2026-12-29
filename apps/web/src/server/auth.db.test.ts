@@ -1,7 +1,7 @@
 import { findMember } from "@piochio/adapters";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { testDatabase } from "../../../../packages/adapters/src/test/database.ts";
-import { createAuth } from "./auth";
+import { CONSENT_COOKIE, createAuth } from "./auth";
 
 const ORIGIN = "http://localhost:3000";
 let env: Awaited<ReturnType<typeof testDatabase>>;
@@ -140,22 +140,22 @@ describe("đăng nhập", () => {
     expect(response.status).toBe(404);
   });
 
-  test("FR-TK-01: về từ nhà cung cấp mà bị từ chối thì về trang đăng nhập kèm lý do", async () => {
-    // Google cần chữ ký thật, nên thử bằng GitHub: cùng một đoạn xử lý trong thư viện.
+  /** Đi trọn đường nhà cung cấp. Google cần chữ ký thật nên thử bằng GitHub: cùng một đoạn xử lý. */
+  async function viaProvider(on: typeof auth, email: string, consent = "") {
     const real = globalThis.fetch;
     globalThis.fetch = async () => Response.json({ access_token: "x", token_type: "Bearer" });
     try {
-      const context = await auth.$context;
+      const context = await on.$context;
       const github = (await import("better-auth/social-providers")).github({
         clientId: "a",
         clientSecret: "b",
         getUserInfo: (async () => ({
-          user: { id: "1", name: "Lạ", email: "la@example.com", emailVerified: true },
-          data: { id: "1" },
+          user: { id: email, name: "Lạ", email, emailVerified: true },
+          data: { id: email },
         })) as never,
       });
-      context.socialProviders.push(github as never);
-      const start = await auth.handler(
+      context.socialProviders.splice(0, Number.POSITIVE_INFINITY, github as never);
+      const start = await on.handler(
         new Request(`${ORIGIN}/api/auth/sign-in/social`, {
           method: "POST",
           headers: { origin: ORIGIN, "content-type": "application/json" },
@@ -167,15 +167,49 @@ describe("đăng nhập", () => {
         }),
       );
       const state = new URL((await start.json()).url).searchParams.get("state");
-      const back = await auth.handler(
+      return await on.handler(
         new Request(`${ORIGIN}/api/auth/callback/github?code=c&state=${state}`, {
-          headers: { cookie: cookieOf(start) },
+          headers: { cookie: `${cookieOf(start)}; ${CONSENT_COOKIE}=${consent}` },
         }),
       );
-      expect(back.status).toBe(302);
-      expect(back.headers.get("location")).toContain("/dang-nhap?loi=1&error=NO_CONSENT");
     } finally {
       globalThis.fetch = real;
     }
+  }
+
+  test("FR-TK-01: về từ nhà cung cấp mà bị từ chối thì về trang đăng nhập kèm lý do", async () => {
+    const back = await viaProvider(auth, "la@example.com");
+    expect(back.status).toBe(302);
+    expect(back.headers.get("location")).toContain("/dang-nhap?loi=1&error=NO_CONSENT");
+  });
+
+  test("MEMBERS_ONLY: người ngoài không vào được dù đủ ô, kể cả tài khoản có từ trước", async () => {
+    // Khi chưa bật: người ngoài đánh dấu đủ ô thì có tài khoản.
+    expect((await viaProvider(auth, "cu@example.com", "dk.gv")).headers.get("location")).toContain(
+      "/cho",
+    );
+    const closed = createAuth(env.db, {
+      APP_ORIGIN: ORIGIN,
+      AUTH_SECRET: "chi-dung-khi-kiem-thu-".repeat(3),
+      DEV_LOGIN: false,
+      MEMBERS_ONLY: true,
+    });
+    const count = async () => (await rows("select count(*)::int as n from sessions"))[0]?.n;
+    const before = await count();
+    for (const email of ["moi@example.com", "cu@example.com"]) {
+      const back = await viaProvider(closed, email, "dk.gv");
+      expect(back.status).toBe(302);
+      expect(back.headers.get("location")).toContain("/dang-nhap?loi=1&error=NOT_MEMBER");
+      expect(back.headers.getSetCookie().join()).not.toContain("session_token");
+    }
+    expect(await count()).toBe(before);
+    expect(await rows("select 1 from users where email = 'moi@example.com'")).toHaveLength(0);
+
+    await env.db.$client.query(
+      `insert into members (email, name) values ('chi@example.com', '[Mẫu] Chi')`,
+    );
+    const inside = await viaProvider(closed, "chi@example.com", "dk");
+    expect(inside.headers.get("location")).toContain("/cho");
+    expect(await count()).toBe(before + 1);
   });
 });

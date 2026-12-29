@@ -21,6 +21,7 @@ export type AuthEnv = {
   GOOGLE_CLIENT_ID?: string | undefined;
   GOOGLE_CLIENT_SECRET?: string | undefined;
   DEV_LOGIN: boolean;
+  MEMBERS_ONLY?: boolean | undefined;
 };
 
 const NOTHING = {
@@ -49,7 +50,7 @@ function consentOf(
 }
 
 /** Phải có `code`: thiếu nó thì sau khi về từ Google, thư viện trả JSON thay vì về trang đăng nhập. */
-const refuse = (code: "NO_CONSENT" | "NO_TEACHER") =>
+const refuse = (code: "NO_CONSENT" | "NO_TEACHER" | "NOT_MEMBER") =>
   new APIError("FORBIDDEN", { code, message: code });
 
 /** Đăng nhập thử bằng email `@example.com`. Chỉ có khi `DEV_LOGIN` bật. */
@@ -117,6 +118,7 @@ export function createAuth(db: Db, env: AuthEnv) {
           // FR-TK-01: thiếu ô thì không tạo. Thành viên nhóm chỉ cần đồng ý điều khoản.
           before: async (user, ctx) => {
             const member = await findMember(db, user.email);
+            if (env.MEMBERS_ONLY && !member) throw refuse("NOT_MEMBER");
             const consent = consentOf(ctx);
             if (!consent.terms) throw refuse("NO_CONSENT");
             if (!member && !consent.teacher) throw refuse("NO_TEACHER");
@@ -138,6 +140,11 @@ export function createAuth(db: Db, env: AuthEnv) {
       session: {
         create: {
           before: async (session, ctx) => {
+            // Tài khoản có từ trước, hoặc người đã rời nhóm: xét lại ở mỗi lần đăng nhập.
+            if (env.MEMBERS_ONLY) {
+              const user = await ctx?.context.internalAdapter.findUserById(session.userId);
+              if (!user || !(await findMember(db, user.email))) throw refuse("NOT_MEMBER");
+            }
             // Tài khoản đã có mà đánh dấu ở trang đăng nhập thì ghi luôn, khỏi hỏi lại.
             const consent = consentOf(ctx);
             if (consent.terms || consent.teacher) {
