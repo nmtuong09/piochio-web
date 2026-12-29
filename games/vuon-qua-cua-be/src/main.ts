@@ -56,7 +56,7 @@ function show(state: State, focus?: number) {
     textContent: !right
       ? "Xong rồi"
       : play.round + 1 === ROUNDS.length
-        ? "Xem hoa thưởng"
+        ? "Xem kết quả"
         : "Lượt tiếp",
     onclick: () => ctx.dispatch({ type: "next" }),
   });

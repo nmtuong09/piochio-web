@@ -1,4 +1,4 @@
-// Mở hết các khoá bằng bàn phím trong khung khóa: node verify.mjs [thư mục ảnh]
+// Mở hết các khóa bằng bàn phím trong khung khóa: node verify.mjs [thư mục ảnh]
 import { readFileSync } from "node:fs";
 import { verify } from "../../packages/game-kit/verify.mjs";
 
@@ -15,12 +15,12 @@ await verify("mo-khoa-da-thuc", async ({ page, frame, check, snap, noSideScroll 
     for (const step of steps) await card(step).press("Enter");
     if (i === 0) {
       await snap("2-mo-khoa");
-      await noSideScroll(" khi mở khoá");
+      await noSideScroll(" khi mở khóa");
     }
     await page.keyboard.press("Enter");
   }
-  check((await frame.locator("h2").textContent()) === `Đã mở ${locks.length} khoá`, "mở hết");
+  check((await frame.locator("h2").textContent()) === `Đã mở ${locks.length} khóa`, "mở hết");
   await snap("3-xong");
   await page.keyboard.press("Enter");
-  check((await frame.locator(".diem").textContent()).startsWith("Khoá 1 trên"), "chơi lại từ đầu");
+  check((await frame.locator(".diem").textContent()).startsWith("Khóa 1 trên"), "chơi lại từ đầu");
 });

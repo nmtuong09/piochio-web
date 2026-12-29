@@ -75,7 +75,8 @@ export default async function AccountPage({
           <DeleteAccount contactEmail={readPublicEnv().CONTACT_EMAIL} />
         ) : (
           <p className="phu" style={{ marginTop: 44 }}>
-            Tài khoản thành viên nhóm không tự xóa được. Nhờ người code gỡ quyền thành viên trước.
+            Tài khoản thành viên nhóm không tự xóa được. Nhờ người phụ trách kỹ thuật gỡ quyền thành
+            viên trước.
           </p>
         )}
       </div>

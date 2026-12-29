@@ -44,9 +44,9 @@ export function SourcePicker({
   };
 
   const attach = async (file: File) => {
-    if (file.size > MAX_FILE_BYTES) return setNote("Tệp lớn hơn 5 MB. Chọn tệp nhỏ hơn.");
+    if (file.size > MAX_FILE_BYTES) return setNote("File lớn hơn 5 MB. Chọn file nhỏ hơn.");
     const text = await readText(file.name, file);
-    if (text === null) return setNote("Không đọc được chữ. Chỉ nhận tệp Word (.docx) hoặc .txt.");
+    if (text === null) return setNote("Không đọc được chữ. Chỉ nhận file Word (.docx) hoặc .txt.");
     add(file.name, text);
   };
 
@@ -54,7 +54,12 @@ export function SourcePicker({
     setOpen(false);
     setQuery("");
     const extension = extensionOf(material.mime);
-    if (!extension) return add(material.title, "", "Mục này là PDF, hiện chỉ gửi được tên.");
+    if (!extension)
+      return add(
+        material.title,
+        "",
+        "Mục này không phải file Word hay .txt, hiện chỉ gửi được tên.",
+      );
     const response = await fetch(`/api/items/${material.id}/download`).catch(() => null);
     const text = response?.ok
       ? await readText(`tai-lieu${extension}`, await response.blob())
@@ -68,7 +73,7 @@ export function SourcePicker({
       <legend className="nhan">Tài liệu nguồn, nếu có</legend>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" disabled={full} onClick={() => input.current?.click()}>
-          Đính kèm tệp
+          Đính kèm file
         </Button>
         <Button
           variant="outline"
@@ -83,7 +88,7 @@ export function SourcePicker({
           type="file"
           accept={READABLE}
           hidden
-          aria-label="Tệp tài liệu nguồn"
+          aria-label="File tài liệu nguồn"
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";
@@ -92,8 +97,8 @@ export function SourcePicker({
         />
       </div>
       <small>
-        Tối đa {SOURCE_COUNT} tài liệu. Đọc được chữ trong tệp Word (.docx) và .txt. Tệp PDF trong
-        Học liệu, như sách giáo khoa, hiện mới gửi được tên. Đừng đính kèm tệp có tên hay điểm của
+        Tối đa {SOURCE_COUNT} tài liệu. Đọc được chữ trong file Word (.docx) và .txt. File PDF trong
+        Học liệu, như sách giáo khoa, hiện mới gửi được tên. Đừng đính kèm file có tên hay điểm của
         học sinh.
       </small>
       {open && !full && (

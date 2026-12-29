@@ -204,7 +204,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
           "Lưu vào Bài của tôi để dùng lại",
           "Loại đề: 15 phút, 45 phút, phiếu ôn tập",
           "Chọn môn, lớp, phạm vi, số câu trắc nghiệm và tự luận, độ khó",
-          "Đính kèm tệp Word, .txt hoặc chọn từ Học liệu làm tài liệu nguồn, tối đa 3",
+          "Đính kèm file Word, .txt hoặc chọn từ Học liệu làm tài liệu nguồn, tối đa 3",
           "Nhận đề kèm đáp án, sửa ngay trên trang",
           "Tải file Word, đáp án nằm ở trang riêng",
           "Hiện trả nội dung mẫu, chưa nối AI thật",
@@ -214,7 +214,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
         name: "Xưởng game",
         toolKey: "game-workshop",
         screens: [{ name: "Màn Xưởng game", path: "/cho/xuong-tro-choi/mo" }],
-        use: "Gõ một câu để nhận trò chơi. Mới có phần nối, chưa có trang tạo game.",
+        use: "Gõ một câu để nhận trò chơi. Mới làm xong phần kết nối, chưa có trang tạo game.",
         details: [
           "Mục giới thiệu trên chợ và đường gọi AI qua máy chủ đã có",
           "Chưa có trang tạo game",

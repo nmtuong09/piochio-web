@@ -28,7 +28,7 @@ function show({ ctx, play, scene }: State, focus = false) {
   const next = el("button", {
     type: "button",
     className: "nut",
-    textContent: play.lock + 1 === locks.length ? "Xem kết quả" : "Khoá tiếp",
+    textContent: play.lock + 1 === locks.length ? "Xem kết quả" : "Khóa tiếp",
     onclick: () => ctx.dispatch({ type: "next" }),
   });
   const feedback = el("p", {
@@ -45,8 +45,8 @@ function show({ ctx, play, scene }: State, focus = false) {
     el(
       "p",
       { className: "diem" },
-      el("span", { textContent: `Khoá ${play.lock + 1} trên ${locks.length}` }),
-      el("span", { textContent: `Chọn lại ${play.mistakes}` }),
+      el("span", { textContent: `Khóa ${play.lock + 1} trên ${locks.length}` }),
+      el("span", { textContent: `Chọn sai: ${play.mistakes}` }),
     ),
     el("p", { className: "cauhoi", textContent: chain }),
     el("div", { className: "the" }, ...cards),
@@ -71,7 +71,7 @@ function showDone({ ctx, play, scene }: State) {
       "div",
       { className: "xong" },
       el("template", { innerHTML: MASCOT }).content,
-      el("h2", { textContent: `Đã mở ${locks.length} khoá` }),
+      el("h2", { textContent: `Đã mở ${locks.length} khóa` }),
       el("p", { textContent: `Số lần phải chọn lại: ${play.mistakes}.` }),
       again,
     ),

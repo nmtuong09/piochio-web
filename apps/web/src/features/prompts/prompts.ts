@@ -5,11 +5,11 @@ export const PROMPT_GROUPS: { title: string; prompts: { name: string; text: stri
     prompts: [
       {
         name: "Ý tưởng trò chơi cho một hoạt động",
-        text: "Tôi dạy trẻ [độ tuổi] tuổi. Gợi ý 5 trò chơi ngắn cho hoạt động về [chủ đề], lĩnh vực [lĩnh vực phát triển]. Mỗi trò ghi: tên, đồ dùng dễ kiếm, cách chơi trong 3 câu, trẻ học được gì. Không dùng vật nhỏ trẻ có thể nuốt.",
+        text: "Tôi dạy trẻ [số] tuổi. Gợi ý 5 trò chơi ngắn cho hoạt động về [chủ đề], lĩnh vực [lĩnh vực phát triển]. Mỗi trò ghi: tên, đồ dùng dễ kiếm, cách chơi trong 3 câu, trẻ học được gì. Không dùng vật nhỏ trẻ có thể nuốt.",
       },
       {
         name: "Truyện ngắn kể cho trẻ",
-        text: "Viết một truyện ngắn cho trẻ [độ tuổi] tuổi về [bài học muốn dạy]. Dài khoảng 200 chữ, câu ngắn, có hai nhân vật con vật, có một câu lặp lại để trẻ nói theo. Cuối truyện thêm 3 câu hỏi để trò chuyện với trẻ.",
+        text: "Viết một truyện ngắn cho trẻ [số] tuổi về [bài học muốn dạy]. Dài khoảng 200 chữ, câu ngắn, có hai nhân vật con vật, có một câu lặp lại để trẻ nói theo. Cuối truyện thêm 3 câu hỏi để trò chuyện với trẻ.",
       },
       {
         name: "Lời nhắn phụ huynh",

@@ -1,11 +1,11 @@
-// Luật mở khoá, hàm thuần: chọn các bước biến đổi theo đúng thứ tự.
+// Luật mở khóa, hàm thuần: chọn các bước biến đổi theo đúng thứ tự.
 
 /** [biểu thức, ba bước đúng theo thứ tự, gợi ý] */
 export type Lock = [expression: string, steps: string[], hint: string];
 
 export interface Play {
   readonly lock: number;
-  /** Số bước đã xếp đúng ở khoá hiện tại. */
+  /** Số bước đã xếp đúng ở khóa hiện tại. */
   readonly step: number;
   readonly mistakes: number;
   readonly wrong: boolean;

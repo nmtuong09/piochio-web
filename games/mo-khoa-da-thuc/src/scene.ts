@@ -1,4 +1,4 @@
-// Cửa két có ba vòng khoá; mỗi bước đúng thì một đèn sáng xanh, mở đủ thì cửa xoay ra.
+// Cửa két có ba vòng khóa; mỗi bước đúng thì một đèn sáng xanh, mở đủ thì cửa xoay ra.
 import { actor, COLORS, confetti, type GameContext, loadModel, shapes } from "@piochio/game-kit";
 import { Color, type Mesh, type MeshStandardMaterial, TorusGeometry } from "three";
 import kidGlb from "../../../assets/build/kid.glb?inline";

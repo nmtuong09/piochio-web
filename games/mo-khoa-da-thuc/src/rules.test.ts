@@ -16,7 +16,7 @@ function value(text: string, x: number, y: number): number {
   return new Function("x", "y", `return ${js}`)(x, y) as number;
 }
 
-describe("Mở khoá đa thức", () => {
+describe("Mở khóa đa thức", () => {
   it("mọi bước đều bằng biểu thức ban đầu", () => {
     for (const [expression, steps] of locks) {
       for (const [x, y] of [
@@ -38,7 +38,7 @@ describe("Mở khoá đa thức", () => {
     });
   });
 
-  it("chọn sai thì đếm lỗi, chọn đủ thì sang khoá sau", () => {
+  it("chọn sai thì đếm lỗi, chọn đủ thì sang khóa sau", () => {
     let play = pickStep(newPlay(), locks, 2);
     expect(play).toMatchObject({ step: 0, mistakes: 1, wrong: true });
     expect(nextLock(play, locks)).toBe(play);

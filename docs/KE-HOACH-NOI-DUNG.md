@@ -21,7 +21,7 @@ Danh sách 90 bộ bài của bản 2 để dành, xem lại bằng `git show 8c
 
 | Môn                                      | Bài                                               | Game đi kèm     |
 | ---------------------------------------- | ------------------------------------------------- | --------------- |
-| Toán 8, tập một                          | Bài 9. Phân tích đa thức thành nhân tử (trang 42) | Mở khoá đa thức |
+| Toán 8, tập một                          | Bài 9. Phân tích đa thức thành nhân tử (trang 42) | Mở khóa đa thức |
 | Lý (phần vật lí của Khoa học tự nhiên 7) | Bài 16. Sự phản xạ ánh sáng (trang 78)            | Gương dẫn sáng  |
 
 - Giáo án theo Công văn 5512, Phụ lục IV. Slide 10–14 trang.
@@ -44,7 +44,7 @@ Mỗi khuôn viết một lần trong `packages/game-kit`, game chỉ khác hìn
 | K7 Lô tô             | Gọi từ, học sinh dò trên phiếu in          | Lô tô dân gian               |
 | K8 Mê cung, đường đi | Ra lệnh từng bước để tới đích              | Mê cung giấy, thẻ lệnh       |
 | K9 Ghép mảnh         | Ghép tranh, bản đồ, hình khối              | Xếp hình, thất xảo bản       |
-| K10 Ô chữ            | Trả lời hàng ngang, tìm từ khoá dọc        | Ô chữ trên lớp               |
+| K10 Ô chữ            | Trả lời hàng ngang, tìm từ khóa dọc        | Ô chữ trên lớp               |
 | K11 Mô phỏng nhỏ     | Kéo thanh trượt, xem kết quả, đạt mục tiêu | Phòng thí nghiệm đang có     |
 | K12 Gõ nhịp          | Chạm đúng nhịp                             | Gõ đệm trong giờ nhạc        |
 
@@ -107,7 +107,7 @@ Chạm một ngón, có lời đọc, không cần biết chữ, không tính gi
 | #   | Game                        | Khuôn | Bài gắn với                   | Tình trạng |
 | --- | --------------------------- | ----- | ----------------------------- | ---------- |
 | 1   | Đua thuyền hằng đẳng thức   | K1    | Toán 8, Bài 6                 | Đã có      |
-| 2   | Mở khoá đa thức             | K4    | Toán 8, Bài 9                 | Đợt 1      |
+| 2   | Mở khóa đa thức             | K4    | Toán 8, Bài 9                 | Đợt 1      |
 | 3   | Gương dẫn sáng              | K11   | KHTN 7, Bài 16                | Đợt 1      |
 | 4   | Vườn quang hợp              | K11   | KHTN 7, Bài 23                | Đợt 1      |
 | 5   | Dựng kinh đô                | K6    | Lịch sử 7, Bài 11             | Đợt 1      |
@@ -133,7 +133,7 @@ Chạm một ngón, có lời đọc, không cần biết chữ, không tính gi
 
 | Đợt    | Làm gì                                                                        | Ước tính  | Xong khi                           |
 | ------ | ----------------------------------------------------------------------------- | --------- | ---------------------------------- |
-| 0. Mẫu | 2 bộ bài. 3 game: _Vườn quả của bé_, _Kiến trúc sư đo góc_, _Mở khoá đa thức_ | 1–1,5 giờ | Nhóm duyệt khuôn                   |
+| 0. Mẫu | 2 bộ bài. 3 game: _Vườn quả của bé_, _Kiến trúc sư đo góc_, _Mở khóa đa thức_ | 1–1,5 giờ | Nhóm duyệt khuôn                   |
 | 1      | 19 game còn lại ghi "Đợt 1", gồm _Gương dẫn sáng_                             | 4–6 giờ   | Mỗi game có người soát và chơi thử |
 | 2      | 30 game ghi "Đợt 2"                                                           | 6–8 giờ   | Như trên                           |
 
