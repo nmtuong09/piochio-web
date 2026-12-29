@@ -89,7 +89,7 @@ pnpm duty:set 2027-01-04 email@cua.ho
 
 ### 3.3. app-host
 
-`compose.yaml` hiện viết cho máy lập trình: đọc file từ `./.data/files`, mở cổng 4000 cho riêng máy đó. Trên máy chủ dùng được như vậy, với reverse proxy đứng trước.
+`compose.yaml` hiện viết cho máy lập trình: đọc file từ `./.data/files`, mở cổng 4000 cho riêng máy đó. Trên máy chủ dùng được như vậy, với reverse proxy đứng trước. Muốn chạy cả `web` và `worker` trong Docker thì theo mục 8.
 
 ```sh
 mkdir -p .data/files   # tạo trước, để Docker không tạo thư mục này dưới quyền root
@@ -233,3 +233,42 @@ SQL
 File phim của các tài khoản đó được worker dọn sau tối đa 7 ngày. Log nằm trên chính máy chủ: máy hỏng hẳn mà log chưa chép ra ngoài thì không biết được ai đã xóa từ lần sao lưu cuối. Vì vậy chép cả log `web` cùng bản sao mỗi ngày, và giữ log cũng tối đa 30 ngày. Email xin xóa dữ liệu nhận được sau ngày sao lưu cũng phải làm lại.
 
 Sau đó làm tiếp từ mục 3.3 và kiểm theo mục 3.6. Nên diễn tập khôi phục một lần trước khi mở trang.
+
+## 8. Chạy bản riêng bằng Docker (đã chạy thử trên máy của nhóm)
+
+Cách này thay mục 3.3 và 3.4: `web`, `worker`, `app-host` và database đều nằm trong Docker, tự bật lại khi chương trình hỏng hoặc Docker khởi động lại. Dùng được trên Windows và Linux. Luôn làm ở **thư mục riêng**, không làm trong thư mục lập trình.
+
+```sh
+git clone <repo> piochio-chay && cd piochio-chay
+pnpm install --frozen-lockfile
+pnpm env:setup
+mkdir -p .data/files .data/outbox
+```
+
+Thêm vào đầu `.env` (tên dự án riêng giữ cho container và dữ liệu không lẫn với bản lập trình):
+
+```sh
+COMPOSE_PROJECT_NAME=piochio-live
+COMPOSE_PATH_SEPARATOR=:
+COMPOSE_FILE=compose.yaml:compose.may-chu.yaml
+WEB_PORT=3200
+APPS_PORT=4200
+```
+
+Sửa trong `.env`: `DB_PORT=5435` và cổng trong ba địa chỉ database, `APP_ORIGIN`, `APPS_ORIGIN`, `DEV_LOGIN=false`, email liên hệ, khóa Google. Rồi:
+
+```sh
+docker compose config | head -1     # phải ra "name: piochio-live" rồi mới chạy tiếp
+pnpm db:up && pnpm db:setup && pnpm db:migrate
+docker compose up -d --build
+```
+
+- Các cổng chỉ mở cho chính máy đó. Muốn người ngoài vào được thì đặt HTTPS hoặc tunnel phía trước.
+- Trên Linux, `web` và `worker` chạy bằng người dùng số 1000: `.data` phải cho người dùng đó ghi.
+- Đổi `.env` thì chạy lại `docker compose up -d`; đổi `CONTACT_EMAIL` hoặc `ANALYTICS_ID` thì thêm `--build`.
+- Cập nhật: sao lưu, `git pull`, `pnpm install --frozen-lockfile`, `pnpm db:migrate`, `docker compose up -d --build`.
+- Xem log: `docker compose logs web`. Mỗi container giữ tối đa 30 MB log và mất log khi tạo lại, nên chép log ra ngoài trước khi cập nhật (mục 6 cần các dòng `xoa-tai-khoan`).
+- Trên Windows, Docker Desktop phải bật "Start Docker Desktop when you sign in", và phải có người đăng nhập Windows sau khi máy khởi động.
+- Không chạy `docker compose down -v`: lệnh này xóa database.
+
+Bản xem trước của nhóm có nội dung mẫu: `pnpm db:seed` chạy **đúng một lần** lúc database còn trống, rồi xóa tài khoản và thành viên mẫu. Bản cho giáo viên thật thì không nạp.

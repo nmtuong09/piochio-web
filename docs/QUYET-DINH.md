@@ -140,6 +140,7 @@
 - 29/12 Quản trị: Người giao việc yêu cầu thêm khu Quản trị, thay quyết định D-09 (Phase 1 không làm trang quản trị). Đợt 1 chỉ xem: `/nhom/quan-tri` (số tài khoản, tiền AI, công tắc) và `/nhom/tai-khoan` (danh sách), `/nhom/tinh-nang` (bảng tính năng, chữ viết sẵn trong code). Bản mẫu không có ba màn này nên dùng lại bảng, ô nhập và nhãn có sẵn.
 - 29/12 Quản trị: Quyền nằm ở cột `members.is_admin` (thêm so với bản thiết kế), chỉ đặt bằng `pnpm admin:set`. Thành viên không có quyền nhận 404. Gỡ khỏi `members` là mất luôn quyền.
 - 29/12 Quản trị: Không lưu thêm dữ liệu về người dùng, nên không có cột "lần cuối hoạt động". Tìm kiếm chạy trên trình duyệt để tên, email không nằm trong địa chỉ và nhật ký; vì vậy trang tải tối đa 1.000 tài khoản mới nhất, đông hơn thì phải phân trang.
+- 29/12 Chạy thử như máy chủ: `web` và `worker` dùng chung một ảnh Docker (`Dockerfile`, `compose.may-chu.yaml`) thay cho systemd, vì máy của nhóm chạy Windows và cần tự bật lại. Container chỉ nhận mật khẩu tài khoản ứng dụng, không có tài khoản quản trị hay migration của database.
 
 ## Để ý ở giai đoạn sau
 
