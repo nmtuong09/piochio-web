@@ -53,7 +53,8 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
           "Danh sách thí nghiệm bên trong, link bài hoặc video hướng dẫn",
           "Chấm 1 đến 5 sao kèm nhận xét: cần đăng nhập và đã dùng mục đó; từ 3 đánh giá mới hiện điểm",
           "Chia sẻ link, báo cáo vi phạm, gợi ý 3 mục cùng cấp và môn",
-          "Đánh dấu yêu thích; xem trước học liệu PDF trước khi tải",
+          "Đánh dấu yêu thích",
+          "Xem học liệu PDF, Word, PowerPoint ngay trên trang, hoặc mở toàn màn hình",
         ],
       },
       {
