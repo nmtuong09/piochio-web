@@ -1,7 +1,7 @@
 import { countOpenReports, countUnseenNeeds } from "@piochio/adapters";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { getViewer } from "@/app/viewer";
+import { getActor, getViewer } from "@/app/viewer";
 import { readPublicEnv } from "@/env";
 import { KeepSession, SignUpTracker } from "@/features/account/session-effects";
 import { TermsBanner } from "@/features/account/terms-banner";
@@ -17,6 +17,7 @@ import "@/styles/nhom.css";
 export default async function TeamLayout({ children }: { children: ReactNode }) {
   const viewer = await getViewer();
   if (viewer.kind !== "member") notFound();
+  const actor = await getActor();
   const { CONTACT_EMAIL } = readPublicEnv();
   return (
     <>
@@ -34,6 +35,7 @@ export default async function TeamLayout({ children }: { children: ReactNode }) 
             <TeamNav
               unseenNeeds={await countUnseenNeeds(server().db)}
               openReports={await countOpenReports(server().db)}
+              isAdmin={actor.kind === "member" && Boolean(actor.isAdmin)}
             />
             <div>{children}</div>
           </div>

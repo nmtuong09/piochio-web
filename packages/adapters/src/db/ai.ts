@@ -5,6 +5,17 @@ import type { Db, Tx } from "./client.ts";
 import { aiRequests, users } from "./schema/index.ts";
 import { unitOfWork } from "./unit-of-work.ts";
 
+/** Dòng tính vào lượt của tuần. Trang Quản trị đếm cùng cách. */
+export const takesCredit = and(
+  eq(aiRequests.usesCredit, true),
+  or(
+    inArray(aiRequests.status, ["reserved", "succeeded"]),
+    eq(aiRequests.errorCode, "cancelled_charged"),
+  ),
+);
+/** Tiền đã tiêu cộng phần đang giữ. */
+export const spentVnd = sql<string>`coalesce(sum(coalesce(${aiRequests.actualVnd}, ${aiRequests.reservedVnd})), 0)`;
+
 export const aiRepos = (tx: Tx) => ({
   ai: {
     async lock() {
@@ -43,15 +54,7 @@ export const aiRepos = (tx: Tx) => ({
         .select({ used: count() })
         .from(aiRequests)
         .where(
-          and(
-            eq(aiRequests.userId, userId),
-            eq(aiRequests.weekStart, weekStart),
-            eq(aiRequests.usesCredit, true),
-            or(
-              inArray(aiRequests.status, ["reserved", "succeeded"]),
-              eq(aiRequests.errorCode, "cancelled_charged"),
-            ),
-          ),
+          and(eq(aiRequests.userId, userId), eq(aiRequests.weekStart, weekStart), takesCredit),
         );
       return row?.used ?? 0;
     },
@@ -70,9 +73,7 @@ export const aiRepos = (tx: Tx) => ({
     },
     async spent(from: string, to: string) {
       const [row] = await tx
-        .select({
-          total: sql<string>`coalesce(sum(coalesce(${aiRequests.actualVnd}, ${aiRequests.reservedVnd})), 0)`,
-        })
+        .select({ total: spentVnd })
         .from(aiRequests)
         .where(and(gte(aiRequests.day, from), lt(aiRequests.day, to)));
       return Number(row?.total ?? 0);

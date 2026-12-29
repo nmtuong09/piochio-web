@@ -137,6 +137,9 @@
 - 29/12 Rà G11: Biểu mẫu mục không đặt được khóa công cụ, nên bốn công cụ trong code được tạo bằng `pnpm tool:add` (mục Nháp, đã đánh dấu nối máy chủ vì gọi AI qua máy chủ của trang). Đăng vẫn theo luật thường: ảnh, người xem lại, công tắc bật. Ứng dụng AI của người khác vẫn chưa đăng được.
 - 29/12 Rà G11: Công cụ đã đăng mà tắt thì API của mục đó (tải, tính lượt, chấm sao, báo lỗi, báo cáo) trả 404.
 - 29/12 Rà G11: Tắt làm phim thì `worker` không nhận việc phim và không đánh hỏng phim treo; việc nằm trong hàng đợi, bật lại thì làm tiếp. Phim đã bắt đầu từ hơn 3 giờ trước có thể bị đánh hỏng và trả lượt khi bật lại.
+- 29/12 Quản trị: Người giao việc yêu cầu thêm khu Quản trị, thay quyết định D-09 (Phase 1 không làm trang quản trị). Đợt 1 chỉ xem: `/nhom/quan-tri` (số tài khoản, tiền AI, công tắc) và `/nhom/tai-khoan` (danh sách), `/nhom/tinh-nang` (bảng tính năng, chữ viết sẵn trong code). Bản mẫu không có ba màn này nên dùng lại bảng, ô nhập và nhãn có sẵn.
+- 29/12 Quản trị: Quyền nằm ở cột `members.is_admin` (thêm so với bản thiết kế), chỉ đặt bằng `pnpm admin:set`. Thành viên không có quyền nhận 404. Gỡ khỏi `members` là mất luôn quyền.
+- 29/12 Quản trị: Không lưu thêm dữ liệu về người dùng, nên không có cột "lần cuối hoạt động". Tìm kiếm chạy trên trình duyệt để tên, email không nằm trong địa chỉ và nhật ký; vì vậy trang tải tối đa 1.000 tài khoản mới nhất, đông hơn thì phải phân trang.
 
 ## Để ý ở giai đoạn sau
 

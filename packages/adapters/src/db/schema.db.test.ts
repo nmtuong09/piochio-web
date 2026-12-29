@@ -31,11 +31,12 @@ function structure(target: typeof migrated) {
   return (
     dump
       .replace(/^(--|\\|SET |SELECT pg_catalog).*$/gm, "")
-      // Bảng ghi migration và cột thêm "Bản thử", "Chữ lúc báo cáo" (docs/QUYET-DINH.md) không có trong bản thiết kế.
+      // Bảng ghi migration và cột thêm "Bản thử", "Chữ lúc báo cáo", "Quản trị viên" (docs/QUYET-DINH.md) không có trong bản thiết kế.
       .replace(/(CREATE|ALTER) TABLE (ONLY )?public\.migrations\b[^;]*;/g, "")
       .replace(/GRANT [^;]*ON TABLE public\.migrations\b[^;]*;/g, "")
       .replace(/,\n {4}beta_subject text/g, "")
       .replace(/,\n {4}reported_text text/g, "")
+      .replace(/,\n {4}is_admin boolean DEFAULT false NOT NULL/g, "")
       .split(/;\s*\n/)
       .map((statement) => statement.trim())
       .filter(Boolean)

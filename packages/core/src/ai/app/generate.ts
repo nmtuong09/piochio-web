@@ -2,7 +2,7 @@ import type { GenerateInput } from "@piochio/contracts";
 import type { Actor } from "../../shared/actor.ts";
 import type { Clock } from "../../shared/clock.ts";
 import { err, ok, type Result } from "../../shared/result.ts";
-import { aiCalendar } from "../calendar.ts";
+import { aiCalendar, dailyBudget } from "../calendar.ts";
 import type { AiUnitOfWork, Settlement } from "../ports.ts";
 import { type AiProvider, AiProviderError, type AiTool, FREE_CANCELS_PER_DAY } from "../tool.ts";
 
@@ -79,7 +79,7 @@ export const generateWithAi =
         return err({ code: "BUDGET_REACHED", resetAt: calendar.monthResetAt });
       }
       const today = await tx.ai.spent(calendar.day, calendar.nextDay);
-      if (today + tool.maxCostVnd > Math.floor(deps.monthlyBudgetVnd / calendar.daysInMonth)) {
+      if (today + tool.maxCostVnd > dailyBudget(deps.monthlyBudgetVnd, calendar.daysInMonth)) {
         return err({ code: "BUDGET_REACHED", resetAt: calendar.dayResetAt });
       }
       const id = await tx.ai.reserve({

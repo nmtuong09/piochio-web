@@ -75,6 +75,12 @@ Thêm thành viên nhóm, mỗi người một lần:
 pnpm member:add email@cua.ho "Tên hiển thị"
 ```
 
+Cho một thành viên xem khu Quản trị (danh sách tài khoản, tiền AI). Bỏ quyền thì thêm chữ `bo` ở cuối:
+
+```sh
+pnpm admin:set email@cua.ho
+```
+
 Phân công người trực báo cáo cho từng tuần (ngày là thứ Hai), nên làm trước vài tuần:
 
 ```sh

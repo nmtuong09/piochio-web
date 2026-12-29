@@ -1,6 +1,15 @@
 export { MOCK_DELAY_MS, mockAiProvider } from "./ai/mock.ts";
 export { MOCK_VIDEO_FAIL, mockVideoMaker } from "./ai/mock-video.ts";
 export { accountUnitOfWork } from "./db/account.ts";
+export {
+  ACCOUNT_LIMIT,
+  aiSpent,
+  countAccounts,
+  listAccounts,
+  listIdleMembers,
+  setAdmin,
+  signUpsByWeek,
+} from "./db/admin.ts";
 export { aiUnitOfWork } from "./db/ai.ts";
 export {
   countUnseenNeeds,

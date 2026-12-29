@@ -4,7 +4,7 @@ export const SAMPLE_PREFIX = "[Mẫu] ";
 export const SAMPLE_MEMBERS = [
   { email: "thanhvien1@example.com", name: `${SAMPLE_PREFIX}An` },
   { email: "thanhvien2@example.com", name: `${SAMPLE_PREFIX}Bình` },
-  { email: "thanhvien3@example.com", name: `${SAMPLE_PREFIX}Chi` },
+  { email: "thanhvien3@example.com", name: `${SAMPLE_PREFIX}Chi`, isAdmin: true },
 ];
 
 export const SAMPLE_TEACHERS = [

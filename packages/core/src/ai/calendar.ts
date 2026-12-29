@@ -8,6 +8,10 @@ const addDays = (day: string, days: number) => iso(utc(day) + days * DAY_MS);
 /** 0 giờ ngày đó theo giờ Việt Nam. */
 const midnight = (day: string) => new Date(`${day}T00:00:00+07:00`);
 
+/** BR-07: trần tháng chia đều theo ngày. */
+export const dailyBudget = (monthlyVnd: number, daysInMonth: number) =>
+  Math.floor(monthlyVnd / daysInMonth);
+
 export function aiCalendar(now: Date) {
   const day = vnDay(now);
   // getUTCDay: Chủ nhật là 0. Tuần bắt đầu từ thứ Hai.

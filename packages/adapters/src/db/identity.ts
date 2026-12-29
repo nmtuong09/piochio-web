@@ -13,7 +13,7 @@ export const authTables = {
 
 export async function findMember(db: Db, email: string) {
   const [row] = await db
-    .select({ email: members.email, name: members.name })
+    .select({ email: members.email, name: members.name, isAdmin: members.isAdmin })
     .from(members)
     .where(eq(members.email, email.toLowerCase()));
   return row;

@@ -313,6 +313,20 @@ Mỗi FR trong function list có ít nhất một kiểm thử hoặc một bư�
 
 Sau khi sửa đã chạy lại: `pnpm check`, build, `verify:g2`, `g9`, `g10`, `g11`, `flows`. Không chạy lại G3 đến G8 và 7 game. Phần `worker` tắt làm phim chỉ kiểm kiểu, chưa có kiểm thử.
 
+## Quản trị, đợt 1: chỉ xem (29/12/2026): chờ duyệt
+
+Làm theo yêu cầu của người giao việc, ngoài function list (thay D-09).
+
+- `/nhom/quan-tri`: số tài khoản, tài khoản mới theo tuần, tiền AI so với trần, công cụ nào đang bật.
+- `/nhom/tai-khoan`: tên, email, vai trò, ngày đăng ký, lượt AI tuần này, số phim; tìm và lọc.
+- `/nhom/tinh-nang`: bảng tính năng, màn hình và công dụng, chia theo người dùng được. Kiểm thử báo lỗi khi thêm màn hình mà quên ghi vào bảng.
+- Chỉ quản trị viên vào được (`pnpm admin:set <email>`); người khác nhận 404.
+- Trang Dữ liệu cá nhân đã ghi rõ quản trị viên xem được gì. Vẫn là bản nháp chờ duyệt.
+
+Kiểm bằng `admin.db.test.ts`, `account-table.test.tsx`, `system-features.test.tsx`, `pnpm verify:quan-tri`. Tự xem: `/dev/vao?vai=quantri&to=/nhom/quan-tri`.
+
+Chưa làm: đợt 2 (thêm, gỡ thành viên và xếp lịch trực trên web, nhật ký thao tác), đợt 3 (khóa, xóa tài khoản).
+
 ## Kế tiếp
 
 Chờ nghiệm thu. Nối hãng AI thật và đưa bộ máy làm phim lên máy chủ là hai việc giao riêng.

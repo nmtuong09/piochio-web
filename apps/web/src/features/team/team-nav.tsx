@@ -6,9 +6,11 @@ import { usePathname } from "next/navigation";
 export function TeamNav({
   unseenNeeds,
   openReports,
+  isAdmin,
 }: {
   unseenNeeds: number;
   openReports: number;
+  isAdmin: boolean;
 }) {
   const pathname = usePathname();
   const links = [
@@ -16,6 +18,13 @@ export function TeamNav({
     { href: "/nhom/bao-cao", label: "Báo cáo", count: openReports },
     { href: "/nhom/muc", label: "Mục trên chợ", count: 0 },
     { href: "/nhom/bai", label: "Bài blog", count: 0 },
+    ...(isAdmin
+      ? [
+          { href: "/nhom/quan-tri", label: "Tổng quan", count: 0 },
+          { href: "/nhom/tai-khoan", label: "Tài khoản", count: 0 },
+          { href: "/nhom/tinh-nang", label: "Tính năng", count: 0 },
+        ]
+      : []),
   ];
   return (
     <aside aria-label="Khu của nhóm">

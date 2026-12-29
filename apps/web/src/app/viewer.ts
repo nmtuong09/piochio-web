@@ -18,6 +18,13 @@ export async function requireMember() {
   return actor;
 }
 
+/** Khu Quản trị: thành viên không có quyền này cũng nhận 404. */
+export async function requireAdmin() {
+  const actor = await requireMember();
+  if (!actor.isAdmin) notFound();
+  return actor;
+}
+
 export async function getViewer(): Promise<Viewer> {
   // Đọc cookie trước để Next biết trang phụ thuộc yêu cầu, không dựng sẵn lúc build.
   await cookies();

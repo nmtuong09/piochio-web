@@ -5,7 +5,7 @@ export {
   type GenerateError,
   generateWithAi,
 } from "./app/generate.ts";
-export { aiCalendar } from "./calendar.ts";
+export { aiCalendar, dailyBudget } from "./calendar.ts";
 export type { AiTx, AiUnitOfWork, AiUser } from "./ports.ts";
 export {
   AI_TIMEOUT_MS,

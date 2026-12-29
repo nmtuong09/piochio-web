@@ -18,8 +18,9 @@ export async function GET(request: NextRequest) {
 
   // Vai nhóm và giáo viên là đăng nhập thử thật; khách thì đóng phiên.
   let email: string | undefined;
-  if (role === "nhom") {
-    const samples = new Set(SAMPLE_MEMBERS.map((one) => one.email));
+  if (role === "nhom" || role === "quantri") {
+    const wanted = SAMPLE_MEMBERS.filter((one) => role === "nhom" || "isAdmin" in one);
+    const samples = new Set(wanted.map((one) => one.email));
     email = (await listMembers(db)).find((one) => samples.has(one.email))?.email;
     if (!email) return new NextResponse("Chạy pnpm db:seed trước.", { status: 409 });
   } else if (role === "gv") {

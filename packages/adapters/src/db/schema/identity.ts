@@ -111,6 +111,8 @@ export const members = pgTable(
     email: text().primaryKey(),
     name: text().notNull(),
     createdAt: createdAt(),
+    // Thêm so với bản thiết kế: xem được khu Quản trị. Chỉ đặt bằng `pnpm admin:set`.
+    isAdmin: boolean().notNull().default(false),
   },
   (t) => [
     unique("members_name_key").on(t.name),

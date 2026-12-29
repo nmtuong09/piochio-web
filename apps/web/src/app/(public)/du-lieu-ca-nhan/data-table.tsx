@@ -10,7 +10,11 @@ const ROWS: [string, string, string][] = [
     "Đếm lượt, sắp xếp chợ, đo tỷ lệ quay lại",
     "Xóa tài khoản thì xóa số lượt AI; lượt dùng chỉ còn tổng số của từng mục",
   ],
-  ["Tên, email từ Google", "Nhận ra tài khoản, tính lượt AI", "Tới khi xóa tài khoản"],
+  [
+    "Tên, email từ Google",
+    "Nhận ra tài khoản, tính lượt AI, để quản trị viên biết ai đang có tài khoản",
+    "Tới khi xóa tài khoản",
+  ],
   [
     "Lời xác nhận từ 18 tuổi, là giáo viên; ngày và bản điều khoản đã đồng ý",
     "Chỉ giáo viên mới gọi được AI; biết thầy cô đã đồng ý bản nào",

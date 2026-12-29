@@ -15,12 +15,18 @@ export default function PrivacyPage() {
       <article className="doc than">
         <Breadcrumb trail={[{ label: "Trang chủ", href: "/" }, { label: "Dữ liệu cá nhân" }]} />
         <h1>Dữ liệu cá nhân</h1>
-        <p className="bao v">Bản nháp, chờ duyệt. Cập nhật ngày 28/12/2026.</p>
+        <p className="bao v">Bản nháp, chờ duyệt. Cập nhật ngày 29/12/2026.</p>
         <p>Trang này nói rõ Piochio lưu gì, để làm gì, và thầy cô xóa bằng cách nào.</p>
         <p className="bao t">
           Piochio không thu thập thông tin học sinh. Học sinh chơi mà không cần tạo tài khoản.
         </p>
         <DataTable />
+        <h2>Ai trong nhóm xem được</h2>
+        <p>
+          Quản trị viên của nhóm xem được danh sách tài khoản: tên, email, ngày đăng ký, đã xác nhận
+          là giáo viên hay chưa, số lượt AI trong tuần và số phim. Danh sách đó không có nội dung
+          thầy cô nhập.
+        </p>
         <h2>Gửi ra ngoài nhóm</h2>
         <p>Nhóm không bán dữ liệu. Chỉ những thứ sau được gửi cho bên khác:</p>
         <ul>

@@ -15,6 +15,13 @@
       "when": 1798455876432,
       "tag": "0001_chu_luc_bao_cao",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798510880220,
+      "tag": "0002_quan_tri_vien",
+      "breakpoints": true
     }
   ]
 }

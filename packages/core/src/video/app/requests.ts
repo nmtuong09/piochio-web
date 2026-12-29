@@ -1,6 +1,6 @@
 /** Việc giáo viên làm với phim: gửi, duyệt phân cảnh, nhờ sửa, dừng (FR-PH-01, 02). */
 import type { Scene, VideoValues } from "@piochio/contracts";
-import { aiCalendar, FREE_CANCELS_PER_DAY } from "../../ai/index.ts";
+import { aiCalendar, dailyBudget, FREE_CANCELS_PER_DAY } from "../../ai/index.ts";
 import type { Actor } from "../../shared/actor.ts";
 import type { Clock } from "../../shared/clock.ts";
 import { err, ok, type Result } from "../../shared/result.ts";
@@ -56,7 +56,7 @@ export async function reserve(
     return err({ code: "BUDGET_REACHED", resetAt: calendar.monthResetAt });
   }
   const today = await tx.ai.spent(calendar.day, calendar.nextDay);
-  if (today + cost > Math.floor(deps.monthlyBudgetVnd / calendar.daysInMonth)) {
+  if (today + cost > dailyBudget(deps.monthlyBudgetVnd, calendar.daysInMonth)) {
     return err({ code: "BUDGET_REACHED", resetAt: calendar.dayResetAt });
   }
   await tx.spending.reserve({
