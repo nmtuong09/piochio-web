@@ -1,0 +1,13 @@
+.the {
+  display: grid;
+  gap: 10px;
+}
+.the button {
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-p-cfe9ff);
+  font: 700 22px var(--f-display);
+  overflow-wrap: anywhere;
+}

@@ -4,27 +4,27 @@
 
 Đã đọc bản chép Phụ lục IV ([thuvienhoclieu.vn](https://lms.thuvienhoclieu.vn/pluginfile.php/27/mod_folder/content/0/C%C3%B4ng%20v%C4%83n%205512/05.%20CV5512%20-%20Phu%CC%A3%20lu%CC%A3c%204%20-%20Khung%20Ke%CC%82%CC%81%20hoa%CC%A3ch%20ba%CC%80i%20da%CC%A3y%20(gia%CC%81o%20a%CC%81n).pdf)). Tiểu học theo Công văn 2345 (chưa đọc).
 
-| Mục trong phụ lục | Trong app |
-|---|---|
-| Đầu trang: Trường, Tổ, Họ và tên giáo viên | Chưa có |
-| Tên bài, môn, lớp, số tiết | Có |
-| I. Mục tiêu: kiến thức, năng lực, phẩm chất | Có |
-| II. Thiết bị dạy học và học liệu | Có |
-| III. 4 hoạt động, mỗi hoạt động a, b, c, d | Có |
-| d) gồm 4 bước: chuyển giao nhiệm vụ; thực hiện; báo cáo, thảo luận; kết luận, nhận định | Câu lệnh AI chưa yêu cầu |
-| Không cần ghi lời nói của giáo viên, học sinh | Câu lệnh AI chưa yêu cầu |
-| Vận dụng chỉ làm với bài phù hợp | App luôn đòi đủ 4 hoạt động |
+| Mục trong phụ lục                                                                       | Trong app                   |
+| --------------------------------------------------------------------------------------- | --------------------------- |
+| Đầu trang: Trường, Tổ, Họ và tên giáo viên                                              | Chưa có                     |
+| Tên bài, môn, lớp, số tiết                                                              | Có                          |
+| I. Mục tiêu: kiến thức, năng lực, phẩm chất                                             | Có                          |
+| II. Thiết bị dạy học và học liệu                                                        | Có                          |
+| III. 4 hoạt động, mỗi hoạt động a, b, c, d                                              | Có                          |
+| d) gồm 4 bước: chuyển giao nhiệm vụ; thực hiện; báo cáo, thảo luận; kết luận, nhận định | Câu lệnh AI chưa yêu cầu    |
+| Không cần ghi lời nói của giáo viên, học sinh                                           | Câu lệnh AI chưa yêu cầu    |
+| Vận dụng chỉ làm với bài phù hợp                                                        | App luôn đòi đủ 4 hoạt động |
 
 ## Đề kiểm tra định kỳ THCS, THPT: Công văn 7991 (17/12/2024)
 
 Chưa đọc được bản gốc phần phụ lục. Số liệu dưới đây lấy từ trang tổng hợp ([hoatieu.vn](https://hoatieu.vn/phap-luat/cong-van-7991-bgddt-gdtrh-2024-kiem-tra-danh-gia-cap-thcs-thpt-227764), [luatvietnam.vn](https://luatvietnam.vn/tin-van-ban-moi/cac-mon-hoc-thuc-hien-cau-truc-de-kiem-tra-dinh-ky-moi-theo-cong-van-7991-186-100407-article.html)).
 
-| Dạng câu | Điểm | Trong app |
-|---|---|---|
-| Nhiều lựa chọn | 3 | Có |
-| Đúng/Sai (4 ý a, b, c, d) | 2 | Chưa có |
-| Trả lời ngắn (môn không dùng thì dồn sang Đúng/Sai) | 2 | Chưa có |
-| Tự luận | 3 | Có |
+| Dạng câu                                            | Điểm | Trong app |
+| --------------------------------------------------- | ---- | --------- |
+| Nhiều lựa chọn                                      | 3    | Có        |
+| Đúng/Sai (4 ý a, b, c, d)                           | 2    | Chưa có   |
+| Trả lời ngắn (môn không dùng thì dồn sang Đúng/Sai) | 2    | Chưa có   |
+| Tự luận                                             | 3    | Có        |
 
 - Mức độ: Biết, Hiểu, Vận dụng, khoảng 40/30/30. App dùng Nhận biết, Thông hiểu, Vận dụng.
 - Kèm ma trận và bản đặc tả. App chưa có.

@@ -64,7 +64,17 @@ const intro = "/cho/soan-de";
 export const examTool: ToolDef<ExamValues, Exam> = {
   key: "exam",
   resolver: zodResolver(examSchema),
-  defaults: { mon: "", lop: "", loai: "15 phút", pv: "", tn: "6", tl: "2", muc: "vua", nd: "" },
+  defaults: {
+    mon: "",
+    lop: "",
+    loai: "15 phút",
+    pv: "",
+    tn: "6",
+    tl: "2",
+    muc: "vua",
+    nd: "",
+    nguon: [],
+  },
   trail: [
     { label: "Công cụ AI", href: "/cong-cu" },
     { label: "Soạn đề kiểm tra", href: intro },

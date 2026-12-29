@@ -1,0 +1,64 @@
+{
+  "locks": [
+    [
+      "2x³ − 8x",
+      ["2x(x² − 4)", "2x(x² − 2²)", "2x(x − 2)(x + 2)"],
+      "Đặt nhân tử chung 2x trước, rồi dùng hiệu hai bình phương."
+    ],
+    [
+      "3x² − 6x + 3",
+      ["3(x² − 2x + 1)", "3(x² − 2·x·1 + 1²)", "3(x − 1)²"],
+      "Đặt 3 làm nhân tử chung, trong ngoặc là bình phương một hiệu."
+    ],
+    [
+      "xy + 5y + 2x + 10",
+      ["(xy + 5y) + (2x + 10)", "y(x + 5) + 2(x + 5)", "(x + 5)(y + 2)"],
+      "Nhóm hai hạng tử, đặt nhân tử chung trong từng nhóm."
+    ],
+    [
+      "4x² − 12x + 9",
+      ["(2x)² − 12x + 9", "(2x)² − 2·2x·3 + 3²", "(2x − 3)²"],
+      "Nhận ra bình phương một hiệu với A = 2x, B = 3."
+    ],
+    [
+      "x² − y² + 3x − 3y",
+      ["(x² − y²) + (3x − 3y)", "(x − y)(x + y) + 3(x − y)", "(x − y)(x + y + 3)"],
+      "Nhóm, phân tích từng nhóm rồi đặt x − y làm nhân tử chung."
+    ],
+    [
+      "x² + 4x + 4 − y²",
+      ["(x² + 4x + 4) − y²", "(x + 2)² − y²", "(x + 2 − y)(x + 2 + y)"],
+      "Ba hạng tử đầu là một bình phương, sau đó là hiệu hai bình phương."
+    ],
+    [
+      "x³ + 8",
+      ["x³ + 2³", "(x + 2)(x² − x·2 + 2²)", "(x + 2)(x² − 2x + 4)"],
+      "Tổng hai lập phương: A³ + B³ = (A + B)(A² − AB + B²)."
+    ],
+    [
+      "x⁴ − 16",
+      ["(x²)² − 4²", "(x² − 4)(x² + 4)", "(x − 2)(x + 2)(x² + 4)"],
+      "Dùng hiệu hai bình phương hai lần."
+    ],
+    [
+      "x² − 2xy + y² − 25",
+      ["(x² − 2xy + y²) − 25", "(x − y)² − 5²", "(x − y − 5)(x − y + 5)"],
+      "Nhóm ba hạng tử thành bình phương, rồi dùng hiệu hai bình phương."
+    ],
+    [
+      "27x³ − 1",
+      ["(3x)³ − 1³", "(3x − 1)((3x)² + 3x·1 + 1²)", "(3x − 1)(9x² + 3x + 1)"],
+      "Hiệu hai lập phương: A³ − B³ = (A − B)(A² + AB + B²)."
+    ],
+    [
+      "2x² − 2xy − 5x + 5y",
+      ["(2x² − 2xy) − (5x − 5y)", "2x(x − y) − 5(x − y)", "(x − y)(2x − 5)"],
+      "Cẩn thận dấu khi nhóm: trừ cả ngoặc (5x − 5y)."
+    ],
+    [
+      "5x(x − 1) − 3(1 − x)",
+      ["5x(x − 1) + 3(x − 1)", "(x − 1)·5x + (x − 1)·3", "(x − 1)(5x + 3)"],
+      "Đổi dấu: −3(1 − x) = 3(x − 1), rồi đặt x − 1."
+    ]
+  ]
+}

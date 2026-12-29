@@ -11,7 +11,12 @@ import { LessonTool } from "@/features/ai-tools/lesson/lesson-tool";
 import { VideoTool } from "@/features/ai-tools/video/video-tool";
 import type { PlayerState } from "@/features/player/player-shell";
 import { ai } from "@/server/ai";
-import { getItem, getItemExperiments, getPublishedItems } from "@/server/catalog";
+import {
+  getItem,
+  getItemExperiments,
+  getPublishedItems,
+  getSourceMaterials,
+} from "@/server/catalog";
 import { server } from "@/server/context";
 import { documents } from "@/server/documents";
 import { video } from "@/server/video";
@@ -85,9 +90,14 @@ export default async function OpenItemPage({ params, searchParams }: Props) {
       typeof query.bai === "string" && viewer.kind !== "guest"
         ? await savedDocument(item.toolKey, query.bai)
         : undefined;
+    const materials =
+      item.toolKey === "exam" && viewer.kind !== "guest"
+        ? await getSourceMaterials(viewer.kind === "member")
+        : undefined;
     return (
       <SiteShell>
         <Tool
+          materials={materials}
           viewer={viewer}
           state={state}
           credits={credits?.ok ? credits.value : undefined}

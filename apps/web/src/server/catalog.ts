@@ -10,6 +10,7 @@ import {
   listMarketItems,
   listPublishedBySlugs,
   listRelatedItems,
+  listSourceMaterials,
   listToolItems,
   type MarketFilter,
 } from "@piochio/adapters";
@@ -170,3 +171,7 @@ export const getExperiments = cache(async () =>
 /** Kể cả khi mục còn nháp; nơi gọi đã kiểm quyền xem mục. */
 export const getItemExperiments = async (itemId: string) =>
   (await listItemExperiments(await database(), itemId)).map(toExperiment);
+
+/** Mục Học liệu chọn được ở trang Soạn đề. */
+export const getSourceMaterials = async (withDrafts: boolean) =>
+  listSourceMaterials(await database(), withDrafts);

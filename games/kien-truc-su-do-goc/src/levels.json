@@ -1,0 +1,17 @@
+{
+  "levels": [
+    { "name": "Mở cánh cửa thành một góc vuông.", "item": "Cửa ra vào", "min": 90, "max": 90 },
+    {
+      "name": "Dựng cầu trượt: mặt trượt tạo với đất một góc 45°.",
+      "item": "Cầu trượt",
+      "min": 45,
+      "max": 45
+    },
+    { "name": "Nâng cầu thành một góc nhọn bất kì.", "item": "Cầu nâng", "min": 1, "max": 89 },
+    { "name": "Ngả lưng ghế thành một góc tù.", "item": "Ghế nằm", "min": 91, "max": 179 },
+    { "name": "Trải thảm phẳng thành một góc bẹt.", "item": "Tấm thảm", "min": 180, "max": 180 },
+    { "name": "Quay cần cẩu đúng 120°.", "item": "Cần cẩu", "min": 120, "max": 120 },
+    { "name": "Lợp mái: góc nghiêng 30°.", "item": "Mái nhà", "min": 30, "max": 30 },
+    { "name": "Mở quạt thành góc 150°.", "item": "Chiếc quạt", "min": 150, "max": 150 }
+  ]
+}

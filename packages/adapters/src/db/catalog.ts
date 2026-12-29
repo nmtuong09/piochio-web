@@ -255,6 +255,15 @@ export async function findDownload(db: Db, itemId: string) {
   return row;
 }
 
+/** Học liệu có tệp, để chọn làm tài liệu nguồn. Thành viên nhóm thấy cả mục chưa đăng. */
+export const listSourceMaterials = (db: Db, withDrafts: boolean) =>
+  db
+    .select({ id: items.id, title: items.title, mime: files.mime })
+    .from(items)
+    .innerJoin(files, eq(files.id, items.fileId))
+    .where(and(eq(items.type, "material"), withDrafts ? undefined : published))
+    .orderBy(asc(items.title), asc(items.id));
+
 export async function findItemTitle(db: Db, itemId: string) {
   const [row] = await db
     .select({ title: items.title, slug: items.slug, status: items.status })

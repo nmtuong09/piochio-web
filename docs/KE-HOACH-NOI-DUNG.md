@@ -19,10 +19,10 @@ Danh sách 90 bộ bài của bản 2 để dành, xem lại bằng `git show 8c
 
 ## 2. Hai bộ bài
 
-| Môn | Bài | Game đi kèm |
-|---|---|---|
-| Toán 8, tập một | Bài 9. Phân tích đa thức thành nhân tử (trang 42) | Mở khoá đa thức |
-| Lý (phần vật lí của Khoa học tự nhiên 7) | Bài 16. Sự phản xạ ánh sáng (trang 78) | Gương dẫn sáng |
+| Môn                                      | Bài                                               | Game đi kèm     |
+| ---------------------------------------- | ------------------------------------------------- | --------------- |
+| Toán 8, tập một                          | Bài 9. Phân tích đa thức thành nhân tử (trang 42) | Mở khoá đa thức |
+| Lý (phần vật lí của Khoa học tự nhiên 7) | Bài 16. Sự phản xạ ánh sáng (trang 78)            | Gương dẫn sáng  |
 
 - Giáo án theo Công văn 5512, Phụ lục IV. Slide 10–14 trang.
 - Phiếu 15 phút thử bốn dạng câu của Công văn 7991: nhiều lựa chọn, Đúng/Sai, trả lời ngắn, tự luận. Phải đọc bản gốc công văn này trước, hiện mới có bản tóm tắt.
@@ -33,20 +33,20 @@ Danh sách 90 bộ bài của bản 2 để dành, xem lại bằng `git show 8c
 
 Mỗi khuôn viết một lần trong `packages/game-kit`, game chỉ khác hình, chuyện kể và dữ liệu.
 
-| Khuôn | Cách chơi | Lấy ý từ |
-|---|---|---|
-| K1 Chọn đáp án | Trả lời để nhân vật tiến lên | Đã có (`quiz-game.ts`) |
-| K2 Kéo thả phân loại | Đưa vật về đúng nhóm, đủ số lượng | Bài tập xếp nhóm trong lớp |
-| K3 Lật cặp | Tìm hai thẻ hợp nhau | Trò lật hình |
-| K4 Xếp thứ tự | Sắp các bước, mốc thời gian, từ trong câu | `vault-puzzle`, `word-forge` |
-| K5 Hai đội một bảng | Hai đội thay phiên trên màn chiếu | Ô ăn quan, `baamboozle-grid` |
-| K6 Chọn tình huống | Mỗi lựa chọn dẫn tới hệ quả khác | `tycoon-reigns` |
-| K7 Lô tô | Gọi từ, học sinh dò trên phiếu in | Lô tô dân gian |
-| K8 Mê cung, đường đi | Ra lệnh từng bước để tới đích | Mê cung giấy, thẻ lệnh |
-| K9 Ghép mảnh | Ghép tranh, bản đồ, hình khối | Xếp hình, thất xảo bản |
-| K10 Ô chữ | Trả lời hàng ngang, tìm từ khoá dọc | Ô chữ trên lớp |
-| K11 Mô phỏng nhỏ | Kéo thanh trượt, xem kết quả, đạt mục tiêu | Phòng thí nghiệm đang có |
-| K12 Gõ nhịp | Chạm đúng nhịp | Gõ đệm trong giờ nhạc |
+| Khuôn                | Cách chơi                                  | Lấy ý từ                     |
+| -------------------- | ------------------------------------------ | ---------------------------- |
+| K1 Chọn đáp án       | Trả lời để nhân vật tiến lên               | Đã có (`quiz-game.ts`)       |
+| K2 Kéo thả phân loại | Đưa vật về đúng nhóm, đủ số lượng          | Bài tập xếp nhóm trong lớp   |
+| K3 Lật cặp           | Tìm hai thẻ hợp nhau                       | Trò lật hình                 |
+| K4 Xếp thứ tự        | Sắp các bước, mốc thời gian, từ trong câu  | `vault-puzzle`, `word-forge` |
+| K5 Hai đội một bảng  | Hai đội thay phiên trên màn chiếu          | Ô ăn quan, `baamboozle-grid` |
+| K6 Chọn tình huống   | Mỗi lựa chọn dẫn tới hệ quả khác           | `tycoon-reigns`              |
+| K7 Lô tô             | Gọi từ, học sinh dò trên phiếu in          | Lô tô dân gian               |
+| K8 Mê cung, đường đi | Ra lệnh từng bước để tới đích              | Mê cung giấy, thẻ lệnh       |
+| K9 Ghép mảnh         | Ghép tranh, bản đồ, hình khối              | Xếp hình, thất xảo bản       |
+| K10 Ô chữ            | Trả lời hàng ngang, tìm từ khoá dọc        | Ô chữ trên lớp               |
+| K11 Mô phỏng nhỏ     | Kéo thanh trượt, xem kết quả, đạt mục tiêu | Phòng thí nghiệm đang có     |
+| K12 Gõ nhịp          | Chạm đúng nhịp                             | Gõ đệm trong giờ nhạc        |
 
 Các mẫu bắn súng, chém, đua tốc độ và gõ phím nhanh trong thư viện 24 game không dùng: khó chơi trên màn chiếu và điện thoại, dễ thành chơi mà không học.
 
@@ -54,99 +54,99 @@ Các mẫu bắn súng, chém, đua tốc độ và gõ phím nhanh trong thư v
 
 Chạm một ngón, có lời đọc, không cần biết chữ, không tính giờ, sai thì được gợi ý.
 
-| # | Game | Khuôn | Luyện gì | Tình trạng |
-|---|---|---|---|---|
-| 1 | Bạn bè hình khối | K1 | Khối vuông, cầu, trụ | Đã có |
-| 2 | Cho bạn ăn | K2 | Đếm | Nhóm có, chờ tệp |
-| 3 | Gọi bạn lên thuyền | K2 | Đếm | Nhóm có, chờ tệp |
-| 4 | Nhảy từng ô | K8 | Đếm | Nhóm có, chờ tệp |
-| 5 | Vườn quả của bé | K2 | Đếm trong phạm vi 10 | Đợt 1 |
-| 6 | Tìm đôi trong rừng | K3 | Ghi nhớ, tên con vật | Đợt 1 |
-| 7 | Nghe âm tìm chữ | K1 | Chữ o, ô, ơ | Đợt 1 |
-| 8 | Hôm nay bạn thấy sao? | K1 | Nhận biết cảm xúc | Đợt 1 |
-| 9 | Bé qua đường | K6 | An toàn giao thông | Đợt 1 |
-| 10 | Bướm lớn lên | K4 | Vòng đời của bướm | Đợt 1 |
-| 11 | Rửa tay cùng gấu | K4 | Các bước rửa tay | Đợt 2 |
-| 12 | Trống lắc trống cơm | K12 | Nhịp | Đợt 2 |
-| 13 | Thú con tìm mẹ | K2 | Phân loại | Đợt 2 |
-| 14 | Dọn đồ chơi | K2 | To, nhỏ, màu sắc | Đợt 2 |
-| 15 | Ghép tranh quê em | K9 | Quan sát | Đợt 2 |
-| 16 | Đường về tổ | K8 | Trái, phải, lên, xuống | Đợt 2 |
-| 17 | Ai kêu đấy? | K1 | Nghe tiếng con vật | Đợt 2 |
-| 18 | Lô tô rau củ | K7 | Từ vựng | Đợt 2 |
-| 19 | Mặc gì hôm nay? | K2 | Thời tiết | Đợt 2 |
-| 20 | Đến lượt ai? | K6 | Chờ đến lượt | Đợt 2 |
+| #   | Game                  | Khuôn | Luyện gì               | Tình trạng       |
+| --- | --------------------- | ----- | ---------------------- | ---------------- |
+| 1   | Bạn bè hình khối      | K1    | Khối vuông, cầu, trụ   | Đã có            |
+| 2   | Cho bạn ăn            | K2    | Đếm                    | Nhóm có, chờ tệp |
+| 3   | Gọi bạn lên thuyền    | K2    | Đếm                    | Nhóm có, chờ tệp |
+| 4   | Nhảy từng ô           | K8    | Đếm                    | Nhóm có, chờ tệp |
+| 5   | Vườn quả của bé       | K2    | Đếm trong phạm vi 10   | Đợt 1            |
+| 6   | Tìm đôi trong rừng    | K3    | Ghi nhớ, tên con vật   | Đợt 1            |
+| 7   | Nghe âm tìm chữ       | K1    | Chữ o, ô, ơ            | Đợt 1            |
+| 8   | Hôm nay bạn thấy sao? | K1    | Nhận biết cảm xúc      | Đợt 1            |
+| 9   | Bé qua đường          | K6    | An toàn giao thông     | Đợt 1            |
+| 10  | Bướm lớn lên          | K4    | Vòng đời của bướm      | Đợt 1            |
+| 11  | Rửa tay cùng gấu      | K4    | Các bước rửa tay       | Đợt 2            |
+| 12  | Trống lắc trống cơm   | K12   | Nhịp                   | Đợt 2            |
+| 13  | Thú con tìm mẹ        | K2    | Phân loại              | Đợt 2            |
+| 14  | Dọn đồ chơi           | K2    | To, nhỏ, màu sắc       | Đợt 2            |
+| 15  | Ghép tranh quê em     | K9    | Quan sát               | Đợt 2            |
+| 16  | Đường về tổ           | K8    | Trái, phải, lên, xuống | Đợt 2            |
+| 17  | Ai kêu đấy?           | K1    | Nghe tiếng con vật     | Đợt 2            |
+| 18  | Lô tô rau củ          | K7    | Từ vựng                | Đợt 2            |
+| 19  | Mặc gì hôm nay?       | K2    | Thời tiết              | Đợt 2            |
+| 20  | Đến lượt ai?          | K6    | Chờ đến lượt           | Đợt 2            |
 
 ### Tiểu học
 
-| # | Game | Khuôn | Bài gắn với | Tình trạng |
-|---|---|---|---|---|
-| 1 | Câu cá ghép vần | K1 | Tiếng Việt 1 | Đã có |
-| 2 | Cắt bánh phân số | K1 | Toán 4, phân số | Đã có |
-| 3 | Thẻ từ trái cây | K1 | Tiếng Anh | Đã có |
-| 4 | Kiến trúc sư đo góc | K11 | Toán 4, Bài 8 | Đợt 1 |
-| 5 | Xưởng ghép câu | K4 | Tiếng Việt 3, Bài 6 và 10 | Đợt 1 |
-| 6 | Giọt nước đi vòng quanh | K4 | Khoa học 4, Bài 2 | Đợt 1 |
-| 7 | Siêu thị nhí | K2 | Tự nhiên và Xã hội 2, Bài 12 | Đợt 1 |
-| 8 | Dòng thời gian đất nước | K4 | Lịch sử và Địa lí 5, Bài 9 và 15 | Đợt 1 |
-| 9 | Đi bộ tới trường | K6 | Đạo đức 3, Bài 9 | Đợt 1 |
-| 10 | A day with Mai | K3 | Tiếng Anh 4, Unit 2 | Đợt 1 |
-| 11 | Ô ăn quan phép tính | K5 | Toán 2–4 | Đợt 2 |
-| 12 | Cầu bập bênh trung bình | K11 | Toán 4, Bài 46 | Đợt 2 |
-| 13 | Ai ăn ai? | K4 | Khoa học 4, Bài 29 | Đợt 2 |
-| 14 | Bắt bóng cho đèn | K11 | Khoa học 4, Bài 8 | Đợt 2 |
-| 15 | Rô-bốt nghe lệnh | K8 | Tin học 4, Bài 14 | Đợt 2 |
-| 16 | Ghép bản đồ biển đảo | K9 | Lịch sử và Địa lí 5, Bài 3 | Đợt 2 |
-| 17 | Lô tô bảng nhân | K7 | Toán 3 | Đợt 2 |
-| 18 | Phần cứng hay phần mềm? | K2 | Tin học 4, Bài 1 | Đợt 2 |
-| 19 | Nhà mình an toàn | K6 | Công nghệ 3, Bài 6 | Đợt 2 |
-| 20 | Thất xảo muôn thú | K9 | Mĩ thuật, Toán hình | Đợt 2 |
+| #   | Game                    | Khuôn | Bài gắn với                      | Tình trạng |
+| --- | ----------------------- | ----- | -------------------------------- | ---------- |
+| 1   | Câu cá ghép vần         | K1    | Tiếng Việt 1                     | Đã có      |
+| 2   | Cắt bánh phân số        | K1    | Toán 4, phân số                  | Đã có      |
+| 3   | Thẻ từ trái cây         | K1    | Tiếng Anh                        | Đã có      |
+| 4   | Kiến trúc sư đo góc     | K11   | Toán 4, Bài 8                    | Đợt 1      |
+| 5   | Xưởng ghép câu          | K4    | Tiếng Việt 3, Bài 6 và 10        | Đợt 1      |
+| 6   | Giọt nước đi vòng quanh | K4    | Khoa học 4, Bài 2                | Đợt 1      |
+| 7   | Siêu thị nhí            | K2    | Tự nhiên và Xã hội 2, Bài 12     | Đợt 1      |
+| 8   | Dòng thời gian đất nước | K4    | Lịch sử và Địa lí 5, Bài 9 và 15 | Đợt 1      |
+| 9   | Đi bộ tới trường        | K6    | Đạo đức 3, Bài 9                 | Đợt 1      |
+| 10  | A day with Mai          | K3    | Tiếng Anh 4, Unit 2              | Đợt 1      |
+| 11  | Ô ăn quan phép tính     | K5    | Toán 2–4                         | Đợt 2      |
+| 12  | Cầu bập bênh trung bình | K11   | Toán 4, Bài 46                   | Đợt 2      |
+| 13  | Ai ăn ai?               | K4    | Khoa học 4, Bài 29               | Đợt 2      |
+| 14  | Bắt bóng cho đèn        | K11   | Khoa học 4, Bài 8                | Đợt 2      |
+| 15  | Rô-bốt nghe lệnh        | K8    | Tin học 4, Bài 14                | Đợt 2      |
+| 16  | Ghép bản đồ biển đảo    | K9    | Lịch sử và Địa lí 5, Bài 3       | Đợt 2      |
+| 17  | Lô tô bảng nhân         | K7    | Toán 3                           | Đợt 2      |
+| 18  | Phần cứng hay phần mềm? | K2    | Tin học 4, Bài 1                 | Đợt 2      |
+| 19  | Nhà mình an toàn        | K6    | Công nghệ 3, Bài 6               | Đợt 2      |
+| 20  | Thất xảo muôn thú       | K9    | Mĩ thuật, Toán hình              | Đợt 2      |
 
 ### THCS
 
-| # | Game | Khuôn | Bài gắn với | Tình trạng |
-|---|---|---|---|---|
-| 1 | Đua thuyền hằng đẳng thức | K1 | Toán 8, Bài 6 | Đã có |
-| 2 | Mở khoá đa thức | K4 | Toán 8, Bài 9 | Đợt 1 |
-| 3 | Gương dẫn sáng | K11 | KHTN 7, Bài 16 | Đợt 1 |
-| 4 | Vườn quang hợp | K11 | KHTN 7, Bài 23 | Đợt 1 |
-| 5 | Dựng kinh đô | K6 | Lịch sử 7, Bài 11 | Đợt 1 |
-| 6 | Thám tử thông tin | K2 | Tin học 8, Bài 2 | Đợt 1 |
-| 7 | Một tháng tiêu tiền | K6 | GDCD 8, Bài 8 | Đợt 1 |
-| 8 | Village weekend | K3 | Tiếng Anh 8, Unit 2 | Đợt 1 |
-| 9 | Ô chữ Hịch tướng sĩ | K10 | Ngữ văn 8 | Đợt 1 |
-| 10 | Đấu trường ôn tập | K5 | Mọi môn, thầy cô nhập câu hỏi | Đợt 1 |
-| 11 | Đo tốc độ trước cổng trường | K11 | KHTN 7, Bài 8 | Đợt 2 |
-| 12 | Kéo điểm giữ tỉ lệ | K11 | Toán 8, Bài 15 | Đợt 2 |
-| 13 | Hải trình phát kiến | K8 | Lịch sử 7, Bài 2 | Đợt 2 |
-| 14 | Ghép hình chiếu | K9 | Công nghệ 8, Bài 2 | Đợt 2 |
-| 15 | Nhà không giật điện | K6 | Công nghệ 8, Bài 12 | Đợt 2 |
-| 16 | Vòng lặp cứu rô-bốt | K8 | Tin học 8, Bài 14 | Đợt 2 |
-| 17 | Ghép bản đồ châu Á | K9 | Địa lí 7, Bài 5 | Đợt 2 |
-| 18 | Save the river | K6 | Tiếng Anh 8, Unit 7 | Đợt 2 |
-| 19 | Nhịp cồng chiêng | K12 | Âm nhạc 7 | Đợt 2 |
-| 20 | Lên tiếng hay im lặng? | K6 | Trải nghiệm 9, chống bắt nạt | Đợt 2 |
+| #   | Game                        | Khuôn | Bài gắn với                   | Tình trạng |
+| --- | --------------------------- | ----- | ----------------------------- | ---------- |
+| 1   | Đua thuyền hằng đẳng thức   | K1    | Toán 8, Bài 6                 | Đã có      |
+| 2   | Mở khoá đa thức             | K4    | Toán 8, Bài 9                 | Đợt 1      |
+| 3   | Gương dẫn sáng              | K11   | KHTN 7, Bài 16                | Đợt 1      |
+| 4   | Vườn quang hợp              | K11   | KHTN 7, Bài 23                | Đợt 1      |
+| 5   | Dựng kinh đô                | K6    | Lịch sử 7, Bài 11             | Đợt 1      |
+| 6   | Thám tử thông tin           | K2    | Tin học 8, Bài 2              | Đợt 1      |
+| 7   | Một tháng tiêu tiền         | K6    | GDCD 8, Bài 8                 | Đợt 1      |
+| 8   | Village weekend             | K3    | Tiếng Anh 8, Unit 2           | Đợt 1      |
+| 9   | Ô chữ Hịch tướng sĩ         | K10   | Ngữ văn 8                     | Đợt 1      |
+| 10  | Đấu trường ôn tập           | K5    | Mọi môn, thầy cô nhập câu hỏi | Đợt 1      |
+| 11  | Đo tốc độ trước cổng trường | K11   | KHTN 7, Bài 8                 | Đợt 2      |
+| 12  | Kéo điểm giữ tỉ lệ          | K11   | Toán 8, Bài 15                | Đợt 2      |
+| 13  | Hải trình phát kiến         | K8    | Lịch sử 7, Bài 2              | Đợt 2      |
+| 14  | Ghép hình chiếu             | K9    | Công nghệ 8, Bài 2            | Đợt 2      |
+| 15  | Nhà không giật điện         | K6    | Công nghệ 8, Bài 12           | Đợt 2      |
+| 16  | Vòng lặp cứu rô-bốt         | K8    | Tin học 8, Bài 14             | Đợt 2      |
+| 17  | Ghép bản đồ châu Á          | K9    | Địa lí 7, Bài 5               | Đợt 2      |
+| 18  | Save the river              | K6    | Tiếng Anh 8, Unit 7           | Đợt 2      |
+| 19  | Nhịp cồng chiêng            | K12   | Âm nhạc 7                     | Đợt 2      |
+| 20  | Lên tiếng hay im lặng?      | K6    | Trải nghiệm 9, chống bắt nạt  | Đợt 2      |
 
 ## 4. Thứ tự và thời gian
 
 Đây là phần máy của em, ước tính trước khi làm. Sẽ tính lại sau đợt mẫu.
 
-| Đợt | Làm gì | Ước tính | Xong khi |
-|---|---|---|---|
-| 0. Mẫu | 2 bộ bài. 3 game: *Vườn quả của bé*, *Kiến trúc sư đo góc*, *Mở khoá đa thức* | 1–1,5 giờ | Nhóm duyệt khuôn |
-| 1 | 19 game còn lại ghi "Đợt 1", gồm *Gương dẫn sáng* | 4–6 giờ | Mỗi game có người soát và chơi thử |
-| 2 | 30 game ghi "Đợt 2" | 6–8 giờ | Như trên |
+| Đợt    | Làm gì                                                                        | Ước tính  | Xong khi                           |
+| ------ | ----------------------------------------------------------------------------- | --------- | ---------------------------------- |
+| 0. Mẫu | 2 bộ bài. 3 game: _Vườn quả của bé_, _Kiến trúc sư đo góc_, _Mở khoá đa thức_ | 1–1,5 giờ | Nhóm duyệt khuôn                   |
+| 1      | 19 game còn lại ghi "Đợt 1", gồm _Gương dẫn sáng_                             | 4–6 giờ   | Mỗi game có người soát và chơi thử |
+| 2      | 30 game ghi "Đợt 2"                                                           | 6–8 giờ   | Như trên                           |
 
 Sau 60 game thì chọn game mới theo lượt dùng và nhu cầu giáo viên gửi. Đã có đủ 12 khuôn nên thêm game chủ yếu là thêm hình và dữ liệu.
 
 Người soát: nếu mỗi game mất 20 phút thì 60 game là khoảng **20 giờ**. Con số 20 phút là giả định.
 
-| Rủi ro | Cách xử lý |
-|---|---|
-| Sai đáp án | Kiểm tự động câu trùng, thiếu đáp án; người soát giải lại từng câu |
-| 60 game na ná nhau | Mỗi khuôn tối đa 9 game, mỗi game có câu chuyện và hình riêng |
-| Máy không có giọng đọc tiếng Việt | Thu âm lời đọc cho game mầm non |
-| Chồng việc với trang tạo game (WS-005) | Báo Dũng Lớn trước đợt 1, đề nghị dùng chung khuôn |
+| Rủi ro                                 | Cách xử lý                                                         |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| Sai đáp án                             | Kiểm tự động câu trùng, thiếu đáp án; người soát giải lại từng câu |
+| 60 game na ná nhau                     | Mỗi khuôn tối đa 9 game, mỗi game có câu chuyện và hình riêng      |
+| Máy không có giọng đọc tiếng Việt      | Thu âm lời đọc cho game mầm non                                    |
+| Chồng việc với trang tạo game (WS-005) | Báo Dũng Lớn trước đợt 1, đề nghị dùng chung khuôn                 |
 
 ---
 
@@ -164,9 +164,9 @@ Người soát: nếu mỗi game mất 20 phút thì 60 game là khoảng **20 g
 
 1. Nói mục tiêu bằng một câu: "Chơi xong các con biết…".
 2. Chọn một cách chơi:
-   - *Cả lớp một màn hình*: học sinh giơ tay chọn, thầy cô bấm.
-   - *Hai đội*: thay phiên lên bấm.
-   - *Mỗi em một máy*: gửi link, chơi ở nhà hoặc phòng máy.
+   - _Cả lớp một màn hình_: học sinh giơ tay chọn, thầy cô bấm.
+   - _Hai đội_: thay phiên lên bấm.
+   - _Mỗi em một máy_: gửi link, chơi ở nhà hoặc phòng máy.
 3. Sau mỗi câu khó, dừng lại hỏi "Vì sao?" trước khi bấm tiếp.
 
 **Sau khi chơi, 2 phút**
@@ -230,5 +230,5 @@ Các mục `SGK …` ở trạng thái Nháp là sách của NXB Giáo dục, ch
 # Cần chốt
 
 1. Ai soát game mầm non, tiểu học, THCS? Đợt mẫu cần mỗi cấp một người.
-2. Ai giữ tệp ba trò *Cho bạn ăn*, *Gọi bạn lên thuyền*, *Nhảy từng ô*?
+2. Ai giữ tệp ba trò _Cho bạn ăn_, _Gọi bạn lên thuyền_, _Nhảy từng ô_?
 3. Ai thu âm lời đọc cho game mầm non?

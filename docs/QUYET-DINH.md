@@ -163,3 +163,4 @@
 - G8: mỗi lần gọi AI phải kiểm ở máy chủ `teacher_confirmed_at` (BR-10) và phiên bản điều khoản.
 - G9: Xưởng game mới kiểm đã đăng nhập, chưa kiểm xác nhận giáo viên (BR-10).
 - G9: biểu mẫu đăng mục chưa có chỗ chọn khóa công cụ AI, nên ứng dụng gọi AI của người khác chưa đăng được.
+- 29/12 Soạn đề: tài liệu nguồn lấy chữ ngay trên trình duyệt từ .docx và .txt (không thêm thư viện), tối đa 3 tài liệu, 30.000 ký tự. PDF (sách giáo khoa là ảnh quét) mới gửi tên; đọc nội dung PDF chờ khi nối AI thật.

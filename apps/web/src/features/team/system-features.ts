@@ -204,6 +204,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
           "Lưu vào Bài của tôi để dùng lại",
           "Loại đề: 15 phút, 45 phút, phiếu ôn tập",
           "Chọn môn, lớp, phạm vi, số câu trắc nghiệm và tự luận, độ khó",
+          "Đính kèm tệp Word, .txt hoặc chọn từ Học liệu làm tài liệu nguồn, tối đa 3",
           "Nhận đề kèm đáp án, sửa ngay trên trang",
           "Tải file Word, đáp án nằm ở trang riêng",
           "Hiện trả nội dung mẫu, chưa nối AI thật",

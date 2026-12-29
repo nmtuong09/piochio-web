@@ -25,6 +25,13 @@ export const lessonSchema = z.object({
   nd: extra,
 });
 
+/** Trần chữ của tài liệu nguồn gửi kèm, tính chung mọi tài liệu. */
+export const SOURCE_CHARS = 30_000;
+export const SOURCE_COUNT = 3;
+/** Một tài liệu nguồn: tên để thầy cô nhận ra, `chu` là phần chữ đọc được (có thể rỗng). */
+const source = z.object({ ten: z.string().min(1).max(200), chu: z.string().max(SOURCE_CHARS) });
+export type Source = z.infer<typeof source>;
+
 export const examSchema = z
   .object({
     mon: required("Chọn môn."),
@@ -35,6 +42,14 @@ export const examSchema = z
     tl: between(0, 10, "Từ 0 đến 10 câu."),
     muc: choice,
     nd: extra,
+    nguon: z
+      .array(source)
+      .max(SOURCE_COUNT, `Tối đa ${SOURCE_COUNT} tài liệu.`)
+      .refine(
+        (list) => list.reduce((sum, one) => sum + one.chu.length, 0) <= SOURCE_CHARS,
+        "Tài liệu dài quá. Bỏ bớt một tài liệu.",
+      )
+      .optional(),
   })
   .refine((v) => !(Number(v.tn) + Number(v.tl) < 1), {
     path: ["tl"],
