@@ -304,3 +304,33 @@ button:disabled {
     transition: none !important;
   }
 }
+
+/* Chơi hai đội */
+.doi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.doi select {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  border: 2px solid var(--muc);
+  border-radius: 14px;
+  font: 700 16px var(--f-display);
+}
+.xephang {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.xephang caption {
+  font: 700 18px var(--f-display);
+}
+.xephang th,
+.xephang td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--color-p-cfe9ff);
+  text-align: center;
+}

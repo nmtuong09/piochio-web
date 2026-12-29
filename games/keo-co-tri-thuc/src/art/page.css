@@ -1,0 +1,32 @@
+.haidoi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cot {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.cot h2 {
+  margin: 0;
+  font: 700 18px var(--f-display);
+  text-align: center;
+}
+.cot .chon {
+  min-height: 48px;
+  padding: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-p-cfe9ff);
+  font: 700 16px var(--f-display);
+  overflow-wrap: anywhere;
+}
+.cot1 .chon {
+  border: 2px solid var(--muc);
+  background: var(--color-white);
+}
+.cot .chon:disabled {
+  opacity: 0.45;
+}

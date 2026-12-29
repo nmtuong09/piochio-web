@@ -1,0 +1,23 @@
+.bai {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.the {
+  min-width: 0;
+  min-height: 64px;
+  padding: 4px;
+  border: 2px solid var(--muc);
+  border-radius: 14px;
+  background: var(--color-p-cfe9ff);
+  font: 700 15px var(--f-display);
+  overflow-wrap: anywhere;
+}
+.the.ngua {
+  background: var(--color-white);
+}
+.the.xong-the {
+  border-color: var(--color-p-cfe9ff);
+  background: var(--color-white);
+  opacity: 0.6;
+}

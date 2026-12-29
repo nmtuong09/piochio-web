@@ -353,7 +353,33 @@ importers:
         specifier: ~0.188.0
         version: 0.188.0
 
+  games/keo-co-tri-thuc:
+    dependencies:
+      '@piochio/game-kit':
+        specifier: workspace:*
+        version: link:../../packages/game-kit
+      three:
+        specifier: ~0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ~0.188.0
+        version: 0.188.0
+
   games/kien-truc-su-do-goc:
+    dependencies:
+      '@piochio/game-kit':
+        specifier: workspace:*
+        version: link:../../packages/game-kit
+      three:
+        specifier: ~0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ~0.188.0
+        version: 0.188.0
+
+  games/lat-cap-doi-dau:
     dependencies:
       '@piochio/game-kit':
         specifier: workspace:*

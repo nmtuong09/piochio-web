@@ -12,3 +12,4 @@ export * from "./quiz-panel.ts";
 export * from "./runtime.ts";
 export type { Sound, SoundName } from "./sound.ts";
 export type { View } from "./stage.ts";
+export * from "./teams.ts";
