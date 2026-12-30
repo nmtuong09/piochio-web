@@ -55,7 +55,7 @@ impl AppState {
             "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; \
              style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; \
              font-src data:; connect-src data: blob:; worker-src blob:; base-uri 'none'; \
-             form-action 'none'; frame-ancestors {app_origin}; sandbox allow-scripts"
+             form-action 'none'; frame-ancestors {app_origin}; sandbox allow-scripts allow-modals"
         );
         Ok(Self {
             lookup,

@@ -124,7 +124,7 @@ fn assert_security_headers(headers: &HeaderMap) {
         (
             "content-security-policy",
             format!(
-                "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src data: blob:; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors {ORIGIN}; sandbox allow-scripts"
+                "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src data: blob:; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors {ORIGIN}; sandbox allow-scripts allow-modals"
             ),
         ),
         ("x-content-type-options", "nosniff".to_string()),

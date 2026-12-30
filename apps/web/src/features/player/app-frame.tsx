@@ -5,8 +5,9 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import type { AiAsk, AiReply } from "./ai-bridge";
 
 /** File tải lên và link ngoài chạy trong khung cô lập (kế hoạch 7.1, frontend mục 6). */
+// allow-modals: để ứng dụng lưu PDF bằng lệnh in (album chuyến đi).
 const SANDBOX = {
-  file: "allow-scripts",
+  file: "allow-scripts allow-modals",
   link: "allow-scripts allow-same-origin allow-forms allow-popups",
 };
 
